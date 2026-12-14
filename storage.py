@@ -1,4 +1,4 @@
-import json, os, shutil, tempfile
+import json, os, tempfile
 from datetime import datetime
 from kivy.utils import platform
 
@@ -15,7 +15,6 @@ def _get_app_dir():
 
 APP_DIR = _get_app_dir()
 GROUPS_FILE = os.path.join(APP_DIR, "groups.json")
-STATS_FILE = os.path.join(APP_DIR, "stats.json")
 GAME_FILE = os.path.join(APP_DIR, "current_game.json")
 
 def _read(path, default):
@@ -70,23 +69,3 @@ def load_current_game():
 def clear_current_game():
     try: os.remove(GAME_FILE)
     except OSError: pass
-
-def load_stats():
-    data = _read(STATS_FILE, {"players": {}, "history": []})
-    data.setdefault("players", {}); data.setdefault("history", [])
-    data.pop("scoring", None)
-    return data
-
-def save_stats(data): _write(STATS_FILE, data)
-
-def export_stats(destination):
-    if not os.path.exists(STATS_FILE): save_stats(load_stats())
-    shutil.copy2(STATS_FILE, destination)
-
-def import_stats(source):
-    with open(source, "r", encoding="utf-8") as f: data = json.load(f)
-    if not isinstance(data, dict) or not isinstance(data.get("players"), dict):
-        raise ValueError("Fichier de statistiques invalide.")
-    data.setdefault("history", [])
-    data.pop("scoring", None)
-    save_stats(data)

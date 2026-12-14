@@ -2,10 +2,10 @@
 Gère l'initialisation asynchrone du TextToSpeech Android en français
 avec fallback sur plyer pour PC.
 
-Réglages de voix (profiles.py) :
+Réglage de voix (profiles.py) :
 - narrator_volume : 0 à 100 % (défaut 100, plus fort que la version 1.0.0.4)
-- narrator_speed  : 0 à 100 % (défaut 55, soit une vitesse normale)
 L'ancienne clé voice_volume reste lue si narrator_volume est absente.
+La vitesse de lecture est fixe : elle n'est plus réglable.
 """
 import profiles
 from kivy.utils import platform
@@ -36,8 +36,7 @@ ROLE_SLEEP = {
     "Villageois": "Les villageois se rendorment.",
 }
 
-SPEECH_RATE_MIN = 0.5
-SPEECH_RATE_MAX = 2.0
+SPEECH_RATE = 1.0
 
 class Narrator:
     def __init__(self):
@@ -61,23 +60,6 @@ class Narrator:
             return max(0.0, min(1.0, float(value) / 100.0))
         except (TypeError, ValueError):
             return 1.0
-
-    def speech_rate(self):
-        """Vitesse de lecture entre SPEECH_RATE_MIN et SPEECH_RATE_MAX."""
-        try:
-            percent = float(profiles.get_setting("narrator_speed", 55))
-        except (TypeError, ValueError):
-            percent = 55.0
-        percent = max(0.0, min(100.0, percent))
-        return SPEECH_RATE_MIN + (SPEECH_RATE_MAX - SPEECH_RATE_MIN) * (percent / 100.0)
-
-    def apply_settings(self):
-        """Réapplique volume et vitesse sur le moteur Android déjà initialisé."""
-        if platform == "android" and self.android_tts and self.is_android_ready:
-            try:
-                self.android_tts.setSpeechRate(self.speech_rate())
-            except Exception:
-                pass
 
     # ---------- initialisation ----------
     def _init_android_tts(self):
@@ -107,7 +89,7 @@ class Narrator:
                         except Exception:
                             pass
                         try:
-                            self.outer.android_tts.setSpeechRate(self.outer.speech_rate())
+                            self.outer.android_tts.setSpeechRate(SPEECH_RATE)
                         except Exception:
                             pass
                         self.outer.is_android_ready = True
@@ -148,7 +130,6 @@ class Narrator:
     def _speak_android(self, text):
         from jnius import autoclass
         TextToSpeech = autoclass("android.speech.tts.TextToSpeech")
-        self.apply_settings()
         self.android_tts.speak(text, TextToSpeech.QUEUE_FLUSH, self._android_params(), "LG_NARRATOR")
 
     def _speak_desktop(self, text):
@@ -233,14 +214,6 @@ class Narrator:
 
     def hunter_done(self):
         return self.say("Le pouvoir du chasseur a été utilisé.")
-
-    def protect_result(self, name):
-        return self.say(f"{name} est protégé cette nuit.")
-
-    def charm_result(self, names):
-        if not names:
-            return self.say("Le joueur de flûte n'a charmé personne cette nuit.")
-        return self.say("Le joueur de flûte a charmé " + " et ".join(names) + ".")
 
     def announce_winner(self, winner):
         phrases = {

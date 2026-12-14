@@ -51,6 +51,16 @@
 - Points de statistiques pour les deux rôles et victoire « Joueur de flûte ».
 - Image de victoire dédiée (`assets/victory_flute.png`) : village en teinte
   violette, bords fondus, comme celle des Amoureux.
+- Cartes de rôle : les images ont des coins arrondis et restent dans la carte.
+- Le narrateur ne dit plus à voix haute qui est protégé par le Salvateur ni
+  qui a été charmé par le Joueur de flûte.
+- Le réglage de vitesse de la voix est supprimé.
+- Barème unique : le Joueur de flûte gagne +15 points et perd -2 points.
+- Les points archivés sont recalculés au démarrage avec le barème actuel.
+- Statistiques : un seul classement, lu dans la base de sauvegarde. L'import
+  et l'export des statistiques sont supprimés.
+- Écran des statistiques refait : tableau lisible (points, victoires, réussite,
+  parties) et barème par rôle.
 
 ### Compatibilité et technique
 - Les anciennes sauvegardes de partie sont chargées avec des valeurs par défaut

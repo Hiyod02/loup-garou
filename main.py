@@ -22,10 +22,9 @@ from kivy.uix.image import Image
 from kivy.clock import Clock
 
 from game import Game, GameError, BASE_ROLES, UNIQUE_ROLES
-from storage import (load_groups, save_group, delete_group, load_stats, save_stats,
-                     export_stats, import_stats, save_current_game, load_current_game,
-                     clear_current_game)
-from statistics import record_game, leaderboard, ROLE_POINTS, COUPLE_POINTS
+from storage import (load_groups, save_group, delete_group, save_current_game,
+                     load_current_game, clear_current_game)
+from statistics import ROLE_POINTS, COUPLE_POINTS, points_for, camp_won
 from narration import Narrator
 from audio import AudioManager
 import profiles
@@ -242,17 +241,25 @@ class RoleCard(Widget):
             t = index / float(steps - 1)
             sy = y + strip * index
             color = tuple(top[i] * (1 - t) + bottom[i] * t for i in range(3))
-            center = sy + strip / 2.0
-            dist = min(center - y, (y + h) - center)
+            # Le bord extérieur de la bande sert au calcul : la bande ne
+            # dépasse jamais le coin arrondi de la carte.
+            if sy < y + radius:
+                dist = sy - y
+            elif sy + strip > y + h - radius:
+                dist = (y + h) - (sy + strip)
+            else:
+                dist = radius
             inset = 0.0
             if dist < radius:
-                delta = radius - dist
+                delta = radius - max(0.0, dist)
                 inset = radius - (max(0.0, radius * radius - delta * delta)) ** 0.5
             self._bg.add(Color(color[0], color[1], color[2], 1))
             self._bg.add(Rectangle(pos=(x + inset, sy),
                                    size=(max(0.0, w - 2 * inset), strip + 1)))
         self._bg.add(Color(*self.camp_color))
-        self._bg.add(Line(rounded_rectangle=(x, y, w, h, radius), width=dp(1.6)))
+        border = dp(0.8)
+        self._bg.add(Line(rounded_rectangle=(x + border, y + border, w - 2 * border,
+                                             h - 2 * border, radius), width=dp(1.6)))
 
         if self.compact:
             badge_box, name_box, desc_box, picto_box = self._compact_layout(x, y, w, h)
@@ -328,7 +335,8 @@ class RoleCard(Widget):
         picto_h = max(0.0, (y + h - dp(6)) - picto_top)
         picto_box = None
         if picto_h >= dp(24):
-            side = min(inner_w, picto_h) * 0.9
+            # L'image reste à l'intérieur des coins arrondis de la carte.
+            side = max(dp(20), min(inner_w - dp(12), picto_h - dp(10)) * 0.88)
             picto_box = (x + (w - side) / 2.0, picto_top + (picto_h - side) / 2.0, side, side)
         self._place_label(self.name_label, name_box, name_needed)
         self._place_desc(desc_box, desc_needed)
@@ -775,7 +783,8 @@ class GroupsScreen(BaseScreen):
         box.add_widget(make_button("Oui, réinitialiser",confirm,RED)); box.add_widget(make_button("Annuler",pop.dismiss,GREY)); pop.open()
     def show_leaderboard(self,g):
         rows=profiles.group_leaderboard(g["id"])
-        self.manager.alert("Classement de "+g["name"]+"\n"+("\n".join(f"{i+1}. {r['name']} — {r['points']} pts" for i,r in enumerate(rows)) or "Aucune statistique"))
+        lines=[f"{i+1}. {r['name']} — {r['points']} pts ({r['wins']}/{r['games']})" for i,r in enumerate(rows)]
+        self.manager.alert("Classement de "+g["name"]+"\n"+("\n".join(lines) or "Aucune statistique"))
     def load(self,g):
         members=g.get("players",[])
         self.manager.player_names=[p["name"] for p in members]
@@ -1218,7 +1227,6 @@ class NightScreen(BaseScreen):
     def salvateur_pick(self,n):
         try:
             self.manager.game.salvateur_protect(n)
-            self.manager.narrator.protect_result(n)
             self.show_action_result(f"{n} est protégé cette nuit.\nLes Loups-Garous ne peuvent pas le tuer.")
         except GameError as e:self.manager.alert(str(e))
     def toggle_flute(self,n):
@@ -1243,7 +1251,6 @@ class NightScreen(BaseScreen):
             charmed=self.manager.game.flute_choose(picks[0], picks[1] if len(picks)>1 else None)
             self.manager.game.action_log[-1]["automatic"]=bool(automatic)
             self.manager.pending_flute_selection=[]; self.manager.pending_night_role=None
-            self.manager.narrator.charm_result(charmed)
             suffix="\nChoix aléatoire (temps écoulé)." if automatic else ""
             self.show_action_result("Joueurs charmés :\n" + " et ".join(charmed) + suffix)
         except GameError as e:self.manager.alert(str(e))
@@ -1444,7 +1451,6 @@ class DayScreen(BaseScreen):
         game=self.manager.game
         if getattr(game,"_statistics_recorded",False):
             clear_current_game(); self.manager.current="home"; return
-        record_game(game)
         game._statistics_recorded=True
         try:
             profiles.configure()
@@ -1452,11 +1458,8 @@ class DayScreen(BaseScreen):
             lovers=set(game.lovers or ())
             for p in game.players:
                 camp=player_camp(p, lovers)
-                won=(camp==game.winner) or (camp=="Couple" and game.winner=="Amoureux")
-                if p.pseudo in lovers:
-                    points=COUPLE_POINTS[0] if won else COUPLE_POINTS[1]
-                else:
-                    points=ROLE_POINTS.get(p.role,ROLE_POINTS["Villageois"])[0 if won else 1]
+                won=camp_won(camp, game.winner)
+                points=points_for(p.role, won, p.pseudo in lovers)
                 archived.append({"id":p.id,"role":p.role,"won":won,"points":points,"journal":game.action_log})
             profiles.save_match(getattr(self.manager,"active_group_id",None),game.winner,archived,
                 {"players":[p.to_dict() for p in game.players],
@@ -1514,64 +1517,64 @@ class VictoryScreen(BaseScreen):
 
 class StatsScreen(BaseScreen):
     title="Statistiques & classement"
+
+    @staticmethod
+    def _cell(text,width,size=13,bold=False,halign="left",color=None):
+        """Une case de tableau : largeur fixe, ou largeur libre si width vaut None."""
+        options=dict(text=str(text),bold=bold,halign=halign,valign="middle",
+                     font_size=sp(size),color=color or TEXT)
+        if width is None:
+            label=Label(size_hint=(1,1),**options)
+            label.bind(width=lambda w,v:setattr(w,"text_size",(max(dp(1),v-dp(4)),None)))
+        else:
+            label=Label(size_hint=(None,1),width=width,**options)
+            label.text_size=(max(dp(1),width-dp(4)),None)
+        return label
+
+    def _row(self,cells,height,header=False):
+        row=BoxLayout(size_hint_y=None,height=height,spacing=dp(2))
+        for text,width,halign in cells:
+            row.add_widget(self._cell(text,width,11 if header else 13,bold=header,
+                                      halign=halign,color=GREY if header else None))
+        return row
+
     def on_pre_enter(self,*_):
-        self.clear_widgets(); root=self.make_root()
-        root.add_widget(make_label("Barème fixe selon la difficulté de chaque rôle",15,dp(42)))
-        score_lines=[f"{role} : victoire +{win} / défaite {loss}" for role,(win,loss) in ROLE_POINTS.items()]
-        root.add_widget(make_label("\n".join(score_lines),12,dp(24*len(score_lines))))
-        scroll,grid=make_scroll()
-        for rank,(name,stats) in enumerate(leaderboard(),1):
-            grid.add_widget(make_label(
-                f"{rank}. {name} — {stats.get('points',0)} pts | {stats.get('wins',0)} V | "
-                f"{stats.get('losses',0)} D | {stats.get('deaths',0)} morts | "
-                f"{stats.get('games',0)} parties",13,dp(40)))
-        root.add_widget(make_label("Classement historique (pseudo)",17,dp(32))); root.add_widget(scroll)
-        root.add_widget(make_label("Classement global des joueurs enregistrés",17,dp(40)))
-        global_rows=profiles.global_leaderboard()
-        for i,row in enumerate(global_rows[:10],1):
-            root.add_widget(make_label(f"{i}. {row['name']} — {row['points']} pts | {row['wins']}/{row['games']} victoires",13,dp(34)))
+        profiles.configure(); self.clear_widgets(); root=self.make_root()
+        scroll=ScrollView(do_scroll_x=False)
+        content=BoxLayout(orientation="vertical",size_hint_y=None,spacing=dp(3),
+                          padding=(0,0,0,dp(10)))
+        content.bind(minimum_height=content.setter("height"))
+
+        content.add_widget(make_label("Classement des joueurs",18,dp(40),bold=True,color=ACCENT))
+        rows=profiles.global_leaderboard()
+        if not rows:
+            content.add_widget(make_label("Aucune partie enregistrée pour le moment.",15,dp(60)))
+        else:
+            content.add_widget(self._row((("#",dp(30),"center"),("Joueur",None,"left"),
+                                          ("Points",dp(58),"right"),("V / D",dp(64),"center"),
+                                          ("Réussite",dp(66),"right"),("Parties",dp(56),"right")),
+                                         dp(28),header=True))
+            for rank,row in enumerate(rows,1):
+                games=int(row.get("games") or 0); wins=int(row.get("wins") or 0)
+                points=int(row.get("points") or 0)
+                rate=f"{round(100.0*wins/games)} %" if games else "—"
+                content.add_widget(self._row((("#",dp(30),"center"),(row["name"],None,"left"),
+                                              (f"{points}",dp(58),"right"),
+                                              (f"{wins} / {games-wins}",dp(64),"center"),
+                                              (rate,dp(66),"right"),(f"{games}",dp(56),"right")),
+                                             dp(34)))
+
+        content.add_widget(make_label("Barème selon la difficulté du rôle",18,dp(44),bold=True,color=ACCENT))
+        content.add_widget(make_label("Points en cas de victoire / de défaite",13,dp(26),color=GREY))
+        for role,(win,loss) in ROLE_POINTS.items():
+            content.add_widget(self._row(((role,None,"left"),
+                                          (f"+{win} / {loss}",dp(90),"right")),dp(28)))
+        content.add_widget(self._row((("Amoureux (couple)",None,"left"),
+                                      (f"+{COUPLE_POINTS[0]} / {COUPLE_POINTS[1]}",dp(90),"right")),dp(28)))
+
+        scroll.add_widget(content); root.add_widget(scroll)
         root.add_widget(make_button("← Retour",lambda:self.back(),GREY,dp(48)))
         self.add_widget(root)
-    def file_popup(self,mode):
-        content=BoxLayout(orientation="vertical",padding=dp(8),spacing=dp(7))
-        chooser=FileChooserListView(path=App.get_running_app().user_data_dir,
-                                    filters=["*.json"],size_hint_y=.85)
-        content.add_widget(chooser)
-        popup=Popup(title="Choisir un fichier JSON",content=content,size_hint=(.95,.85))
-        def execute():
-            if not chooser.selection:return self.manager.alert("Sélectionne un fichier.")
-            path=chooser.selection[0]
-            try:
-                if mode=="import":
-                    import_stats(path); self.manager.alert("Statistiques importées.")
-                    popup.dismiss(); self.on_pre_enter()
-                else:
-                    export_stats(path); self.manager.alert("Export terminé : "+path); popup.dismiss()
-            except Exception as e:self.manager.alert("Opération impossible : "+str(e))
-        content.add_widget(make_button("Valider",execute,GREEN,dp(48)))
-        content.add_widget(make_button("Annuler",popup.dismiss,GREY,dp(42)))
-        popup.open()
-    def export_popup(self):
-        content=BoxLayout(orientation="vertical",padding=dp(8),spacing=dp(7))
-        chooser=FileChooserListView(path=App.get_running_app().user_data_dir,
-                                    dirselect=True,size_hint_y=.85)
-        content.add_widget(chooser)
-        popup=Popup(title="Choisir le dossier d'export",content=content,size_hint=(.95,.85))
-        def execute():
-            folder=chooser.selection[0] if chooser.selection else chooser.path
-            if not os.path.isdir(folder):
-                return self.manager.alert("Sélectionne un dossier.")
-            destination=os.path.join(folder,"loup_garou_stats_export.json")
-            try:
-                export_stats(destination)
-                popup.dismiss()
-                self.manager.alert("Export créé :\\n"+destination)
-            except Exception as e:
-                self.manager.alert("Export impossible : "+str(e))
-        content.add_widget(make_button("Exporter ici",execute,GREEN,dp(48)))
-        content.add_widget(make_button("Annuler",popup.dismiss,GREY,dp(42)))
-        popup.open()
-    def import_popup(self):self.file_popup("import")
 
 
 class PlayersScreen(BaseScreen):
@@ -1752,26 +1755,9 @@ class SettingsScreen(BaseScreen):
             value=int(round(v))
             profiles.set_setting("narrator_volume",value)
             volume_value.text=f"{value} %"
-            self.manager.narrator.apply_settings()
         volume_slider.bind(value=change_volume)
         content.add_widget(volume_slider); content.add_widget(volume_value)
 
-        speed_value=make_label("",14,dp(28))
-        speed=int(profiles.get_setting("narrator_speed",55))
-        content.add_widget(make_label("Vitesse de lecture de la voix",15,dp(30)))
-        speed_slider=Slider(min=0,max=100,value=speed,size_hint_y=None,height=dp(42))
-        speed_value.text=f"{speed} %"
-        def change_speed(_w,v):
-            value=int(round(v))
-            profiles.set_setting("narrator_speed",value)
-            speed_value.text=f"{value} %"
-            self.manager.narrator.apply_settings()
-        speed_slider.bind(value=change_speed)
-        content.add_widget(speed_slider); content.add_widget(speed_value)
-
-        content.add_widget(make_label("Statistiques",19,dp(44),bold=True))
-        content.add_widget(make_button("Exporter les statistiques",lambda:self.manager.get_screen("stats").export_popup()))
-        content.add_widget(make_button("Importer des statistiques",lambda:self.manager.get_screen("stats").import_popup()))
         content.add_widget(make_label("Sauvegarde et données",19,dp(44),bold=True))
         content.add_widget(make_button('Réinitialiser toutes les statistiques',self.confirm_reset,RED))
         content.add_widget(make_button('Sauvegarder la base de données',self.backup,GREEN))

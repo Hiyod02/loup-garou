@@ -41,11 +41,48 @@ def configure(path=None):
         CREATE TABLE IF NOT EXISTS match_players(match_id TEXT NOT NULL, player_id TEXT NOT NULL, role TEXT, won INTEGER NOT NULL, points INTEGER NOT NULL, details TEXT, PRIMARY KEY(match_id,player_id), FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE, FOREIGN KEY(player_id) REFERENCES players(id));
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         ''')
+    _recalculate_points()
+
+_POINTS_UPDATED = False
+
 
 def connect():
     if DB_PATH is None:
         raise RuntimeError("Base de données des profils non initialisée.")
     c=sqlite3.connect(DB_PATH); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c
+
+def _camp(role, is_lover):
+    if is_lover: return "Couple"
+    if role == "Loup-Garou": return "Loups-Garous"
+    if role == "Joueur de flûte": return "Solitaire"
+    return "Village"
+
+
+def _recalculate_points():
+    """Recalcule les points archivés avec le barème actuel.
+
+    Les anciennes parties gardent leurs lignes, mais les points et le
+    résultat sont remis à jour : le joueur de flûte gagne bien ses points
+    de victoire, et chaque rôle suit son barème.
+    """
+    global _POINTS_UPDATED
+    if _POINTS_UPDATED: return
+    import statistics as bareme
+    with connect() as c:
+        rows = list(c.execute('''SELECT mp.match_id, mp.player_id, mp.role, m.winner, m.details
+                                 FROM match_players mp JOIN matches m ON m.id=mp.match_id'''))
+        updates = []
+        for r in rows:
+            try: lovers = json.loads(r["details"]).get("lovers") or []
+            except Exception: lovers = []
+            is_lover = r["player_id"] in lovers
+            won = bareme.camp_won(_camp(r["role"], is_lover), r["winner"])
+            points = bareme.points_for(r["role"], won, is_lover)
+            updates.append((int(won), int(points), r["match_id"], r["player_id"]))
+        if updates:
+            c.executemany('UPDATE match_players SET won=?, points=? WHERE match_id=? AND player_id=?', updates)
+    _POINTS_UPDATED = True
+
 
 def add_player(name, avatar='initial', color='#355D82'):
     name=name.strip()
