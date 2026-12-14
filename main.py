@@ -1482,7 +1482,7 @@ class VictoryScreen(BaseScreen):
         content=BoxLayout(orientation='vertical',size_hint_y=None,spacing=dp(6),padding=(0,0,0,dp(8)))
         content.bind(minimum_height=content.setter('height'))
         if os.path.isfile(image_path):
-            content.add_widget(Image(source=image_path,size_hint_y=None,height=dp(190)))
+            content.add_widget(Image(source=image_path,size_hint_y=None,height=dp(150),fit_mode="contain"))
         content.add_widget(make_label("VICTOIRE",28,dp(48),color=(1,0.90,0.62,1),bold=True))
         content.add_widget(make_label(winner.upper(),23,dp(42),color=(1,1,1,1),bold=True))
         lovers=set(g.lovers or ()); winners=[]; losers=[]
