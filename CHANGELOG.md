@@ -53,8 +53,11 @@
   pour les nouveaux champs.
 - Les profils et réglages existants sont conservés, les nouvelles clés ont des
   valeurs par défaut.
-- Ajout de `buildozer.spec` (package `loupgarumobile`, version 1.0.0.5,
-  portrait, `arm64-v8a`).
+- `buildozer.spec` reprend la configuration des versions précédentes :
+  paquet `loupgarumobile`, domaine `fr.hiyod02`, version 1.0.0.5
+  (`android.numeric_version = 102410005`), portrait, `arm64-v8a`,
+  API 35, minimum 24, python-for-android `develop`.
+- `android_queries.xml` déclare le service de synthèse vocale (Android 11+).
 - Icône de l'application (`assets/icon.png`, 512×512) et écran de chargement
   (`assets/presplash.png`, 1080×1920) à la place de l'image Kivy par défaut.
 - Compilation alignée sur l'environnement WSL2 : SDK API 35, NDK 28c,
