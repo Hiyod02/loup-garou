@@ -1471,7 +1471,7 @@ class VictoryScreen(BaseScreen):
         self.clear_widgets(); g=self.manager.game; winner=g.winner or "Village"
         if winner=="Loups-Garous": bg=(0.12,0.025,0.035,1); accent=(0.96,0.48,0.40,1); image_path=os.path.join(os.path.dirname(__file__),'assets','victory_wolves.png')
         elif winner=="Amoureux": bg=(0.96,0.72,0.83,1); accent=(0.72,0.18,0.40,1); image_path=os.path.join(os.path.dirname(__file__),'assets','victory_lovers.png')
-        elif winner=="Joueur de flûte": bg=(0.10,0.05,0.16,1); accent=(0.78,0.62,0.98,1); image_path=os.path.join(os.path.dirname(__file__),'assets','victory_village.png')
+        elif winner=="Joueur de flûte": bg=(0.10,0.05,0.16,1); accent=(0.78,0.62,0.98,1); image_path=os.path.join(os.path.dirname(__file__),'assets','victory_flute.png')
         else: bg=(0.035,0.16,0.105,1); accent=(0.65,0.91,0.62,1); image_path=os.path.join(os.path.dirname(__file__),'assets','victory_village.png')
         if profiles.get_setting("dark_mode",False): bg=(0,0,0,1)
         root=BoxLayout(orientation='vertical',padding=dp(10),spacing=dp(6))

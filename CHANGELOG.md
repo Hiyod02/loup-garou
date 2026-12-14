@@ -49,6 +49,8 @@
 - Compteurs dans la composition, ordre de nuit, écrans d'action, textes de
   narration, cartes de rôle et conditions de victoire.
 - Points de statistiques pour les deux rôles et victoire « Joueur de flûte ».
+- Image de victoire dédiée (`assets/victory_flute.png`) : village en teinte
+  violette, bords fondus, comme celle des Amoureux.
 
 ### Compatibilité et technique
 - Les anciennes sauvegardes de partie sont chargées avec des valeurs par défaut
