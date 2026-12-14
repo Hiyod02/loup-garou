@@ -38,6 +38,8 @@
 ### Amoureux
 - L'écran des amoureux ne s'enchaîne plus tout seul : il reste affiché jusqu'à
   l'appui sur « Continuer la partie ». Aucun minuteur sur cet écran.
+- Image de victoire dédiée (`assets/victory_lovers.png`) : village au
+  crépuscule rose, couple main dans la main et lune.
 
 ### Nouveaux rôles
 - **Salvateur** : protège un joueur de la mort des loups chaque nuit, interdit de
