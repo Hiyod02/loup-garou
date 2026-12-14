@@ -1,0 +1,205 @@
+"""Persistent player/group registry and match archive (SQLite).
+The database lives in the app's private data directory and survives APK updates
+when package id and signing key are unchanged.
+"""
+import os, sqlite3, uuid, json
+from datetime import datetime
+
+DB_PATH = None
+
+def configure(path=None):
+    global DB_PATH
+
+    if path is not None:
+        DB_PATH = os.path.abspath(path)
+    elif DB_PATH is None:
+        # Initialisation de secours uniquement : un appel ultérieur sans
+        # argument ne doit jamais déplacer la base déjà ouverte.
+        from kivy.app import App
+        app = App.get_running_app()
+        if app and getattr(app, "user_data_dir", None):
+            data_dir = app.user_data_dir
+        else:
+            from kivy.utils import platform
+            if platform == 'android':
+                from jnius import autoclass, cast
+                PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                context = cast('android.content.Context', PythonActivity.mActivity)
+                data_dir = context.getFilesDir().getAbsolutePath()
+            else:
+                data_dir = os.path.join(os.path.expanduser("~"), ".loup_garou")
+        DB_PATH = os.path.join(data_dir, 'profiles.sqlite3')
+
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+
+    with connect() as c:
+        c.executescript('''
+        CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT DEFAULT 'initial', color TEXT DEFAULT '#355D82', created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS memberships(group_id TEXT NOT NULL, player_id TEXT NOT NULL, PRIMARY KEY(group_id,player_id), FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE CASCADE, FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE CASCADE);
+        CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, group_id TEXT, date TEXT NOT NULL, winner TEXT, details TEXT NOT NULL, FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE SET NULL);
+        CREATE TABLE IF NOT EXISTS match_players(match_id TEXT NOT NULL, player_id TEXT NOT NULL, role TEXT, won INTEGER NOT NULL, points INTEGER NOT NULL, details TEXT, PRIMARY KEY(match_id,player_id), FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE, FOREIGN KEY(player_id) REFERENCES players(id));
+        CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        ''')
+
+def connect():
+    if DB_PATH is None:
+        raise RuntimeError("Base de données des profils non initialisée.")
+    c=sqlite3.connect(DB_PATH); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c
+
+def add_player(name, avatar='initial', color='#355D82'):
+    name=name.strip()
+    if not name: raise ValueError('Le pseudo est obligatoire.')
+    pid=str(uuid.uuid4())
+    with connect() as c: c.execute('INSERT INTO players VALUES(?,?,?,?,?)',(pid,name,avatar,color,datetime.now().isoformat(timespec='seconds')))
+    return pid
+
+def players(search=''):
+    with connect() as c: return [dict(r) for r in c.execute('SELECT * FROM players WHERE name LIKE ? ORDER BY name COLLATE NOCASE',('%'+search+'%',))]
+
+def update_player(pid,name=None,avatar=None,color=None):
+    with connect() as c:
+        row=c.execute('SELECT * FROM players WHERE id=?',(pid,)).fetchone()
+        if not row: raise ValueError('Joueur introuvable.')
+        c.execute('UPDATE players SET name=?, avatar=?, color=? WHERE id=?',(name.strip() if name else row['name'],avatar or row['avatar'],color or row['color'],pid))
+
+def create_group(name, player_ids=()):
+    gid=str(uuid.uuid4()); name=name.strip()
+    if not name: raise ValueError('Nom du groupe obligatoire.')
+    with connect() as c:
+        c.execute('INSERT INTO groups VALUES(?,?,?)',(gid,name,datetime.now().isoformat(timespec='seconds')))
+        c.executemany('INSERT INTO memberships VALUES(?,?)',[(gid,p) for p in player_ids])
+    return gid
+
+def groups():
+    with connect() as c:
+        out=[]
+        for r in c.execute('SELECT g.*,COUNT(m.player_id) AS count FROM groups g LEFT JOIN memberships m ON m.group_id=g.id GROUP BY g.id ORDER BY g.name'):
+            d=dict(r); d['players']=[dict(x) for x in c.execute('SELECT p.* FROM players p JOIN memberships m ON m.player_id=p.id WHERE m.group_id=? ORDER BY p.name',(d['id'],))]; out.append(d)
+        return out
+
+def add_to_group(gid,pid):
+    with connect() as c: c.execute('INSERT OR IGNORE INTO memberships VALUES(?,?)',(gid,pid))
+
+def remove_from_group(gid,pid):
+    with connect() as c: c.execute('DELETE FROM memberships WHERE group_id=? AND player_id=?',(gid,pid))
+
+def delete_group(gid):
+    # La suppression d'un groupe supprime aussi son historique propre,
+    # mais ne touche jamais aux fiches globales des joueurs.
+    with connect() as c:
+        c.execute('DELETE FROM matches WHERE group_id=?',(gid,))
+        c.execute('DELETE FROM groups WHERE id=?',(gid,))
+
+def save_match(group_id, winner, players_data, details):
+    mid=str(uuid.uuid4()); now=datetime.now().isoformat(timespec='seconds')
+    with connect() as c:
+        c.execute('INSERT INTO matches VALUES(?,?,?,?,?)',(mid,group_id,now,winner,json.dumps(details,ensure_ascii=False)))
+        for p in players_data:
+            pid=p.get('id')
+            if not pid: continue
+            c.execute('INSERT INTO match_players VALUES(?,?,?,?,?,?)',(mid,pid,p.get('role'),int(bool(p.get('won'))),int(p.get('points',0)),json.dumps(p.get('journal',[]),ensure_ascii=False)))
+    return mid
+
+def history(group_id=None, limit=200):
+    with connect() as c:
+        if group_id: rows=c.execute('SELECT * FROM matches WHERE group_id=? ORDER BY date DESC LIMIT ?',(group_id,limit))
+        else: rows=c.execute('SELECT * FROM matches ORDER BY date DESC LIMIT ?',(limit,))
+        result=[]
+        for r in rows:
+            d=dict(r); d['details']=json.loads(d['details']); d['players']=[dict(x) for x in c.execute('SELECT mp.*,p.name FROM match_players mp JOIN players p ON p.id=mp.player_id WHERE match_id=?',(d['id'],))]; result.append(d)
+        return result
+
+def set_setting(key,value):
+    with connect() as c: c.execute('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,json.dumps(value,ensure_ascii=False)))
+
+def get_setting(key,default=None):
+    with connect() as c:
+        r=c.execute('SELECT value FROM settings WHERE key=?',(key,)).fetchone()
+        return json.loads(r['value']) if r else default
+
+def backup(destination):
+    import shutil
+    os.makedirs(os.path.dirname(destination) or '.',exist_ok=True)
+    with connect() as c:
+        target=sqlite3.connect(destination); c.backup(target); target.close()
+
+def reset_group_stats(gid):
+    with connect() as c: c.execute('DELETE FROM matches WHERE group_id=?',(gid,))
+
+def reset_all_stats():
+    with connect() as c: c.execute('DELETE FROM matches')
+
+def player_stats(pid):
+    with connect() as c:
+        rows=list(c.execute('SELECT mp.*,m.date,m.winner FROM match_players mp JOIN matches m ON m.id=mp.match_id WHERE mp.player_id=? ORDER BY m.date',(pid,)))
+    games=len(rows); wins=sum(int(r['won']) for r in rows); points=sum(int(r['points']) for r in rows)
+    streak=best=0
+    for r in rows:
+        if r['won']: streak+=1; best=max(best,streak)
+        else: streak=0
+    roles={}
+    for r in rows: roles[r['role'] or 'Inconnu']=roles.get(r['role'] or 'Inconnu',0)+1
+    return {'games':games,'wins':wins,'losses':games-wins,'win_rate':round(100*wins/games,1) if games else 0,'points':points,'best_streak':best,'roles':roles,'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
+
+def group_leaderboard(gid):
+    with connect() as c:
+        rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+        FROM players p JOIN memberships mb ON mb.player_id=p.id LEFT JOIN matches m ON m.group_id=? LEFT JOIN match_players mp ON mp.match_id=m.id AND mp.player_id=p.id WHERE mb.group_id=? GROUP BY p.id ORDER BY points DESC,wins DESC''',(gid,gid))
+        return [dict(r) for r in rows]
+
+def global_leaderboard():
+    with connect() as c:
+        rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+        FROM players p LEFT JOIN match_players mp ON mp.player_id=p.id GROUP BY p.id ORDER BY points DESC,wins DESC''')
+        return [dict(r) for r in rows]
+
+def restore_backup(source):
+    import sqlite3, os
+    test=sqlite3.connect(source)
+    try:
+        ok=test.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='players'").fetchone()
+        if not ok: raise ValueError('Sauvegarde invalide.')
+    finally: test.close()
+    os.makedirs(os.path.dirname(DB_PATH),exist_ok=True)
+    target=sqlite3.connect(DB_PATH); src=sqlite3.connect(source)
+    try: src.backup(target)
+    finally: src.close(); target.close()
+
+def couple_stats(pid):
+    with connect() as c:
+        rows=list(c.execute('SELECT m.date,m.winner,m.details FROM matches m JOIN match_players mp ON mp.match_id=m.id WHERE mp.player_id=?',(pid,)))
+    games=wins=0
+    for r in rows:
+        try: lovers=json.loads(r['details']).get('lovers') or []
+        except Exception: lovers=[]
+        if pid in lovers or any(str(pid)==str(x) for x in lovers):
+            games+=1
+            if r['winner']=='Amoureux': wins+=1
+    return {'games':games,'wins':wins,'losses':games-wins}
+
+def save_group_members(name, player_ids):
+    name=name.strip()
+    if not name: raise ValueError('Nom du groupe obligatoire.')
+    with connect() as c:
+        row=c.execute('SELECT id FROM groups WHERE name=? COLLATE NOCASE',(name,)).fetchone()
+        if row: gid=row['id']
+        else:
+            gid=str(uuid.uuid4()); c.execute('INSERT INTO groups VALUES(?,?,?)',(gid,name,datetime.now().isoformat(timespec='seconds')))
+        c.execute('DELETE FROM memberships WHERE group_id=?',(gid,))
+        c.executemany('INSERT OR IGNORE INTO memberships VALUES(?,?)',[(gid,p) for p in player_ids])
+    return gid
+
+
+def delete_match(match_id):
+    """Supprime une partie précise, donc ses lignes de points associées."""
+    with connect() as c:
+        c.execute('DELETE FROM matches WHERE id=?',(match_id,))
+
+
+def delete_player(pid):
+    """Supprime une fiche joueur et ses statistiques personnelles, sans effacer les parties archivées."""
+    with connect() as c:
+        c.execute('DELETE FROM match_players WHERE player_id=?',(pid,))
+        c.execute('DELETE FROM memberships WHERE player_id=?',(pid,))
+        c.execute('DELETE FROM players WHERE id=?',(pid,))

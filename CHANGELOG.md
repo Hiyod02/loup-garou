@@ -1,0 +1,62 @@
+# Journal des versions
+
+## 1.0.0.5
+
+### Cartes de rôle
+- Nouvelle carte de rôle dessinée en Kivy : fond dégradé, coins arrondis,
+  pictogramme vectoriel et couleur de camp (Village, Loups-Garous, Solitaire).
+- Illustration PNG utilisée automatiquement si `assets/roles/<role>.png` existe.
+- Cartes affichées sur l'écran de découverte du rôle (`RevealScreen`) et sur la
+  composition (`RolesScreen`), avec une phrase de description et le camp.
+- Visuels fournis pour les 8 rôles existants et les 2 nouveaux rôles.
+
+### Confirmation avant élimination
+- Popup « Éliminer <nom> ? » avec Oui / Annuler avant chaque élimination :
+  victime des loups, vote du village, dernier tir du chasseur et poison de la
+  sorcière.
+- Annuler ferme la fenêtre et laisse la sélection intacte.
+- Le style vient de `style_confirmation_popup`, identique aux autres
+  confirmations de l'application.
+
+### Musiques
+- `audio.py` découvre automatiquement les `.mp3` de `assets/audio/` et les
+  classe en ambiance de nuit, ambiance de jour et victoire.
+- Boucle d'ambiance et lecture sans plantage si un fichier manque.
+- Nouveau choix du thème musical dans les paramètres.
+- Les noms `classic-click.mp3`, `Musique-suspense.mp3` et `Victoire.mp3`
+  continuent de fonctionner.
+
+### Voix du narrateur
+- Réglage de volume (0 à 100 %, défaut 100) et de vitesse de lecture (0 à 100 %,
+  défaut 55) dans les paramètres.
+- Android : `KEY_PARAM_VOLUME` dans le `Bundle` de `TextToSpeech` et
+  `setSpeechRate`.
+- PC : volume passé à plyer quand la plateforme l'accepte.
+- Deux nouvelles clés de réglage : `narrator_volume` et `narrator_speed`.
+  L'ancienne clé `voice_volume` reste lue si la nouvelle est absente.
+
+### Amoureux
+- L'écran des amoureux ne s'enchaîne plus tout seul : il reste affiché jusqu'à
+  l'appui sur « Continuer la partie ». Aucun minuteur sur cet écran.
+
+### Nouveaux rôles
+- **Salvateur** : protège un joueur de la mort des loups chaque nuit, interdit de
+  protéger la même personne deux nuits de suite. Unique par partie.
+- **Joueur de flûte** : charme deux joueurs par nuit et gagne seul quand tous les
+  survivants sont charmés. Unique par partie.
+- Compteurs dans la composition, ordre de nuit, écrans d'action, textes de
+  narration, cartes de rôle et conditions de victoire.
+- Points de statistiques pour les deux rôles et victoire « Joueur de flûte ».
+
+### Compatibilité et technique
+- Les anciennes sauvegardes de partie sont chargées avec des valeurs par défaut
+  pour les nouveaux champs.
+- Les profils et réglages existants sont conservés, les nouvelles clés ont des
+  valeurs par défaut.
+- Ajout de `buildozer.spec` (package `loupgarumobile`, version 1.0.0.5,
+  portrait, `arm64-v8a`).
+
+## 1.0.0.4
+
+- Version de référence : écrans Kivy en Python, rôles de base, statistiques,
+  profils SQLite, pause et reprise de partie.
