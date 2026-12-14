@@ -32,6 +32,7 @@ requirements = python3,kivy==2.3.0,plyer,android
 # presplash.filename = %(source.dir)s/assets/presplash.png
 
 # (str) Icon of the application (optional)
+# Décommentez la ligne suivante quand assets/icon.png existe (carré, 512×512 px minimum).
 # icon.filename = %(source.dir)s/assets/icon.png
 
 # (str) Supported orientation
@@ -44,7 +45,7 @@ fullscreen = 0
 android.permissions = VIBRATE
 
 # (int) Target Android API
-android.api = 33
+android.api = 35
 
 # (int) Minimum API your APK / AAB will support.
 android.minapi = 24
@@ -53,7 +54,7 @@ android.minapi = 24
 #android.sdk = 20
 
 # (str) Android NDK version to use
-#android.ndk = 23b
+android.ndk = 28c
 
 # (int) Android NDK API to use
 android.ndk_api = 24
@@ -98,7 +99,7 @@ android.gradle_dependencies =
 p4a.local_recipes =
 
 # (str) python-for-android branch or tag
-p4a.branch = master
+p4a.branch = develop
 
 # (str) python-for-android git clone directory
 #p4a.source_dir =
