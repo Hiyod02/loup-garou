@@ -55,6 +55,10 @@
   valeurs par défaut.
 - Ajout de `buildozer.spec` (package `loupgarumobile`, version 1.0.0.5,
   portrait, `arm64-v8a`).
+- Icône de l'application (`assets/icon.png`, 512×512) et écran de chargement
+  (`assets/presplash.png`, 1080×1920) à la place de l'image Kivy par défaut.
+- Compilation alignée sur l'environnement WSL2 : SDK API 35, NDK 28c,
+  python-for-android `develop`.
 
 ## 1.0.0.4
 

@@ -29,11 +29,10 @@ version = 1.0.0.5
 requirements = python3,kivy==2.3.0,plyer,android
 
 # (str) Presplash of the application (optional)
-# presplash.filename = %(source.dir)s/assets/presplash.png
+presplash.filename = %(source.dir)s/assets/presplash.png
 
 # (str) Icon of the application (optional)
-# Décommentez la ligne suivante quand assets/icon.png existe (carré, 512×512 px minimum).
-# icon.filename = %(source.dir)s/assets/icon.png
+icon.filename = %(source.dir)s/assets/icon.png
 
 # (str) Supported orientation
 orientation = portrait
