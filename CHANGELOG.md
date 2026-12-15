@@ -2,6 +2,20 @@
 
 ## 1.0.0.5
 
+### Interface
+- Refonte visuelle complète : nouveau module `ui.py` (thème clair/sombre,
+  boutons arrondis, cartes, champs de saisie, dialogues, barres de progression,
+  avatars et pastilles de couleur).
+- Accueil illustré (nuit étoilée, lune et village) avec un menu en cartes et
+  l'accès direct à la reprise de partie.
+- Tous les écrans repensés : configuration, noms, groupes, composition,
+  révélation, amoureux, nuit, chasseur, jour, victoire, statistiques, joueurs,
+  historique, paramètres et pause.
+- Fenêtres d'information et de confirmation arrondies, cohérentes avec le thème.
+- Mode sombre appliqué à tous les écrans et dialogues.
+- Cartes de rôle : coins arrondis lissés et couleurs de camp lisibles.
+- Aucune règle du jeu modifiée ; sauvegardes, reprise et statistiques conservées.
+
 ### Cartes de rôle
 - Nouvelle carte de rôle dessinée en Kivy : fond dégradé, coins arrondis,
   pictogramme vectoriel et couleur de camp (Village, Loups-Garous, Solitaire).
@@ -15,7 +29,7 @@
   victime des loups, vote du village, dernier tir du chasseur et poison de la
   sorcière.
 - Annuler ferme la fenêtre et laisse la sélection intacte.
-- Le style vient de `style_confirmation_popup`, identique aux autres
+- Le style vient de `ui.confirm_elimination`, identique aux autres
   confirmations de l'application.
 
 ### Musiques
