@@ -768,8 +768,7 @@ class HomeHero(BoxLayout):
             Ellipse(pos=(x + w * 0.40, y + dp(3)), size=(w * 0.55, dp(48)))
             # Maisons du village.
             house = (0.045, 0.075, 0.14, 1)
-            for hx, hw, hh in ((0.27, 15, 15), (0.32, 21, 21), (0.38, 13, 13),
-                               (0.75, 17, 17), (0.80, 13, 13)):
+            for hx, hw, hh in ((0.75, 17, 17), (0.80, 13, 13)):
                 hx_abs = x + w * hx
                 hy = y + dp(26)
                 Color(*house)
@@ -780,6 +779,14 @@ class HomeHero(BoxLayout):
                 Color(0.98, 0.82, 0.46, 0.95)
                 Rectangle(pos=(hx_abs + dp(hw) * 0.36, hy + dp(hh) * 0.34),
                           size=(dp(4), dp(5)))
+            # Voile progressif pour garder le sous-titre lisible sur le décor.
+            scrim_h = dp(64)
+            scrim_steps = 12
+            for index in range(scrim_steps):
+                t = index / float(scrim_steps - 1)
+                Color(0.02, 0.04, 0.08, 0.50 * (1 - t))
+                Rectangle(pos=(x, y + scrim_h * t),
+                          size=(w, scrim_h / float(scrim_steps) + 1))
 
 
 class NightEmblem(Widget):
@@ -871,7 +878,7 @@ def _estimate_height(message, minimum, maximum, base, per_line):
 
 def show_alert(message, on_dismiss=None):
     """Fenêtre d'information avec un seul bouton OK."""
-    dialog = Dialog("Information", size_hint=(0.9, _estimate_height(message, 0.34, 0.8, 0.22, 0.045)))
+    dialog = Dialog("Information", size_hint=(0.9, _estimate_height(message, 0.42, 0.8, 0.26, 0.045)))
     scroll, box = make_scroll(spacing=dp(6))
     scroll.size_hint_y = 1
     box.add_widget(make_paragraph(message, size=17, bold=True, halign="center"))
@@ -890,7 +897,7 @@ def show_alert(message, on_dismiss=None):
 def show_confirm(title, message, on_confirm, confirm_text="Confirmer", danger=True,
                  cancel_text="Annuler"):
     """Demande une confirmation avant une action importante."""
-    dialog = Dialog(title, size_hint=(0.9, _estimate_height(message, 0.44, 0.82, 0.28, 0.05)))
+    dialog = Dialog(title, size_hint=(0.9, _estimate_height(message, 0.52, 0.85, 0.30, 0.05)))
     scroll, box = make_scroll(spacing=dp(6))
     scroll.size_hint_y = 1
     box.add_widget(make_paragraph(message, size=15.5, halign="center"))

@@ -14,6 +14,9 @@
 - Fenêtres d'information et de confirmation arrondies, cohérentes avec le thème.
 - Mode sombre appliqué à tous les écrans et dialogues.
 - Cartes de rôle : coins arrondis lissés et couleurs de camp lisibles.
+- Adaptation aux petits écrans (320×480) et aux grands écrans (412×915) :
+  dialogues à hauteur adaptative, listes défilantes, textes d'accueil et
+  d'historique raccourcis, carte de rôle centrée.
 - Aucune règle du jeu modifiée ; sauvegardes, reprise et statistiques conservées.
 
 ### Cartes de rôle

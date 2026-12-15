@@ -146,7 +146,7 @@ def full_card_height():
 
 def compact_card_height():
     """Hauteur des cartes de composition, adaptée aux petits écrans."""
-    return max(dp(88), min(dp(104), Window.height * 0.15))
+    return max(dp(72), min(dp(104), Window.height * 0.15))
 
 
 class RoleCard(Widget):
@@ -543,13 +543,13 @@ class HomeScreen(BaseScreen):
         if load_current_game():
             box.add_widget(MenuItem("Reprendre la partie", "Retrouver la partie sauvegardée",
                                     self.resume, color=ui.THEME["green"], filled=True))
-        box.add_widget(MenuItem("Groupes sauvegardés", "Charger un groupe et voir son classement",
+        box.add_widget(MenuItem("Groupes sauvegardés", "Charger un groupe et son classement",
                                 lambda: self.go("groups"), color=MENU_COLORS["groups"]))
-        box.add_widget(MenuItem("Joueurs", "Fiches, couleurs et statistiques individuelles",
+        box.add_widget(MenuItem("Joueurs", "Fiches et statistiques des joueurs",
                                 lambda: self.go("players"), color=MENU_COLORS["players"]))
         box.add_widget(MenuItem("Historique", "Revoir les parties terminées",
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
-        box.add_widget(MenuItem("Statistiques & classement", "Classement des joueurs et barème des points",
+        box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
         box.add_widget(make_label("Version 1.0.0.5", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
@@ -708,7 +708,8 @@ class GroupsScreen(BaseScreen):
 
     def create_group(self):
         people = profiles.players()
-        dialog = ui.Dialog("Créer un groupe", size_hint=(0.94, 0.9))
+        dialog = ui.Dialog("Créer un groupe", size_hint=(0.94, None),
+                           height=min(dp(600), Window.height - dp(20)))
         name_input = ui.RoundedInput(hint_text="Nom du groupe", height=dp(48))
         dialog.body.add_widget(name_input)
         dialog.body.add_widget(make_label("Appuie sur les joueurs à ajouter au groupe.", 12.5, dp(22),
@@ -752,7 +753,10 @@ class GroupsScreen(BaseScreen):
 
     def show_leaderboard(self, group):
         rows = profiles.group_leaderboard(group["id"])
-        dialog = ui.Dialog(f"Classement — {group['name']}", size_hint=(0.92, 0.72))
+        dialog = ui.Dialog("Classement", size_hint=(0.92, None),
+                           height=min(dp(520), Window.height - dp(30)))
+        dialog.body.add_widget(make_label(group["name"], 14, dp(22),
+                                          color=ui.THEME["muted"], halign="left"))
         scroll, box = ui.make_scroll(spacing=dp(4))
         scroll.size_hint_y = 1
         if not rows:
@@ -841,16 +845,16 @@ class RolesScreen(BaseScreen):
         scroll, box = ui.make_scroll(spacing=dp(10))
         card_h = compact_card_height()
         for role in BASE_ROLES:
-            card = Card(padding=dp(9), spacing=dp(8))
+            card = Card(padding=dp(6), spacing=dp(6))
             card.add_widget(RoleCard(role=role, compact=True, size_hint_y=None, height=card_h))
-            controls = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
+            controls = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
             controls.add_widget(Widget())
-            controls.add_widget(soft_button("−", lambda r=role: self.change(r, -1), "red", dp(42), 20))
+            controls.add_widget(soft_button("−", lambda r=role: self.change(r, -1), "red", dp(40), 20))
             controls.children[-1].size_hint_x = None
             controls.children[-1].width = dp(54)
-            value = make_label("0", 17, dp(42), bold=True, width=dp(46))
+            value = make_label("0", 17, dp(40), bold=True, width=dp(46))
             controls.add_widget(value)
-            plus = make_button("+", lambda r=role: self.change(r, 1), ui.THEME["accent"], dp(42), 20)
+            plus = make_button("+", lambda r=role: self.change(r, 1), ui.THEME["accent"], dp(40), 20)
             plus.size_hint_x = None
             plus.width = dp(54)
             controls.add_widget(plus)
@@ -912,7 +916,8 @@ class RolesScreen(BaseScreen):
         self.total.text = f"{n} joueurs" + (" + 2 cartes centrales" if extra else "")
 
     def save_group(self):
-        dialog = ui.Dialog("Enregistrer le groupe", size_hint=(0.9, 0.47))
+        dialog = ui.Dialog("Enregistrer le groupe", size_hint=(0.9, None),
+                           height=min(dp(300), Window.height - dp(30)))
         dialog.body.add_widget(make_label("Nom du groupe", 12.5, dp(20),
                                           color=ui.THEME["muted"], halign="left"))
         name_input = ui.RoundedInput(hint_text="Nom du groupe", height=dp(50))
@@ -995,10 +1000,12 @@ class RevealScreen(BaseScreen):
     def show(self, p):
         self.clear_widgets()
         root = self.make_root()
+        root.add_widget(Widget())
         root.add_widget(make_label(p.pseudo, 19, dp(32), bold=True))
         root.add_widget(RoleCard(role=p.role, size_hint_y=None, height=full_card_height()))
         root.add_widget(make_label("Personne d'autre ne doit regarder l'écran.", 12.5, dp(26),
                                    color=ui.THEME["muted"]))
+        root.add_widget(Widget())
         root.add_widget(make_button("Masquer et joueur suivant", self.next, ui.THEME["green"], dp(54)))
         self.add_widget(root)
 
@@ -1732,7 +1739,8 @@ class DayScreen(BaseScreen):
 
     def show_dead(self):
         dead = [p for p in self.manager.game.players if not p.alive]
-        dialog = ui.Dialog("Joueurs éliminés", size_hint=(0.9, 0.7))
+        dialog = ui.Dialog("Joueurs éliminés", size_hint=(0.9, None),
+                           height=min(dp(480), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
         if not dead:
@@ -2064,7 +2072,8 @@ class PlayersScreen(BaseScreen):
     def details(self, person):
         st = profiles.player_stats(person["id"])
         couple = profiles.couple_stats(person["id"])
-        dialog = ui.Dialog(person["name"], size_hint=(0.92, 0.82))
+        dialog = ui.Dialog(person["name"], size_hint=(0.92, None),
+                           height=min(dp(560), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(10))
         scroll.size_hint_y = 1
         grid = GridLayout(cols=2, spacing=dp(8), size_hint_y=None)
@@ -2127,7 +2136,8 @@ class PlayersScreen(BaseScreen):
         if person and person["color"] not in [value for value, _ in palette]:
             palette.append((person["color"], "Actuelle"))
         dialog = ui.Dialog("Modifier le joueur" if person else "Nouveau joueur",
-                           size_hint=(0.92, 0.68))
+                           size_hint=(0.92, None),
+                           height=min(dp(470), Window.height - dp(30)))
         dialog.body.add_widget(make_label("Pseudo", 12.5, dp(20), color=ui.THEME["muted"], halign="left"))
         name_input = RoundedInput(text=person["name"] if person else "",
                                   hint_text="Prénom ou pseudo", height=dp(50))
@@ -2205,10 +2215,9 @@ class HistoryScreen(BaseScreen):
                 date_text = datetime.fromisoformat(item["date"]).strftime("%d/%m/%Y")
             except Exception:
                 date_text = item.get("date", "")[:10]
-            group_name = group_names.get(item.get("group_id"), "")
-            subtitle = date_text + (f" · {group_name}" if group_name else "")
+            subtitle = date_text
             row = BoxLayout(size_hint_y=None, height=dp(66), spacing=dp(8))
-            row.add_widget(MenuItem(f"Victoire : {item['winner']}", subtitle,
+            row.add_widget(MenuItem(item["winner"], subtitle,
                                     lambda x=item: self.show_match(x),
                                     color=winner_color(item.get("winner")), height=dp(66)))
             delete = make_button("×", lambda x=item: self.delete_match(x), ui.THEME["red_soft"],
@@ -2254,13 +2263,19 @@ class HistoryScreen(BaseScreen):
             lines.append(f"Nuit {action.get('night', '?')} — {action.get('action', 'Action')} : "
                          f"{fmt_value(detail)}{suffix}")
         journal = "\n".join(lines) or "Aucune action enregistrée."
-        dialog = ui.Dialog("Récapitulatif de la partie", size_hint=(0.94, 0.88))
+        dialog = ui.Dialog("Récapitulatif de la partie", size_hint=(0.94, None),
+                           height=min(dp(620), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(10))
         scroll.size_hint_y = 1
         header = Card(padding=[dp(14), dp(12)], spacing=dp(2), fill=ui.THEME["surface_alt"],
                       radius=dp(14))
         header.add_widget(make_label(f"Victoire : {item.get('winner')}", 17, dp(28), bold=True,
                                      halign="left"))
+        group_name = next((g["name"] for g in profiles.groups()
+                           if g["id"] == item.get("group_id")), "")
+        if group_name:
+            header.add_widget(make_label(group_name, 12.5, dp(20),
+                                         color=ui.THEME["muted"], halign="left"))
         box.add_widget(header)
         for title, body in (("Rôles", roles), ("Couple", couple),
                             ("Éliminations", deaths), ("Journal", journal)):
@@ -2363,7 +2378,8 @@ class SettingsScreen(BaseScreen):
     def choose_theme(self):
         themes = self.manager.audio.list_themes()
         current = profiles.get_setting("music_theme", "")
-        dialog = ui.Dialog("Thème musical", size_hint=(0.92, 0.55))
+        dialog = ui.Dialog("Thème musical", size_hint=(0.92, None),
+                           height=min(dp(360), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
 
@@ -2425,7 +2441,8 @@ class SettingsScreen(BaseScreen):
         self.manager.alert("Sauvegarde créée :\n" + path)
 
     def restore(self):
-        dialog = ui.Dialog("Restaurer une sauvegarde", size_hint=(0.95, 0.86))
+        dialog = ui.Dialog("Restaurer une sauvegarde", size_hint=(0.95, None),
+                           height=min(dp(600), Window.height - dp(30)))
         dialog.body.add_widget(make_label("Choisis un fichier de sauvegarde (.sqlite3 ou .db).",
                                           12.5, dp(22), color=ui.THEME["muted"], halign="left"))
         chooser = FileChooserListView(path=App.get_running_app().user_data_dir,
