@@ -53,8 +53,8 @@ def connect():
 
 def _camp(role, is_lover):
     if is_lover: return "Couple"
-    if role == "Loup-Garou": return "Loups-Garous"
-    if role == "Joueur de flûte": return "Solitaire"
+    if role in ("Loup-Garou", "Grand Méchant Loup", "Infect Père des Loups"): return "Loups-Garous"
+    if role in ("Joueur de flûte", "Loup-Garou Blanc", "Ange"): return "Solitaire"
     return "Village"
 
 
@@ -76,7 +76,7 @@ def _recalculate_points():
             try: lovers = json.loads(r["details"]).get("lovers") or []
             except Exception: lovers = []
             is_lover = r["player_id"] in lovers
-            won = bareme.camp_won(_camp(r["role"], is_lover), r["winner"])
+            won = bareme.camp_won(_camp(r["role"], is_lover), r["winner"], r["role"])
             points = bareme.points_for(r["role"], won, is_lover)
             updates.append((int(won), int(points), r["match_id"], r["player_id"]))
         if updates:

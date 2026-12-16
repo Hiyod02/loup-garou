@@ -2,21 +2,46 @@ import random
 from dataclasses import dataclass, field, asdict
 from player import Player
 
-BASE_ROLES = ("Villageois", "Loup-Garou", "Voyante", "Sorcière",
-              "Chasseur", "Cupidon", "Voleur", "Petite Fille",
-              "Salvateur", "Joueur de flûte")
+BASE_ROLES = (
+    "Villageois", "Loup-Garou", "Voyante", "Sorcière", "Chasseur", "Cupidon",
+    "Voleur", "Petite Fille", "Salvateur", "Joueur de flûte",
+    "Ancien", "Idiot du Village", "Renard",
+    "Loup-Garou Blanc", "Ange", "Grand Méchant Loup", "Infect Père des Loups",
+    "Chien-Loup", "Enfant Sauvage",
+)
 
+# Loups-Garous qui dévorent ensemble chaque nuit.
+WOLF_ROLES = ("Loup-Garou", "Grand Méchant Loup", "Infect Père des Loups")
+# Le Loup-Garou Blanc dévore aussi avec la meute, mais son objectif est solitaire.
+WOLF_TEAM = WOLF_ROLES + ("Loup-Garou Blanc",)
+# Rôles solitaires : chacun a son propre objectif de victoire.
+SOLO_ROLES = ("Joueur de flûte", "Loup-Garou Blanc", "Ange")
+# Rôles qui agissent la première nuit uniquement.
+FIRST_NIGHT_ROLES = ("Voleur", "Cupidon", "Chien-Loup", "Enfant Sauvage")
+# Pouvoirs du village perdus quand le village élimine l'Ancien.
+VILLAGE_POWER_ROLES = ("Voyante", "Sorcière", "Chasseur", "Cupidon", "Salvateur",
+                       "Renard")
+
+# Ordre de réveil des rôles pendant la nuit.
 # Le Salvateur agit après Cupidon et avant la Voyante.
 # Le Joueur de flûte agit en dernier, après la Sorcière.
-NIGHT_ORDER = ("Voleur", "Cupidon", "Salvateur", "Voyante", "Loup-Garou",
-               "Sorcière", "Joueur de flûte")
+NIGHT_ORDER = (
+    "Voleur", "Cupidon", "Chien-Loup", "Enfant Sauvage", "Renard",
+    "Salvateur", "Voyante", "Loup-Garou", "Infect Père des Loups",
+    "Grand Méchant Loup", "Loup-Garou Blanc", "Sorcière", "Joueur de flûte",
+)
 
 # Rôles uniques : un seul exemplaire par partie, comme la Voyante.
 UNIQUE_ROLES = ("Voyante", "Sorcière", "Voleur", "Chasseur", "Petite Fille",
-                "Cupidon", "Salvateur", "Joueur de flûte")
+                "Cupidon", "Salvateur", "Joueur de flûte", "Ancien",
+                "Idiot du Village", "Renard", "Loup-Garou Blanc", "Ange",
+                "Grand Méchant Loup", "Infect Père des Loups", "Chien-Loup",
+                "Enfant Sauvage")
+
 
 class GameError(Exception):
     pass
+
 
 @dataclass
 class Game:
@@ -48,6 +73,26 @@ class Game:
     action_log: list[dict] = field(default_factory=list)
     paused: bool = False
     timer_remaining: int | None = None
+    # Rôles du Pacte : Grand Méchant Loup, Infect Père des Loups, Loup-Garou Blanc.
+    gm_victim: str | None = None
+    infected_target: str | None = None
+    infect_used: bool = False
+    infect_done: bool = False
+    gm_done: bool = False
+    white_done: bool = False
+    # Renard.
+    renard_done: bool = False
+    renard_power: bool = True
+    # Chien-Loup et Enfant Sauvage (première nuit).
+    chien_done: bool = False
+    enfant_done: bool = False
+    # Ancien.
+    ancien_resist: bool = True
+    village_powers_lost: bool = False
+    # Idiot du Village.
+    idiot_revealed: bool = False
+    # Vrai dès qu'un loup (ou un ancien ambigu) a été éliminé.
+    wolf_dead_ever: bool = False
 
     def __post_init__(self):
         if not 4 <= len(self.names) <= 30:
@@ -97,18 +142,44 @@ class Game:
             self.night_number = 1
         return "Le village s'endort. Tout le monde ferme les yeux. La nuit commence."
 
+    def alive_with_role(self, role):
+        return [p for p in self.players if p.alive and p.role == role]
+
     def flute_targets(self):
         """Joueurs vivants que le Joueur de flûte peut encore charmer."""
         return [p for p in self.living
                 if p.role != "Joueur de flûte" and p.pseudo not in self.charmed]
 
+    def gm_targets(self):
+        """Victimes possibles pour la seconde proie du Grand Méchant Loup."""
+        return [p.pseudo for p in self.living
+                if p.role not in WOLF_TEAM and p.pseudo != self.wolf_victim
+                and p.pseudo != self.infected_target]
+
+    def white_wolf_targets(self):
+        """Autres loups que le Loup-Garou Blanc peut éliminer."""
+        return [p.pseudo for p in self.living if p.role in WOLF_ROLES]
+
     def next_night_role(self):
         flags = {"Voleur": self.thief_done, "Cupidon": self.cupid_done,
-                 "Salvateur": self.salvateur_done,
+                 "Chien-Loup": self.chien_done, "Enfant Sauvage": self.enfant_done,
+                 "Renard": self.renard_done, "Salvateur": self.salvateur_done,
                  "Voyante": self.seer_done, "Loup-Garou": self.wolf_done,
+                 "Infect Père des Loups": self.infect_done,
+                 "Grand Méchant Loup": self.gm_done,
+                 "Loup-Garou Blanc": self.white_done,
                  "Sorcière": self.witch_done, "Joueur de flûte": self.flute_done}
         for role in NIGHT_ORDER:
-            if role in ("Voleur", "Cupidon") and self.night_number > 1:
+            if role in FIRST_NIGHT_ROLES and self.night_number > 1:
+                continue
+            if role in VILLAGE_POWER_ROLES and self.village_powers_lost:
+                continue
+            if role == "Loup-Garou":
+                if not any(p.alive and p.role in WOLF_TEAM for p in self.players):
+                    continue
+            elif not any(p.alive and p.role == role for p in self.players):
+                continue
+            if flags[role]:
                 continue
             if role == "Sorcière":
                 can_save = self.witch_life and bool(self.wolf_victim)
@@ -116,13 +187,29 @@ class Game:
                 if not can_save and not can_poison:
                     self.witch_done = True
                     continue
-            if role == "Joueur de flûte":
+            elif role == "Joueur de flûte":
                 if not self.flute_targets():
                     self.flute_done = True
                     continue
-            if any(p.alive and p.role == role for p in self.players) and not flags[role]:
-                self.current_night_role = role
-                return role
+            elif role == "Infect Père des Loups":
+                if self.infect_used or not self.wolf_victim:
+                    self.infect_done = True
+                    continue
+            elif role == "Grand Méchant Loup":
+                if self.wolf_dead_ever or not self.gm_targets():
+                    self.gm_done = True
+                    continue
+            elif role == "Loup-Garou Blanc":
+                # Une nuit sur deux (nuits paires) et seulement s'il reste un loup.
+                if self.night_number % 2 != 0 or not self.white_wolf_targets():
+                    self.white_done = True
+                    continue
+            elif role == "Renard":
+                if not self.renard_power:
+                    self.renard_done = True
+                    continue
+            self.current_night_role = role
+            return role
         self.current_night_role = None
         return None
 
@@ -172,7 +259,7 @@ class Game:
 
     def wolves_choose(self, target):
         p = self.player(target)
-        if not p.alive or p.role == "Loup-Garou":
+        if not p.alive or p.role in WOLF_TEAM:
             raise GameError("Cible des Loups invalide.")
         self.wolf_victim = target
         self.wolf_done = True
@@ -180,6 +267,131 @@ class Game:
         if target == self.protected:
             self.action_log.append({"night": self.night_number, "action": "Salvateur",
                                     "target": target, "result": "protégé"})
+
+    def infect_act(self, infect=True):
+        """L'Infect Père des Loups transforme (ou non) la victime des loups."""
+        if self.infect_done:
+            raise GameError("L'Infect Père des Loups a déjà agi cette nuit.")
+        if not any(p.alive and p.role == "Infect Père des Loups" for p in self.players):
+            raise GameError("L'Infect Père des Loups est indisponible.")
+        if not infect:
+            self.infect_done = True
+            return None
+        if self.infect_used:
+            raise GameError("L'Infect Père des Loups a déjà utilisé son pouvoir.")
+        victim = self.wolf_victim
+        if not victim:
+            raise GameError("Aucune victime des Loups à infecter.")
+        p = self.player(victim)
+        self.infect_done = True
+        self.infect_used = True
+        if p.role == "Ancien" and self.ancien_resist:
+            # L'Ancien n'est pas affecté par sa première morsure.
+            self.ancien_resist = False
+            self.wolf_victim = None
+            self.action_log.append({"night": self.night_number, "action": "Infect Père des Loups",
+                                    "target": victim, "result": "résiste : aucune infection"})
+            return f"{victim} résiste à la morsure : il n'est pas infecté."
+        p.role = "Loup-Garou"
+        self.infected_target = victim
+        self.wolf_victim = None
+        self.action_log.append({"night": self.night_number, "action": "Infect Père des Loups",
+                                "target": victim, "result": "infecté, devient Loup-Garou"})
+        return f"{victim} est infecté : il devient Loup-Garou."
+
+    def gm_choose(self, target):
+        """Seconde victime du Grand Méchant Loup."""
+        if self.gm_done:
+            raise GameError("Le Grand Méchant Loup a déjà agi cette nuit.")
+        if self.wolf_dead_ever:
+            raise GameError("Le Grand Méchant Loup ne peut plus dévorer de seconde victime.")
+        if not any(p.alive and p.role == "Grand Méchant Loup" for p in self.players):
+            raise GameError("Le Grand Méchant Loup est indisponible.")
+        victim = self.player(target)
+        if (not victim.alive or victim.role in WOLF_TEAM
+                or target == self.wolf_victim or target == self.infected_target):
+            raise GameError("Cible du Grand Méchant Loup invalide.")
+        self.gm_victim = target
+        self.gm_done = True
+        self.action_log.append({"night": self.night_number, "action": "Grand Méchant Loup",
+                                "target": target})
+        return target
+
+    def white_wolf_choose(self, target):
+        """Le Loup-Garou Blanc élimine un autre loup, une nuit sur deux."""
+        if self.white_done:
+            raise GameError("Le Loup-Garou Blanc a déjà agi cette nuit.")
+        if self.night_number % 2 != 0:
+            raise GameError("Le Loup-Garou Blanc n'agit qu'une nuit sur deux.")
+        if not any(p.alive and p.role == "Loup-Garou Blanc" for p in self.players):
+            raise GameError("Le Loup-Garou Blanc est indisponible.")
+        victim = self.player(target)
+        if not victim.alive or victim.role not in WOLF_ROLES:
+            raise GameError("Le Loup-Garou Blanc doit éliminer un autre Loup-Garou.")
+        self.white_done = True
+        self.action_log.append({"night": self.night_number, "action": "Loup-Garou Blanc",
+                                "target": target, "result": "éliminé"})
+        self._kill(target, "white_wolf")
+        self._check_winner()
+        return target
+
+    def renard_choose(self, center):
+        """Le Renard flaire le joueur central et ses deux voisins vivants."""
+        if self.renard_done:
+            raise GameError("Le Renard a déjà flairé cette nuit.")
+        if not any(p.alive and p.role == "Renard" for p in self.players):
+            raise GameError("Le Renard est indisponible.")
+        if not self.renard_power:
+            raise GameError("Le Renard a perdu son pouvoir.")
+        center_player = self.player(center)
+        if not center_player.alive:
+            raise GameError("Ce joueur est éliminé.")
+        living = [p.pseudo for p in self.players if p.alive]
+        index = living.index(center)
+        total = len(living)
+        group = list(dict.fromkeys((living[(index - 1) % total], living[index],
+                                    living[(index + 1) % total])))
+        found = any(self.player(name).role in WOLF_TEAM for name in group)
+        if not found:
+            self.renard_power = False
+        self.renard_done = True
+        self.action_log.append({"night": self.night_number, "action": "Renard", "target": center,
+                                "group": group, "result": "loup" if found else "aucun loup"})
+        return group, found
+
+    def chien_choose(self, choice):
+        """Choix définitif du Chien-Loup la première nuit."""
+        if self.night_number != 1 or self.chien_done:
+            raise GameError("Choix du Chien-Loup indisponible.")
+        player = next((p for p in self.players if p.alive and p.role == "Chien-Loup"), None)
+        if not player:
+            raise GameError("Le Chien-Loup est indisponible.")
+        if choice not in ("village", "loup"):
+            raise GameError("Choix du Chien-Loup invalide.")
+        new_role = "Villageois" if choice == "village" else "Loup-Garou"
+        player.role = new_role
+        self.chien_done = True
+        self.action_log.append({"night": self.night_number, "action": "Chien-Loup",
+                                "player": player.pseudo, "result": new_role})
+        return new_role
+
+    def enfant_choose(self, model):
+        """L'Enfant Sauvage choisit son modèle la première nuit."""
+        if self.night_number != 1 or self.enfant_done:
+            raise GameError("Choix de l'Enfant Sauvage indisponible.")
+        child = next((p for p in self.players if p.alive and p.role == "Enfant Sauvage"), None)
+        if not child:
+            raise GameError("L'Enfant Sauvage est indisponible.")
+        if model == child.pseudo:
+            raise GameError("L'Enfant Sauvage ne peut pas se choisir lui-même.")
+        target = self.player(model)
+        if not target.alive:
+            raise GameError("Ce joueur est éliminé.")
+        child.model = model
+        self.enfant_done = True
+        self.action_log.append({"night": self.night_number, "action": "Enfant Sauvage",
+                                "player": child.pseudo, "target": model})
+        return model
 
     def flute_choose(self, first, second=None):
         if self.flute_done:
@@ -225,24 +437,45 @@ class Game:
         self.witch_done = True
         self.action_log.append({"night": self.night_number, "action": "Sorcière", "save": bool(save), "poison": poison_target})
 
+    def _mark_dead(self, p, cause):
+        """Marque un joueur mort et applique les effets liés à cette mort."""
+        p.alive = False
+        if p.pseudo not in self.deaths:
+            self.deaths.append(p.pseudo)
+        if (p.role in WOLF_TEAM or p.initial_role in ("Chien-Loup", "Enfant Sauvage")):
+            self.wolf_dead_ever = True
+        if p.role == "Chasseur" and not self.village_powers_lost \
+                and p.pseudo not in self.pending_hunters:
+            self.pending_hunters.append(p.pseudo)
+        if p.role == "Ancien" and cause in ("vote", "potion", "hunter"):
+            self.village_powers_lost = True
+            self.action_log.append({"night": self.night_number, "action": "Ancien",
+                                    "target": p.pseudo,
+                                    "result": "les pouvoirs du village sont perdus"})
+        # L'Enfant Sauvage devient Loup-Garou dès que son modèle meurt.
+        for child in self.players:
+            if child.alive and child.role == "Enfant Sauvage" and child.model == p.pseudo:
+                child.role = "Loup-Garou"
+                self.action_log.append({"night": self.night_number, "action": "Enfant Sauvage",
+                                        "player": child.pseudo,
+                                        "result": f"{p.pseudo} éliminé : devient Loup-Garou"})
+        # L'Ange gagne seul s'il est éliminé au premier tour.
+        if p.role == "Ange" and self.night_number <= 1 and self.winner is None:
+            self.winner = "Ange"
+            self.phase = "finished"
+            self.action_log.append({"night": self.night_number, "action": "Ange",
+                                    "target": p.pseudo, "result": "gagne seul"})
+
     def _kill(self, name, cause):
         p = self.player(name)
         if not p.alive:
             return []
-        p.alive = False
-        if name not in self.deaths:
-            self.deaths.append(name)
-        if p.role == "Chasseur" and name not in self.pending_hunters:
-            self.pending_hunters.append(name)
+        self._mark_dead(p, cause)
         cascaded = []
         if p.lover:
             lover = self.player(p.lover)
             if lover.alive:
-                lover.alive = False
-                if lover.pseudo not in self.deaths:
-                    self.deaths.append(lover.pseudo)
-                if lover.role == "Chasseur" and lover.pseudo not in self.pending_hunters:
-                    self.pending_hunters.append(lover.pseudo)
+                self._mark_dead(lover, "lover")
                 cascaded.append(lover.pseudo)
         return cascaded
 
@@ -256,15 +489,28 @@ class Game:
         self._kill(target, "hunter")
         self._check_winner()
 
+    def _night_wolf_kill(self, victim, cause):
+        """Applique une mort causée par les loups la nuit."""
+        p = self.player(victim)
+        if victim == self.protected:
+            self.action_log.append({"night": self.night_number, "action": "Salvateur",
+                                    "target": victim, "result": "protection réussie"})
+            return
+        if p.role == "Ancien" and self.ancien_resist:
+            self.ancien_resist = False
+            self.action_log.append({"night": self.night_number, "action": "Ancien",
+                                    "target": victim, "result": "résiste à sa première morsure"})
+            return
+        self._kill(victim, cause)
+
     def finish_night(self):
         if self.wolf_victim:
-            if self.protected and self.wolf_victim == self.protected:
-                # Le Salvateur a couvert cette victime : elle survit à la nuit.
-                self.action_log.append({"night": self.night_number, "action": "Salvateur",
-                                        "target": self.protected, "result": "protection réussie"})
-            else:
-                self._kill(self.wolf_victim, "wolves")
+            self._night_wolf_kill(self.wolf_victim, "wolves")
+        if self.gm_victim:
+            self._night_wolf_kill(self.gm_victim, "grand_méchant_loup")
         self.wolf_victim = None
+        self.gm_victim = None
+        self.infected_target = None
         self.phase = "day"
         result = list(dict.fromkeys(self.deaths))
         self.history.append({"night": self.night_number, "deaths": result[:]})
@@ -272,38 +518,61 @@ class Game:
         return result
 
     def vote(self, target):
+        """Vote du village. Renvoie False si l'Idiot du Village est gracié."""
         p = self.player(target)
         if self.phase != "day" or not p.alive:
             raise GameError("Vote invalide.")
+        if p.role == "Idiot du Village" and not self.idiot_revealed:
+            self.idiot_revealed = True
+            self.action_log.append({"night": self.night_number, "action": "Vote", "target": target,
+                                    "result": "Idiot du Village gracié"})
+            return False
         self._kill(target, "vote")
         self.action_log.append({"night": self.night_number, "action": "Vote", "target": target})
         self._check_winner()
-        return target
+        return True
 
     def _check_winner(self):
+        if self.winner:
+            self.phase = "finished"
+            return
         alive = self.living
-        wolves = [p for p in alive if p.role == "Loup-Garou"]
-        nonwolves = [p for p in alive if p.role != "Loup-Garou"]
         flute = next((p for p in alive if p.role == "Joueur de flûte"), None)
         others = [p for p in alive if flute is None or p.pseudo != flute.pseudo]
+        white_wolf = any(p.role == "Loup-Garou Blanc" for p in alive)
+        wolves = [p for p in alive if p.role in WOLF_ROLES]
+        villagers = [p for p in alive
+                     if p.role not in WOLF_ROLES and p.role != "Loup-Garou Blanc"]
         if flute and len(alive) > 1 and others and all(p.pseudo in self.charmed for p in others):
             self.winner = "Joueur de flûte"
         elif self.lovers and len(alive) == 2 and {p.pseudo for p in alive} == set(self.lovers):
             self.winner = "Amoureux"
-        elif not wolves:
+        elif len(alive) == 1 and alive[0].role == "Loup-Garou Blanc":
+            self.winner = "Loup-Garou Blanc"
+        elif not wolves and not white_wolf:
             self.winner = "Village"
-        elif not nonwolves:
+        elif wolves and not villagers and not white_wolf:
             self.winner = "Loups-Garous"
         if self.winner:
             self.phase = "finished"
 
     def next_day(self):
+        if self.night_number == 1:
+            # L'Ange qui n'a pas gagné au premier tour devient simple Villageois.
+            for p in self.players:
+                if p.alive and p.role == "Ange":
+                    p.role = "Villageois"
+                    self.action_log.append({"night": 1, "action": "Ange", "player": p.pseudo,
+                                            "result": "devient Villageois"})
         self.night_number += 1
         self.deaths = []
         self.wolf_victim = None
+        self.gm_victim = None
+        self.infected_target = None
         self.thief_done = self.cupid_done = self.seer_done = False
         self.wolf_done = self.witch_done = False
         self.salvateur_done = self.flute_done = False
+        self.infect_done = self.gm_done = self.white_done = self.renard_done = False
         self.last_protected = self.protected
         self.protected = None
         self.current_night_role = None
@@ -325,7 +594,13 @@ class Game:
         # Compatibilité avec les sauvegardes antérieures à la version 1.0.0.5.
         defaults = {"timer_remaining": None, "action_log": [], "paused": False,
                     "salvateur_done": False, "flute_done": False,
-                    "protected": None, "last_protected": None, "charmed": []}
+                    "protected": None, "last_protected": None, "charmed": [],
+                    "gm_victim": None, "infected_target": None, "infect_used": False,
+                    "infect_done": False, "gm_done": False, "white_done": False,
+                    "renard_done": False, "renard_power": True, "chien_done": False,
+                    "enfant_done": False, "ancien_resist": True,
+                    "village_powers_lost": False, "idiot_revealed": False,
+                    "wolf_dead_ever": False}
         for key, value in defaults.items():
             if not hasattr(obj, key) or getattr(obj, key) is None:
                 setattr(obj, key, value if not isinstance(value, list) else list(value))

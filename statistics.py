@@ -11,6 +11,9 @@ COUPLE_POINTS = (10, -2)
 # Le joueur de flûte doit charmer tout le village seul : c'est le rôle le
 # plus difficile, donc la plus grosse récompense et la perte la plus faible.
 FLUTE_POINTS = (15, -2)
+# Le Loup-Garou Blanc doit rester le seul survivant.
+WHITE_WOLF_POINTS = (12, -2)
+ANGE_POINTS = (10, -2)
 
 ROLE_POINTS = {
     "Villageois": VILLAGE_POINTS,
@@ -21,10 +24,21 @@ ROLE_POINTS = {
     "Petite Fille": VILLAGE_POINTS,
     "Voleur": VILLAGE_POINTS,
     "Salvateur": VILLAGE_POINTS,
+    "Ancien": VILLAGE_POINTS,
+    "Idiot du Village": VILLAGE_POINTS,
+    "Renard": VILLAGE_POINTS,
+    "Chien-Loup": VILLAGE_POINTS,
+    "Enfant Sauvage": VILLAGE_POINTS,
     "Loup-Garou": WOLF_POINTS,
+    "Grand Méchant Loup": WOLF_POINTS,
+    "Infect Père des Loups": WOLF_POINTS,
     "Joueur de flûte": FLUTE_POINTS,
+    "Loup-Garou Blanc": WHITE_WOLF_POINTS,
+    "Ange": ANGE_POINTS,
 }
 DEFAULT_ROLE_POINTS = VILLAGE_POINTS
+
+SOLO_WINNERS = ("Joueur de flûte", "Loup-Garou Blanc", "Ange")
 
 
 def points_for(role, won, is_lover=False):
@@ -36,10 +50,16 @@ def points_for(role, won, is_lover=False):
     return win_points if won else loss_points
 
 
-def camp_won(camp, winner):
-    """Vrai si ce camp a gagné la partie."""
+def camp_won(camp, winner, role=None):
+    """Vrai si ce camp a gagné la partie.
+
+    role précise le rôle final du joueur : les rôles solitaires ont chacun
+    leur propre victoire (Joueur de flûte, Loup-Garou Blanc, Ange).
+    """
     if camp == "Couple":
         return winner == "Amoureux"
     if camp == "Solitaire":
-        return winner == "Joueur de flûte"
+        if role is not None:
+            return winner == role
+        return winner in SOLO_WINNERS
     return camp == winner

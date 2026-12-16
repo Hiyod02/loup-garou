@@ -1,5 +1,50 @@
 # Journal des versions
 
+## 1.0.0.6
+
+### Nouveaux rôles : le Pacte
+- Neuf rôles ajoutés : **Ancien**, **Idiot du Village**, **Renard**,
+  **Loup-Garou Blanc**, **Ange**, **Grand Méchant Loup**,
+  **Infect Père des Loups**, **Chien-Loup** et **Enfant Sauvage**.
+- Chaque rôle a sa carte illustrée (`assets/roles/<role>.png`), sa couleur,
+  son camp, sa description et son compteur dans la composition. Nouveau camp
+  « Ambigus » pour le Chien-Loup et l'Enfant Sauvage.
+- Règles adaptées au téléphone unique :
+  - Ancien : survit à la première morsure des loups (infection comprise) ;
+    éliminé par le village ou un pouvoir, le village perd ses pouvoirs
+    (Voyante, Sorcière, Chasseur, Cupidon, Salvateur, Renard).
+  - Idiot du Village : le premier vote contre lui est gracié ; le deuxième
+    l'élimine.
+  - Renard : flaire chaque nuit le joueur central et ses deux voisins vivants ;
+    sans loup dans le groupe, il perd son pouvoir. Il peut passer.
+  - Loup-Garou Blanc : dévore avec la meute ; une nuit sur deux, il élimine un
+    autre loup. Il gagne seul, dernier survivant.
+  - Ange : gagne seul s'il est éliminé au premier tour (nuit 1 ou vote du
+    jour 1) ; sinon il devient simple Villageois.
+  - Grand Méchant Loup : dévore une seconde victime chaque nuit tant qu'aucun
+    loup n'est mort ; il ne peut viser un loup ni la victime de la meute.
+  - Infect Père des Loups : une fois par partie, transforme la victime des
+    loups en Loup-Garou au lieu de la dévorer (sauf Ancien qui résiste).
+  - Chien-Loup : choisit la première nuit d'être Villageois ou Loup-Garou.
+  - Enfant Sauvage : choisit un modèle la première nuit ; si le modèle meurt,
+    il devient Loup-Garou.
+- Ordre de nuit complet : Voleur, Cupidon, Chien-Loup, Enfant Sauvage, Renard,
+  Salvateur, Voyante, Loup-Garou, Infect Père des Loups, Grand Méchant Loup,
+  Loup-Garou Blanc, Sorcière, Joueur de flûte.
+- Écrans d'action dédiés : Chien-Loup, Enfant Sauvage, Renard, Infect Père des
+  Loups, Grand Méchant Loup et Loup-Garou Blanc, avec minuteur, confirmation
+  d'élimination et bouton pour passer.
+- Textes de réveil, de rendormissement et de victoire ajoutés à la narration.
+- Écran de victoire : titres, couleurs et images dédiés au Loup-Garou Blanc
+  (`assets/victory_white_wolf.png`) et à l'Ange (`assets/victory_angel.png`).
+- Statistiques : barème par rôle (Ancien, Idiot du Village, Renard, Chien-Loup,
+  Enfant Sauvage, Grand Méchant Loup et Infect Père des Loups : +5 / -3 ;
+  Loup-Garou Blanc : +12 / -2 ; Ange : +10 / -2). Les victoires solitaires
+  sont comptées pour le bon rôle.
+- Les parties sans nouveau rôle gardent les mêmes règles et le même écran de
+  victoire. Les anciennes sauvegardes restent lisibles avec des valeurs par
+  défaut pour les nouveaux champs.
+
 ## 1.0.0.5
 
 ### Interface

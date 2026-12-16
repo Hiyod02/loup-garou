@@ -21,6 +21,15 @@ ROLE_WAKE = {
     "Petite Fille": "La petite fille se réveille.",
     "Joueur de flûte": "Le joueur de flûte se réveille.",
     "Villageois": "Les villageois se réveillent.",
+    "Ancien": "L'ancien se réveille.",
+    "Idiot du Village": "L'idiot du village se réveille.",
+    "Renard": "Le renard se réveille.",
+    "Loup-Garou Blanc": "Le loup-garou blanc se réveille.",
+    "Ange": "L'ange se réveille.",
+    "Grand Méchant Loup": "Le grand méchant loup se réveille.",
+    "Infect Père des Loups": "L'infect père des loups se réveille.",
+    "Chien-Loup": "Le chien-loup se réveille.",
+    "Enfant Sauvage": "L'enfant sauvage se réveille.",
 }
 
 ROLE_SLEEP = {
@@ -34,6 +43,15 @@ ROLE_SLEEP = {
     "Petite Fille": "La petite fille se rendort.",
     "Joueur de flûte": "Le joueur de flûte se rendort.",
     "Villageois": "Les villageois se rendorment.",
+    "Ancien": "L'ancien se rendort.",
+    "Idiot du Village": "L'idiot du village se rendort.",
+    "Renard": "Le renard se rendort.",
+    "Loup-Garou Blanc": "Le loup-garou blanc se rendort.",
+    "Ange": "L'ange se rendort.",
+    "Grand Méchant Loup": "Le grand méchant loup se rendort.",
+    "Infect Père des Loups": "L'infect père des loups se rendort.",
+    "Chien-Loup": "Le chien-loup se rendort.",
+    "Enfant Sauvage": "L'enfant sauvage se rendort.",
 }
 
 SPEECH_RATE = 1.0
@@ -221,5 +239,7 @@ class Narrator:
             "Loups-Garous": "Les loups-garous ont remporté la partie. Le village est tombé.",
             "Amoureux": "L'amour a triomphé. Le couple remporte la partie !",
             "Joueur de flûte": "Le joueur de flûte a charmé tout le village. Il gagne seul !",
+            "Loup-Garou Blanc": "Le loup-garou blanc est le dernier survivant. Il gagne seul !",
+            "Ange": "L'ange a été éliminé au premier tour. Il gagne seul !",
         }
         return self.say(phrases.get(winner, f"Victoire du camp {winner}."))

@@ -870,9 +870,11 @@ class Dialog(ModalView):
 
 
 def _estimate_height(message, minimum, maximum, base, per_line):
+    # Estimation prudente : les petits écrans (320 px) coupent les lignes
+    # beaucoup plus tôt que les grands, donc on compte large.
     line_count = 0
     for part in str(message).split("\n"):
-        line_count += max(1, (len(part) + 33) // 34)
+        line_count += max(1, (len(part) + 23) // 24)
     return max(minimum, min(maximum, base + per_line * line_count))
 
 
