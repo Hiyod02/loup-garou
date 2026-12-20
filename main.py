@@ -10,6 +10,9 @@ from datetime import datetime
 
 from kivy.config import Config
 Config.set("graphics", "orientation", "portrait")
+# Clavier virtuel du système (et non le clavier interne de Kivy) sur Android.
+Config.set("kivy", "keyboard_mode", "system")
+Config.set("kivy", "keyboard_layout", "")
 
 from kivy.app import App
 from kivy.core.window import Window
@@ -589,7 +592,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
         box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
-        box.add_widget(make_label("Version 1.0.0.6", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.7", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -2816,7 +2819,10 @@ class LoupGarouApp(App):
         ui.set_dark_mode(bool(profiles.get_setting("dark_mode", False)))
         Window.clearcolor = ui.THEME["bg"]
         try:
-            Window.softinput_mode = "below_target"
+            # 'pan' laisse le système déplacer la fenêtre au-dessus du clavier.
+            # 'below_target' provoque des pertes de focus et des sauts d'écran
+            # sur Android 15 avec les versions récentes de Kivy.
+            Window.softinput_mode = "pan"
         except Exception:
             pass
         return LGManager()

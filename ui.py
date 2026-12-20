@@ -547,6 +547,9 @@ class RoundedInput(TextInput):
 
     def __init__(self, **kwargs):
         kwargs.setdefault("multiline", False)
+        # Kivy choisit 'null' par défaut depuis la 2.1 : sur Android, certains
+        # claviers ne s'ouvrent pas avec ce type. 'text' ouvre le clavier normal.
+        kwargs.setdefault("input_type", "text")
         kwargs.setdefault("size_hint_y", None)
         kwargs.setdefault("height", dp(50))
         kwargs.setdefault("font_size", sp(16))

@@ -1,8 +1,22 @@
 # Journal des versions
 
-Version officielle du jeu : 1.0.0.6. Un correctif, un équilibrage, une
+Version officielle du jeu : 1.0.0.7. Un correctif, un équilibrage, une
 simulation ou une fonctionnalité en cours de développement ne change pas ce
 numéro de version.
+
+## 1.0.0.7
+
+### Correctif : clavier Android sur les champs de saisie
+- Les champs de saisie (`RoundedInput`) demandent le clavier de type `text`.
+  Kivy utilise `null` par défaut depuis la 2.1, ce qui empêche le clavier de
+  s'ouvrir sur certains téléphones Android.
+- Le clavier virtuel du système est forcé au démarrage
+  (`keyboard_mode = system`, `keyboard_layout = ''`).
+- `Window.softinput_mode` passe de `below_target` à `pan` : le système déplace
+  la fenêtre au-dessus du clavier, sans les pertes de focus de `below_target`
+  sur Android 15 avec les versions récentes de Kivy.
+- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.7
+  (`android.numeric_version = 102410007`). Aucun rôle ni barème modifié.
 
 ## 1.0.0.6
 
