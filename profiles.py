@@ -77,7 +77,7 @@ def _recalculate_points():
             except Exception: lovers = []
             is_lover = r["player_id"] in lovers
             won = bareme.camp_won(_camp(r["role"], is_lover), r["winner"], r["role"])
-            points = bareme.points_for(r["role"], won, is_lover)
+            points = bareme.points_for(r["role"], won, is_lover, r["winner"])
             updates.append((int(won), int(points), r["match_id"], r["player_id"]))
         if updates:
             c.executemany('UPDATE match_players SET won=?, points=? WHERE match_id=? AND player_id=?', updates)

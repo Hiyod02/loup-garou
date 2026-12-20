@@ -21,6 +21,8 @@ FIRST_NIGHT_ROLES = ("Voleur", "Cupidon", "Chien-Loup", "Enfant Sauvage")
 # Pouvoirs du village perdus quand le village élimine l'Ancien.
 VILLAGE_POWER_ROLES = ("Voyante", "Sorcière", "Chasseur", "Cupidon", "Salvateur",
                        "Renard")
+# Pouvoirs nocturnes qu'un joueur infecté par l'Infect Père des Loups conserve.
+KEPT_POWER_ROLES = ("Renard", "Salvateur", "Voyante", "Sorcière")
 
 # Ordre de réveil des rôles pendant la nuit.
 # Le Salvateur agit après Cupidon et avant la Voyante.
@@ -91,7 +93,7 @@ class Game:
     village_powers_lost: bool = False
     # Idiot du Village.
     idiot_revealed: bool = False
-    # Vrai dès qu'un loup (ou un ancien ambigu) a été éliminé.
+    # Vrai dès qu'un joueur réellement loup a été éliminé.
     wolf_dead_ever: bool = False
 
     def __post_init__(self):
@@ -145,6 +147,27 @@ class Game:
     def alive_with_role(self, role):
         return [p for p in self.players if p.alive and p.role == role]
 
+    def kept_power_role(self, p):
+        """Pouvoir nocturne conservé par un joueur infecté (règle du Pacte)."""
+        if p.role != "Loup-Garou" or not self.infect_used:
+            return None
+        if not any(e.get("action") == "Infect Père des Loups" and e.get("target") == p.pseudo
+                   and e.get("result") == "infecté, devient Loup-Garou"
+                   for e in self.action_log):
+            return None
+        role = p.initial_role
+        if role == "Voleur":
+            # Le Voleur a pu prendre un rôle à pouvoir nocturne la première nuit.
+            for e in self.action_log:
+                if e.get("action") == "Voleur" and e.get("player") == p.pseudo:
+                    role = e.get("result")
+        return role if role in KEPT_POWER_ROLES else None
+
+    def has_night_role(self, role):
+        """Vrai si un joueur vivant détient ce rôle ou son pouvoir conservé."""
+        return any(p.alive and (p.role == role or self.kept_power_role(p) == role)
+                   for p in self.players)
+
     def flute_targets(self):
         """Joueurs vivants que le Joueur de flûte peut encore charmer."""
         return [p for p in self.living
@@ -161,6 +184,9 @@ class Game:
         return [p.pseudo for p in self.living if p.role in WOLF_ROLES]
 
     def next_night_role(self):
+        if self.winner or self.phase == "finished":
+            self.current_night_role = None
+            return None
         flags = {"Voleur": self.thief_done, "Cupidon": self.cupid_done,
                  "Chien-Loup": self.chien_done, "Enfant Sauvage": self.enfant_done,
                  "Renard": self.renard_done, "Salvateur": self.salvateur_done,
@@ -177,7 +203,12 @@ class Game:
             if role == "Loup-Garou":
                 if not any(p.alive and p.role in WOLF_TEAM for p in self.players):
                     continue
-            elif not any(p.alive and p.role == role for p in self.players):
+                # S'il ne reste que des loups vivants, la meute n'a aucune
+                # cible : on saute son tour au lieu d'afficher un écran vide.
+                if not any(p.alive and p.role not in WOLF_TEAM for p in self.players):
+                    self.wolf_done = True
+                    continue
+            elif not self.has_night_role(role):
                 continue
             if flags[role]:
                 continue
@@ -421,17 +452,22 @@ class Game:
             raise GameError("La Sorcière a déjà agi.")
         if save and poison_target and poison_target == self.wolf_victim:
             raise GameError("La Sorcière ne peut pas sauver et empoisonner la même personne pendant la même nuit.")
+        # Tout valider avant de consommer une potion : une cible invalide ne
+        # doit pas faire perdre la potion de vie ni la victime des loups.
+        target = None
         if save:
             if not self.witch_life or not self.wolf_victim:
                 raise GameError("Potion de vie indisponible.")
-            self.witch_life = False
-            self.wolf_victim = None
         if poison_target:
             if not self.witch_death:
                 raise GameError("Potion de mort indisponible.")
             target = self.player(poison_target)
             if not target.alive:
                 raise GameError("La cible est déjà morte.")
+        if save:
+            self.witch_life = False
+            self.wolf_victim = None
+        if target is not None:
             self.witch_death = False
             self._kill(poison_target, "potion")
         self.witch_done = True
@@ -442,7 +478,9 @@ class Game:
         p.alive = False
         if p.pseudo not in self.deaths:
             self.deaths.append(p.pseudo)
-        if (p.role in WOLF_TEAM or p.initial_role in ("Chien-Loup", "Enfant Sauvage")):
+        # Seul un joueur réellement loup à sa mort compte. Le Chien-Loup
+        # resté villageois et l'Enfant Sauvage non transformé ne comptent pas.
+        if p.role in WOLF_TEAM:
             self.wolf_dead_ever = True
         if p.role == "Chasseur" and not self.village_powers_lost \
                 and p.pseudo not in self.pending_hunters:
@@ -551,6 +589,14 @@ class Game:
             self.winner = "Loup-Garou Blanc"
         elif not wolves and not white_wolf:
             self.winner = "Village"
+            # L'Ange encore en jeu au premier tour devient simple villageois,
+            # même si le village gagne avant l'aube suivante.
+            for p in alive:
+                if p.role == "Ange":
+                    p.role = "Villageois"
+                    self.action_log.append({"night": self.night_number, "action": "Ange",
+                                            "player": p.pseudo,
+                                            "result": "devient Villageois"})
         elif wolves and not villagers and not white_wolf:
             self.winner = "Loups-Garous"
         if self.winner:

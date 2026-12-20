@@ -1,5 +1,30 @@
 # Journal des versions
 
+## 1.0.0.7
+
+### Correctifs après test des 19 rôles
+- Infect Père des Loups : un joueur infecté (Voyante, Sorcière, Salvateur ou
+  Renard) garde son pouvoir nocturne et continue de se réveiller chaque nuit,
+  en plus de dévorer avec les loups. Le Joueur de flûte infecté devient simple
+  Loup-Garou et abandonne son objectif. Les sauvegardes en cours restent
+  compatibles.
+- Grand Méchant Loup : la seconde victime ne se désactive plus quand un
+  Chien-Loup resté villageois ou un Enfant Sauvage non transformé meurt ;
+  seuls les vrais loups éliminés comptent.
+- Sorcière : une cible de poison invalide ne consomme plus la potion de vie
+  ni la victime des loups.
+- Ange : s'il est encore en jeu quand le village gagne au premier tour (avant
+  l'aube suivante), il devient bien simple Villageois.
+- Ange et Joueur de flûte amoureux : s'ils gagnent avec leur propre objectif,
+  ils sont comptés gagnants et gardent leur barème dans les statistiques et
+  l'écran de victoire.
+- Loup-Garou Blanc et Ange : la partie passe directement à l'écran de victoire
+  si l'un d'eux gagne en pleine nuit (y compris après un tir du Chasseur), et
+  le tour des loups est sauté quand il ne reste que des loups.
+- Idiot du Village : après sa grâce, le village refait un vote le même jour
+  au lieu de passer à la nuit ; s'il est de nouveau désigné, il est éliminé.
+- Ancien : message plus clair quand le village perd ses pouvoirs.
+
 ## 1.0.0.6
 
 ### Nouveaux rôles : le Pacte

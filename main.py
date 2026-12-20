@@ -98,7 +98,7 @@ ROLE_INFO = {
     "Grand Méchant Loup": {"camp": "Loups-Garous", "picto": "big_wolf",
         "description": "Il dévore avec les loups. Tant qu'aucun loup n'est mort, il dévore une seconde victime chaque nuit."},
     "Infect Père des Loups": {"camp": "Loups-Garous", "picto": "infect",
-        "description": "Une fois par partie, il infecte la victime des loups au lieu de la dévorer : elle devient Loup-Garou."},
+        "description": "Une fois par partie, il infecte la victime des loups au lieu de la dévorer : elle devient Loup-Garou et garde son éventuel pouvoir nocturne."},
     "Chien-Loup": {"camp": "Ambigus", "picto": "dog_wolf",
         "description": "La première nuit, il choisit définitivement d'être Villageois ou Loup-Garou."},
     "Enfant Sauvage": {"camp": "Ambigus", "picto": "wild_child",
@@ -587,7 +587,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
         box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
-        box.add_widget(make_label("Version 1.0.0.6", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.7", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -1209,6 +1209,11 @@ class NightScreen(BaseScreen):
             self.manager.hunter_return = "night"
             self.manager.current = "hunter"
             return
+        if g.winner:
+            self.manager.audio.stop_music()
+            self.manager.audio.sfx("victory")
+            self.manager.current = "victory"
+            return
         if self.manager.night_intro_pending:
             self.manager.night_intro_pending = False
             root = self.make_root(subtitle=f"Nuit {g.night_number}")
@@ -1391,7 +1396,7 @@ class NightScreen(BaseScreen):
             victim = g.wolf_victim
             root.add_widget(make_label(f"Victime des Loups : {victim or 'personne'}", 15, dp(30),
                                        bold=True, halign="left"))
-            root.add_widget(make_paragraph("Une seule fois dans la partie, tu peux infecter la victime au lieu de la dévorer. Elle survit et devient Loup-Garou.",
+            root.add_widget(make_paragraph("Une seule fois dans la partie, tu peux infecter la victime au lieu de la dévorer. Elle survit, devient Loup-Garou et garde son éventuel pouvoir nocturne (Voyante, Sorcière, Salvateur, Renard).",
                                            size=12.5, color=ui.THEME["muted"]))
             root.add_widget(Widget())
             if victim:
@@ -1883,10 +1888,14 @@ class DayScreen(BaseScreen):
     title = "Le village se réveille"
 
     def on_pre_enter(self, *args):
+        self.build_day(revote=False)
+
+    def build_day(self, revote=False):
         self.clear_widgets()
         g = self.manager.game
-        self.manager.audio.play_music("day")
-        self.manager.narrator.village_wakes()
+        if not revote:
+            self.manager.audio.play_music("day")
+            self.manager.narrator.village_wakes()
         deaths = self.manager.morning_deaths
         pause = ui.PauseIconButton(callback=self.pause_game, fill_color=ui.THEME["soft"],
                                    icon_color=ui.THEME["text"])
@@ -1905,7 +1914,7 @@ class DayScreen(BaseScreen):
             card.add_widget(make_paragraph("Le village se réveille au complet.", size=13,
                                             color=ui.THEME["muted"]))
         if g.village_powers_lost:
-            card.add_widget(make_paragraph("L'Ancien a été éliminé par le village : les pouvoirs du village sont perdus jusqu'à la fin de la partie.",
+            card.add_widget(make_paragraph("L'Ancien a été éliminé : les pouvoirs du village sont perdus jusqu'à la fin de la partie.",
                                            size=12, bold=True, color=ui.THEME["red"]))
         root.add_widget(card)
         if g.winner:
@@ -1916,7 +1925,9 @@ class DayScreen(BaseScreen):
             return
         self.manager.narrator.vote_start()
         root.add_widget(make_label("Vote du village", 17, dp(26), bold=True, halign="left"))
-        root.add_widget(make_label("Un seul joueur peut être éliminé.", 13.5, dp(22),
+        subtitle = ("L'Idiot gracié : nouveau vote." if revote
+                    else "Un seul joueur peut être éliminé.")
+        root.add_widget(make_label(subtitle, 13.5, dp(22),
                                    color=ui.THEME["muted"], halign="left"))
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
@@ -1982,7 +1993,11 @@ class DayScreen(BaseScreen):
                 self.manager.morning_deaths = eliminated
 
             def continue_after_reveal():
-                if g.pending_hunters:
+                if spared:
+                    # L'Idiot du Village est gracié : le village vote à nouveau
+                    # le même jour.
+                    self.build_day(revote=True)
+                elif g.pending_hunters:
                     self.manager.hunter_return = "after_vote"
                     self.manager.current = "hunter"
                 elif g.winner:
@@ -2019,7 +2034,7 @@ class DayScreen(BaseScreen):
             for p in game.players:
                 camp = player_camp(p, lovers)
                 won = camp_won(camp, game.winner, p.role)
-                points = points_for(p.role, won, p.pseudo in lovers)
+                points = points_for(p.role, won, p.pseudo in lovers, game.winner)
                 archived.append({"id": p.id, "role": p.role, "won": won, "points": points,
                                  "journal": game.action_log})
             profiles.save_match(getattr(self.manager, "active_group_id", None), game.winner, archived,
@@ -2743,6 +2758,12 @@ class LGManager(ScreenManager):
         if self.game.pending_hunters:
             self.hunter_return = "night" if self.game.phase == "night" else "day"
             self.current = "hunter"
+        elif self.game.winner:
+            # Un rôle peut faire gagner la partie en pleine nuit
+            # (Ange empoisonné, Loup-Garou Blanc dernier survivant).
+            self.audio.stop_music()
+            self.audio.sfx("victory")
+            self.current = "victory"
         elif self.current == "night":
             # Réafficher l'écran courant ne déclenche pas on_pre_enter.
             Clock.schedule_once(lambda *_: self.get_screen("night").on_pre_enter(), 0)

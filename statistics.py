@@ -41,9 +41,16 @@ DEFAULT_ROLE_POINTS = VILLAGE_POINTS
 SOLO_WINNERS = ("Joueur de flûte", "Loup-Garou Blanc", "Ange")
 
 
-def points_for(role, won, is_lover=False):
-    """Points gagnés ou perdus par un joueur à la fin d'une partie."""
-    if is_lover:
+def points_for(role, won, is_lover=False, winner=None):
+    """Points gagnés ou perdus par un joueur à la fin d'une partie.
+
+    Un rôle solitaire qui gagne avec son propre objectif garde son barème,
+    même s'il fait partie des amoureux ; sinon un amoureux suit le barème
+    du couple.
+    """
+    solo_win = (won and winner is not None and winner == role
+                and role in SOLO_WINNERS)
+    if is_lover and not solo_win:
         win_points, loss_points = COUPLE_POINTS
     else:
         win_points, loss_points = ROLE_POINTS.get(role, DEFAULT_ROLE_POINTS)
@@ -56,6 +63,9 @@ def camp_won(camp, winner, role=None):
     role précise le rôle final du joueur : les rôles solitaires ont chacun
     leur propre victoire (Joueur de flûte, Loup-Garou Blanc, Ange).
     """
+    # Un rôle solitaire garde sa propre victoire même s'il est amoureux.
+    if role in SOLO_WINNERS and winner == role:
+        return True
     if camp == "Couple":
         return winner == "Amoureux"
     if camp == "Solitaire":
