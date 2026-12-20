@@ -59,11 +59,14 @@ def _camp(role, is_lover):
 
 
 def _recalculate_points():
-    """Recalcule les points archivés avec le barème actuel.
+    """Recalcule tous les points archivés avec le barème actuel.
 
-    Les anciennes parties gardent leurs lignes, mais les points et le
-    résultat sont remis à jour : le joueur de flûte gagne bien ses points
-    de victoire, et chaque rôle suit son barème.
+    Les parties archivées, l'historique, les statistiques des joueurs et les
+    classements lisent tous match_players : la mise à jour des lignes suffit
+    donc à recalculer tous les totaux. Le rôle d'origine et les joueurs
+    infectés sont lus dans matches.details (players et journal) pour
+    appliquer les règles du Chien-Loup, de l'Enfant Sauvage, du Voleur et de
+    l'Ange ; une archive sans rôle d'origine utilise le rôle final.
     """
     global _POINTS_UPDATED
     if _POINTS_UPDATED: return
@@ -71,14 +74,34 @@ def _recalculate_points():
     with connect() as c:
         rows = list(c.execute('''SELECT mp.match_id, mp.player_id, mp.role, m.winner, m.details
                                  FROM match_players mp JOIN matches m ON m.id=mp.match_id'''))
+        cache = {}
         updates = []
         for r in rows:
-            try: lovers = json.loads(r["details"]).get("lovers") or []
-            except Exception: lovers = []
+            mid = r["match_id"]
+            if mid not in cache:
+                try: details = json.loads(r["details"]) if r["details"] else {}
+                except Exception: details = {}
+                if not isinstance(details, dict): details = {}
+                origin = {}
+                pseudo_id = {}
+                for pdata in details.get("players") or []:
+                    if isinstance(pdata, dict) and pdata.get("id"):
+                        origin[pdata["id"]] = pdata.get("initial_role") or pdata.get("role")
+                        if pdata.get("pseudo"):
+                            pseudo_id[pdata["pseudo"]] = pdata["id"]
+                infectes_pseudos = {e.get("target") for e in details.get("journal") or []
+                                    if isinstance(e, dict)
+                                    and e.get("action") == "Infect Père des Loups"
+                                    and e.get("result") == "infecté, devient Loup-Garou"}
+                infectes = {pseudo_id[p] for p in infectes_pseudos if p in pseudo_id}
+                cache[mid] = (set(details.get("lovers") or []), origin, infectes)
+            lovers, origin, infectes = cache[mid]
             is_lover = r["player_id"] in lovers
+            initial_role = origin.get(r["player_id"]) or r["role"]
             won = bareme.camp_won(_camp(r["role"], is_lover), r["winner"], r["role"])
-            points = bareme.points_for(r["role"], won, is_lover, r["winner"])
-            updates.append((int(won), int(points), r["match_id"], r["player_id"]))
+            points = bareme.points_for(r["role"], won, is_lover, r["winner"], initial_role,
+                                       r["player_id"] in infectes)
+            updates.append((int(won), int(points), mid, r["player_id"]))
         if updates:
             c.executemany('UPDATE match_players SET won=?, points=? WHERE match_id=? AND player_id=?', updates)
     _POINTS_UPDATED = True
@@ -192,6 +215,7 @@ def global_leaderboard():
         return [dict(r) for r in rows]
 
 def restore_backup(source):
+    global _POINTS_UPDATED
     import sqlite3, os
     test=sqlite3.connect(source)
     try:
@@ -202,6 +226,10 @@ def restore_backup(source):
     target=sqlite3.connect(DB_PATH); src=sqlite3.connect(source)
     try: src.backup(target)
     finally: src.close(); target.close()
+    # Une sauvegarde restaurée peut contenir d'anciens points : on les
+    # recalcule tout de suite avec le barème actuel.
+    _POINTS_UPDATED = False
+    _recalculate_points()
 
 def couple_stats(pid):
     with connect() as c:

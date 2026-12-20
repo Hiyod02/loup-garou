@@ -1,0 +1,86 @@
+{
+ "counts": {
+  "Loup-Garou": 4,
+  "Villageois": 11
+ },
+ "description": "4 loup(s) pour 11 villageois",
+ "famille": "classique",
+ "graines": {
+  "debut": 21370320,
+  "fin": 21375319,
+  "nb": 5000,
+  "pas": 1
+ },
+ "id": "classique_15",
+ "joueurs": 15,
+ "mode": "validation",
+ "parties": 5000,
+ "politique_voleur": "classique",
+ "resultats": {
+  "amoureux_types": {},
+  "camps": {
+   "Loups-Garous": {
+    "parties": 20000,
+    "points": 47776,
+    "survie": 11562,
+    "victoires": 16944
+   },
+   "Village": {
+    "parties": 55000,
+    "points": 3828,
+    "survie": 1460,
+    "victoires": 8404
+   }
+  },
+  "evenements": {},
+  "nuits_total": 32144,
+  "parties": 5000,
+  "roles_finaux_bareme": {
+   "Loup-Garou": {
+    "parties": 20000,
+    "points": 47776,
+    "survie": 11562,
+    "victoires": 16944
+   },
+   "Villageois": {
+    "parties": 55000,
+    "points": 3828,
+    "survie": 1460,
+    "victoires": 8404
+   }
+  },
+  "roles_initial": {
+   "Loup-Garou": {
+    "parties": 20000,
+    "points": 47776,
+    "survie": 11562,
+    "victoires": 16944
+   },
+   "Villageois": {
+    "parties": 55000,
+    "points": 3828,
+    "survie": 1460,
+    "victoires": 8404
+   }
+  },
+  "roles_initial_par_bareme": {
+   "Loup-Garou": {
+    "Loup-Garou": {
+     "parties": 20000,
+     "victoires": 16944
+    }
+   },
+   "Villageois": {
+    "Villageois": {
+     "parties": 55000,
+     "victoires": 8404
+    }
+   }
+  },
+  "transitions": {},
+  "victoires": {
+   "Loups-Garous": 4236,
+   "Village": 764
+  }
+ }
+}

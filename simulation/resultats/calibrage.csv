@@ -1,0 +1,460 @@
+mode,composition,politique_voleur,famille,joueurs,parties_composition,role_distribue,parties_avec_role,victoires,taux_victoire_pct,taux_survie_pct,points_moyens
+calibrage,base_8,sans_voleur,base,8,5000,Chasseur,5000,2043,40.86,26.42,2.242
+calibrage,base_8,sans_voleur,base,8,5000,Cupidon,5000,2003,40.06,27.14,1.975
+calibrage,base_8,sans_voleur,base,8,5000,Loup-Garou,10000,3869,38.69,25.85,1.857
+calibrage,base_8,sans_voleur,base,8,5000,Sorcière,5000,1991,39.82,30.82,2.016
+calibrage,base_8,sans_voleur,base,8,5000,Villageois,10000,3918,39.18,27.18,2.257
+calibrage,base_8,sans_voleur,base,8,5000,Voyante,5000,2014,40.28,26.96,2.008
+calibrage,base_12,echange,base,12,5000,Ancien,4253,1658,38.98,25.96,1.974
+calibrage,base_12,echange,base,12,5000,Chasseur,4248,1644,38.7,14.83,1.574
+calibrage,base_12,echange,base,12,5000,Cupidon,4247,1604,37.77,15.87,1.538
+calibrage,base_12,echange,base,12,5000,Loup-Garou,12658,6075,47.99,31.13,1.394
+calibrage,base_12,echange,base,12,5000,Salvateur,4256,1636,38.44,17.06,1.592
+calibrage,base_12,echange,base,12,5000,Sorcière,4194,1661,39.6,17.14,1.613
+calibrage,base_12,echange,base,12,5000,Villageois,16854,6535,38.77,15.93,1.961
+calibrage,base_12,echange,base,12,5000,Voleur,5000,2084,41.68,19.7,1.708
+calibrage,base_12,echange,base,12,5000,Voyante,4290,1681,39.18,11.45,1.635
+calibrage,base_12,garde,base,12,5000,Ancien,4253,1795,42.21,26.92,2.192
+calibrage,base_12,garde,base,12,5000,Chasseur,4248,1743,41.03,16.03,1.692
+calibrage,base_12,garde,base,12,5000,Cupidon,4247,1696,39.93,17.52,1.653
+calibrage,base_12,garde,base,12,5000,Loup-Garou,12658,6087,48.09,31.41,1.406
+calibrage,base_12,garde,base,12,5000,Salvateur,4256,1780,41.82,18.8,1.76
+calibrage,base_12,garde,base,12,5000,Sorcière,4194,1729,41.23,19.24,1.706
+calibrage,base_12,garde,base,12,5000,Villageois,16854,6967,41.34,17.17,2.13
+calibrage,base_12,garde,base,12,5000,Voleur,5000,2021,40.42,16.76,1.635
+calibrage,base_12,garde,base,12,5000,Voyante,4290,1851,43.15,13.8,1.809
+calibrage,base_12,aleatoire,base,12,5000,Ancien,4253,1731,40.7,26.9,2.09
+calibrage,base_12,aleatoire,base,12,5000,Chasseur,4248,1747,41.13,16.08,1.725
+calibrage,base_12,aleatoire,base,12,5000,Cupidon,4247,1667,39.25,17.02,1.622
+calibrage,base_12,aleatoire,base,12,5000,Loup-Garou,12658,6043,47.74,31.08,1.362
+calibrage,base_12,aleatoire,base,12,5000,Salvateur,4256,1705,40.06,18.28,1.643
+calibrage,base_12,aleatoire,base,12,5000,Sorcière,4194,1722,41.06,18.96,1.683
+calibrage,base_12,aleatoire,base,12,5000,Villageois,16854,6792,40.3,17.15,2.057
+calibrage,base_12,aleatoire,base,12,5000,Voleur,5000,2056,41.12,18.3,1.682
+calibrage,base_12,aleatoire,base,12,5000,Voyante,4290,1749,40.77,12.91,1.747
+calibrage,base_16,echange,base,16,5000,Ancien,4359,1674,38.4,20.99,1.85
+calibrage,base_16,echange,base,16,5000,Chasseur,4389,1714,39.05,12.58,1.486
+calibrage,base_16,echange,base,16,5000,Cupidon,4404,1694,38.47,12.58,1.51
+calibrage,base_16,echange,base,16,5000,Idiot du Village,4404,1734,39.37,15.55,1.908
+calibrage,base_16,echange,base,16,5000,Loup-Garou,17759,8901,50.12,27.03,1.281
+calibrage,base_16,echange,base,16,5000,Petite Fille,4400,1694,38.5,11.95,1.842
+calibrage,base_16,echange,base,16,5000,Renard,4378,1705,38.94,13.09,1.923
+calibrage,base_16,echange,base,16,5000,Salvateur,4447,1715,38.57,12.66,1.482
+calibrage,base_16,echange,base,16,5000,Sorcière,4412,1711,38.78,13.67,1.472
+calibrage,base_16,echange,base,16,5000,Villageois,17609,6839,38.84,11.89,1.872
+calibrage,base_16,echange,base,16,5000,Voleur,5000,2123,42.46,16.1,1.708
+calibrage,base_16,echange,base,16,5000,Voyante,4439,1730,38.97,5.27,1.521
+calibrage,base_16,garde,base,16,5000,Ancien,4359,1781,40.86,21.7,1.986
+calibrage,base_16,garde,base,16,5000,Chasseur,4389,1797,40.94,12.19,1.602
+calibrage,base_16,garde,base,16,5000,Cupidon,4404,1730,39.28,12.31,1.516
+calibrage,base_16,garde,base,16,5000,Idiot du Village,4404,1753,39.8,16.76,1.914
+calibrage,base_16,garde,base,16,5000,Loup-Garou,17759,8872,49.96,26.96,1.278
+calibrage,base_16,garde,base,16,5000,Petite Fille,4400,1756,39.91,12.48,1.944
+calibrage,base_16,garde,base,16,5000,Renard,4378,1816,41.48,13.39,2.086
+calibrage,base_16,garde,base,16,5000,Salvateur,4447,1781,40.05,12.59,1.559
+calibrage,base_16,garde,base,16,5000,Sorcière,4412,1771,40.14,13.28,1.57
+calibrage,base_16,garde,base,16,5000,Villageois,17609,7104,40.34,12.52,1.982
+calibrage,base_16,garde,base,16,5000,Voleur,5000,1985,39.7,13.08,1.499
+calibrage,base_16,garde,base,16,5000,Voyante,4439,1805,40.66,6.92,1.583
+calibrage,base_16,aleatoire,base,16,5000,Ancien,4359,1758,40.33,22.32,1.982
+calibrage,base_16,aleatoire,base,16,5000,Chasseur,4389,1774,40.42,13.35,1.571
+calibrage,base_16,aleatoire,base,16,5000,Cupidon,4404,1752,39.78,12.85,1.558
+calibrage,base_16,aleatoire,base,16,5000,Idiot du Village,4404,1778,40.37,16.87,1.999
+calibrage,base_16,aleatoire,base,16,5000,Loup-Garou,17759,8821,49.67,26.93,1.255
+calibrage,base_16,aleatoire,base,16,5000,Petite Fille,4400,1741,39.57,12.3,1.891
+calibrage,base_16,aleatoire,base,16,5000,Renard,4378,1777,40.59,14.07,2.037
+calibrage,base_16,aleatoire,base,16,5000,Salvateur,4447,1768,39.76,12.62,1.534
+calibrage,base_16,aleatoire,base,16,5000,Sorcière,4412,1775,40.23,14.23,1.547
+calibrage,base_16,aleatoire,base,16,5000,Villageois,17609,7082,40.22,12.62,1.978
+calibrage,base_16,aleatoire,base,16,5000,Voleur,5000,2066,41.32,15.06,1.629
+calibrage,base_16,aleatoire,base,16,5000,Voyante,4439,1822,41.05,6.04,1.599
+calibrage,base_20,echange,base,20,5000,Ancien,4520,1432,31.68,14.25,1.352
+calibrage,base_20,echange,base,20,5000,Chasseur,4525,1408,31.12,6.83,0.99
+calibrage,base_20,echange,base,20,5000,Cupidon,4555,1440,31.61,7.84,1.024
+calibrage,base_20,echange,base,20,5000,Idiot du Village,4516,1420,31.44,10.5,1.33
+calibrage,base_20,echange,base,20,5000,Loup-Garou,22629,13360,59.04,29.52,1.57
+calibrage,base_20,echange,base,20,5000,Petite Fille,4512,1428,31.65,7.31,1.321
+calibrage,base_20,echange,base,20,5000,Renard,4546,1490,32.78,8.8,1.462
+calibrage,base_20,echange,base,20,5000,Salvateur,4543,1451,31.94,7.7,1.021
+calibrage,base_20,echange,base,20,5000,Sorcière,4500,1429,31.76,7.82,1.019
+calibrage,base_20,echange,base,20,5000,Villageois,31632,9973,31.53,7.16,1.333
+calibrage,base_20,echange,base,20,5000,Voleur,5000,1876,37.52,12.96,1.302
+calibrage,base_20,echange,base,20,5000,Voyante,4522,1456,32.2,2.28,1.043
+calibrage,base_20,garde,base,20,5000,Ancien,4520,1519,33.61,15.0,1.471
+calibrage,base_20,garde,base,20,5000,Chasseur,4525,1514,33.46,7.29,1.116
+calibrage,base_20,garde,base,20,5000,Cupidon,4555,1491,32.73,7.55,1.098
+calibrage,base_20,garde,base,20,5000,Idiot du Village,4516,1513,33.5,10.74,1.454
+calibrage,base_20,garde,base,20,5000,Loup-Garou,22629,13312,58.83,29.37,1.534
+calibrage,base_20,garde,base,20,5000,Petite Fille,4512,1489,33.0,8.2,1.415
+calibrage,base_20,garde,base,20,5000,Renard,4546,1555,34.21,10.05,1.547
+calibrage,base_20,garde,base,20,5000,Salvateur,4543,1509,33.22,7.48,1.098
+calibrage,base_20,garde,base,20,5000,Sorcière,4500,1527,33.93,8.24,1.156
+calibrage,base_20,garde,base,20,5000,Villageois,31632,10388,32.84,7.84,1.415
+calibrage,base_20,garde,base,20,5000,Voleur,5000,1672,33.44,8.72,1.076
+calibrage,base_20,garde,base,20,5000,Voyante,4522,1529,33.81,2.52,1.148
+calibrage,base_20,aleatoire,base,20,5000,Ancien,4520,1439,31.84,14.54,1.326
+calibrage,base_20,aleatoire,base,20,5000,Chasseur,4525,1430,31.6,7.27,1.045
+calibrage,base_20,aleatoire,base,20,5000,Cupidon,4555,1442,31.66,7.57,1.01
+calibrage,base_20,aleatoire,base,20,5000,Idiot du Village,4516,1447,32.04,10.16,1.368
+calibrage,base_20,aleatoire,base,20,5000,Loup-Garou,22629,13365,59.06,29.6,1.547
+calibrage,base_20,aleatoire,base,20,5000,Petite Fille,4512,1446,32.05,7.14,1.342
+calibrage,base_20,aleatoire,base,20,5000,Renard,4546,1507,33.15,9.15,1.446
+calibrage,base_20,aleatoire,base,20,5000,Salvateur,4543,1458,32.09,7.29,1.029
+calibrage,base_20,aleatoire,base,20,5000,Sorcière,4500,1463,32.51,8.16,1.067
+calibrage,base_20,aleatoire,base,20,5000,Villageois,31632,10139,32.05,7.53,1.364
+calibrage,base_20,aleatoire,base,20,5000,Voleur,5000,1792,35.84,10.58,1.208
+calibrage,base_20,aleatoire,base,20,5000,Voyante,4522,1478,32.68,2.39,1.071
+calibrage,base_26,echange,base,26,5000,Ancien,4618,1314,28.45,10.52,1.075
+calibrage,base_26,echange,base,26,5000,Chasseur,4643,1329,28.62,4.31,0.784
+calibrage,base_26,echange,base,26,5000,Cupidon,4625,1286,27.81,4.58,0.758
+calibrage,base_26,echange,base,26,5000,Idiot du Village,4606,1310,28.44,7.14,1.091
+calibrage,base_26,echange,base,26,5000,Loup-Garou,27810,18052,64.91,28.99,1.713
+calibrage,base_26,echange,base,26,5000,Petite Fille,4647,1295,27.87,4.11,1.045
+calibrage,base_26,echange,base,26,5000,Renard,4600,1303,28.33,6.76,1.087
+calibrage,base_26,echange,base,26,5000,Salvateur,4632,1313,28.35,5.33,0.79
+calibrage,base_26,echange,base,26,5000,Sorcière,4571,1275,27.89,4.94,0.756
+calibrage,base_26,echange,base,26,5000,Villageois,55628,15548,27.95,4.49,1.041
+calibrage,base_26,echange,base,26,5000,Voleur,5000,1806,36.12,10.26,1.132
+calibrage,base_26,echange,base,26,5000,Voyante,4620,1289,27.9,0.93,0.773
+calibrage,base_26,garde,base,26,5000,Ancien,4618,1317,28.52,10.83,1.079
+calibrage,base_26,garde,base,26,5000,Chasseur,4643,1352,29.12,4.33,0.828
+calibrage,base_26,garde,base,26,5000,Cupidon,4625,1349,29.17,5.08,0.838
+calibrage,base_26,garde,base,26,5000,Idiot du Village,4606,1338,29.05,6.77,1.119
+calibrage,base_26,garde,base,26,5000,Loup-Garou,27810,17914,64.42,29.14,1.692
+calibrage,base_26,garde,base,26,5000,Petite Fille,4647,1340,28.84,4.61,1.101
+calibrage,base_26,garde,base,26,5000,Renard,4600,1346,29.26,7.52,1.154
+calibrage,base_26,garde,base,26,5000,Salvateur,4632,1344,29.02,5.31,0.82
+calibrage,base_26,garde,base,26,5000,Sorcière,4571,1347,29.47,5.32,0.843
+calibrage,base_26,garde,base,26,5000,Villageois,55628,16088,28.92,4.56,1.105
+calibrage,base_26,garde,base,26,5000,Voleur,5000,1461,29.22,5.76,0.786
+calibrage,base_26,garde,base,26,5000,Voyante,4620,1358,29.39,0.78,0.839
+calibrage,base_26,aleatoire,base,26,5000,Ancien,4618,1338,28.97,10.68,1.112
+calibrage,base_26,aleatoire,base,26,5000,Chasseur,4643,1370,29.51,4.7,0.837
+calibrage,base_26,aleatoire,base,26,5000,Cupidon,4625,1329,28.74,4.37,0.812
+calibrage,base_26,aleatoire,base,26,5000,Idiot du Village,4606,1331,28.9,7.23,1.111
+calibrage,base_26,aleatoire,base,26,5000,Loup-Garou,27810,17871,64.26,28.76,1.687
+calibrage,base_26,aleatoire,base,26,5000,Petite Fille,4647,1345,28.94,4.3,1.11
+calibrage,base_26,aleatoire,base,26,5000,Renard,4600,1356,29.48,7.33,1.172
+calibrage,base_26,aleatoire,base,26,5000,Salvateur,4632,1324,28.58,5.25,0.799
+calibrage,base_26,aleatoire,base,26,5000,Sorcière,4571,1345,29.42,5.1,0.847
+calibrage,base_26,aleatoire,base,26,5000,Villageois,55628,16211,29.14,4.85,1.123
+calibrage,base_26,aleatoire,base,26,5000,Voleur,5000,1624,32.48,7.6,0.96
+calibrage,base_26,aleatoire,base,26,5000,Voyante,4620,1357,29.37,0.97,0.846
+calibrage,base_30,echange,base,30,5000,Ancien,4664,1044,22.38,7.46,0.636
+calibrage,base_30,echange,base,30,5000,Chasseur,4674,1052,22.51,3.0,0.421
+calibrage,base_30,echange,base,30,5000,Cupidon,4665,1029,22.06,3.11,0.402
+calibrage,base_30,echange,base,30,5000,Idiot du Village,4695,1055,22.47,4.54,0.665
+calibrage,base_30,echange,base,30,5000,Loup-Garou,32711,23313,71.27,31.08,1.948
+calibrage,base_30,echange,base,30,5000,Petite Fille,4674,1043,22.31,3.42,0.631
+calibrage,base_30,echange,base,30,5000,Renard,4685,1062,22.67,4.63,0.681
+calibrage,base_30,echange,base,30,5000,Salvateur,4679,1045,22.33,3.38,0.409
+calibrage,base_30,echange,base,30,5000,Sorcière,4688,1052,22.44,2.82,0.418
+calibrage,base_30,echange,base,30,5000,Villageois,70202,15652,22.3,2.87,0.631
+calibrage,base_30,echange,base,30,5000,Voleur,5000,1699,33.98,9.4,0.926
+calibrage,base_30,echange,base,30,5000,Voyante,4663,1048,22.47,0.54,0.428
+calibrage,base_30,garde,base,30,5000,Ancien,4664,1112,23.84,7.03,0.735
+calibrage,base_30,garde,base,30,5000,Chasseur,4674,1140,24.39,3.12,0.524
+calibrage,base_30,garde,base,30,5000,Cupidon,4665,1102,23.62,3.13,0.5
+calibrage,base_30,garde,base,30,5000,Idiot du Village,4695,1129,24.05,4.66,0.757
+calibrage,base_30,garde,base,30,5000,Loup-Garou,32711,22963,70.2,30.51,1.897
+calibrage,base_30,garde,base,30,5000,Petite Fille,4674,1131,24.2,3.49,0.761
+calibrage,base_30,garde,base,30,5000,Renard,4685,1134,24.2,5.23,0.765
+calibrage,base_30,garde,base,30,5000,Salvateur,4679,1103,23.57,3.42,0.49
+calibrage,base_30,garde,base,30,5000,Sorcière,4688,1126,24.02,3.48,0.512
+calibrage,base_30,garde,base,30,5000,Villageois,70202,16863,24.02,3.28,0.748
+calibrage,base_30,garde,base,30,5000,Voleur,5000,1239,24.78,3.92,0.513
+calibrage,base_30,garde,base,30,5000,Voyante,4663,1132,24.28,0.49,0.539
+calibrage,base_30,aleatoire,base,30,5000,Ancien,4664,1082,23.2,7.68,0.702
+calibrage,base_30,aleatoire,base,30,5000,Chasseur,4674,1068,22.85,2.87,0.446
+calibrage,base_30,aleatoire,base,30,5000,Cupidon,4665,1057,22.66,3.17,0.444
+calibrage,base_30,aleatoire,base,30,5000,Idiot du Village,4695,1115,23.75,4.92,0.74
+calibrage,base_30,aleatoire,base,30,5000,Loup-Garou,32711,23126,70.7,30.87,1.929
+calibrage,base_30,aleatoire,base,30,5000,Petite Fille,4674,1081,23.13,3.53,0.687
+calibrage,base_30,aleatoire,base,30,5000,Renard,4685,1121,23.93,5.31,0.76
+calibrage,base_30,aleatoire,base,30,5000,Salvateur,4679,1072,22.91,3.38,0.437
+calibrage,base_30,aleatoire,base,30,5000,Sorcière,4688,1082,23.08,2.9,0.458
+calibrage,base_30,aleatoire,base,30,5000,Villageois,70202,16281,23.19,2.98,0.694
+calibrage,base_30,aleatoire,base,30,5000,Voleur,5000,1495,29.9,7.5,0.746
+calibrage,base_30,aleatoire,base,30,5000,Voyante,4663,1114,23.89,0.88,0.509
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Ancien,5000,677,13.54,45.94,-0.052
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Ange,5000,1721,34.42,24.02,0.796
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Chien-Loup,5000,1102,22.04,39.72,0.625
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Enfant Sauvage,5000,1102,22.04,40.72,0.71
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Grand Méchant Loup,5000,1132,22.64,37.8,-0.094
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Idiot du Village,5000,733,14.66,42.04,0.026
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Infect Père des Loups,5000,1132,22.64,36.76,-0.094
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Joueur de flûte,5000,1764,35.28,52.36,1.094
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Loup-Garou,5000,1132,22.64,37.7,-0.094
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Loup-Garou Blanc,5000,624,12.48,48.92,1.123
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Renard,5000,748,14.96,29.92,0.047
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Sorcière,5000,719,14.38,38.72,-0.119
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Villageois,10000,1460,14.6,35.99,0.022
+calibrage,pacte_15,sans_voleur,pacte,15,5000,Voyante,5000,717,14.34,26.08,-0.118
+calibrage,pacte_19,echange,pacte,19,5000,Ancien,4526,1078,23.82,42.55,0.783
+calibrage,pacte_19,echange,pacte,19,5000,Ange,4516,1849,40.94,22.05,1.557
+calibrage,pacte_19,echange,pacte,19,5000,Chasseur,4512,1110,24.6,33.84,0.618
+calibrage,pacte_19,echange,pacte,19,5000,Chien-Loup,4510,1113,24.68,33.97,0.987
+calibrage,pacte_19,echange,pacte,19,5000,Cupidon,4485,1052,23.46,33.11,0.526
+calibrage,pacte_19,echange,pacte,19,5000,Enfant Sauvage,4512,1150,25.49,34.8,1.183
+calibrage,pacte_19,echange,pacte,19,5000,Grand Méchant Loup,4509,836,18.54,30.76,-0.12
+calibrage,pacte_19,echange,pacte,19,5000,Idiot du Village,4530,1062,23.44,40.07,0.772
+calibrage,pacte_19,echange,pacte,19,5000,Infect Père des Loups,4470,832,18.61,30.45,-0.135
+calibrage,pacte_19,echange,pacte,19,5000,Joueur de flûte,4518,1402,31.03,48.23,0.946
+calibrage,pacte_19,echange,pacte,19,5000,Loup-Garou,4504,844,18.74,29.82,-0.119
+calibrage,pacte_19,echange,pacte,19,5000,Loup-Garou Blanc,4516,448,9.92,38.66,0.995
+calibrage,pacte_19,echange,pacte,19,5000,Petite Fille,4477,1081,24.15,33.48,0.815
+calibrage,pacte_19,echange,pacte,19,5000,Renard,4487,1066,23.76,31.45,0.784
+calibrage,pacte_19,echange,pacte,19,5000,Salvateur,4525,1063,23.49,33.04,0.536
+calibrage,pacte_19,echange,pacte,19,5000,Sorcière,4475,1083,24.2,35.31,0.565
+calibrage,pacte_19,echange,pacte,19,5000,Villageois,13442,3138,23.34,32.55,0.769
+calibrage,pacte_19,echange,pacte,19,5000,Voleur,5000,1219,24.38,33.98,0.778
+calibrage,pacte_19,echange,pacte,19,5000,Voyante,4486,1052,23.45,23.72,0.53
+calibrage,pacte_19,garde,pacte,19,5000,Ancien,4526,1175,25.96,42.02,0.921
+calibrage,pacte_19,garde,pacte,19,5000,Ange,4516,1872,41.45,22.3,1.541
+calibrage,pacte_19,garde,pacte,19,5000,Chasseur,4512,1186,26.29,32.0,0.711
+calibrage,pacte_19,garde,pacte,19,5000,Chien-Loup,4510,1171,25.96,32.66,1.078
+calibrage,pacte_19,garde,pacte,19,5000,Cupidon,4485,1182,26.35,32.22,0.709
+calibrage,pacte_19,garde,pacte,19,5000,Enfant Sauvage,4512,1197,26.53,33.75,1.256
+calibrage,pacte_19,garde,pacte,19,5000,Grand Méchant Loup,4509,900,19.96,30.05,-0.065
+calibrage,pacte_19,garde,pacte,19,5000,Idiot du Village,4530,1178,26.0,38.68,0.929
+calibrage,pacte_19,garde,pacte,19,5000,Infect Père des Loups,4470,880,19.69,29.19,-0.104
+calibrage,pacte_19,garde,pacte,19,5000,Joueur de flûte,4518,1455,32.2,47.17,0.984
+calibrage,pacte_19,garde,pacte,19,5000,Loup-Garou,4504,879,19.52,28.71,-0.079
+calibrage,pacte_19,garde,pacte,19,5000,Loup-Garou Blanc,4516,475,10.52,37.91,1.063
+calibrage,pacte_19,garde,pacte,19,5000,Petite Fille,4477,1151,25.71,30.76,0.925
+calibrage,pacte_19,garde,pacte,19,5000,Renard,4487,1166,25.99,29.46,0.93
+calibrage,pacte_19,garde,pacte,19,5000,Salvateur,4525,1176,25.99,31.96,0.681
+calibrage,pacte_19,garde,pacte,19,5000,Sorcière,4475,1161,25.94,34.23,0.673
+calibrage,pacte_19,garde,pacte,19,5000,Villageois,13442,3424,25.47,31.6,0.906
+calibrage,pacte_19,garde,pacte,19,5000,Voleur,5000,1222,24.44,30.92,0.579
+calibrage,pacte_19,garde,pacte,19,5000,Voyante,4486,1220,27.2,23.03,0.741
+calibrage,pacte_19,aleatoire,pacte,19,5000,Ancien,4526,1089,24.06,42.09,0.795
+calibrage,pacte_19,aleatoire,pacte,19,5000,Ange,4516,1843,40.81,21.3,1.512
+calibrage,pacte_19,aleatoire,pacte,19,5000,Chasseur,4512,1111,24.62,33.16,0.614
+calibrage,pacte_19,aleatoire,pacte,19,5000,Chien-Loup,4510,1113,24.68,33.53,0.967
+calibrage,pacte_19,aleatoire,pacte,19,5000,Cupidon,4485,1093,24.37,32.62,0.596
+calibrage,pacte_19,aleatoire,pacte,19,5000,Enfant Sauvage,4512,1178,26.11,34.71,1.203
+calibrage,pacte_19,aleatoire,pacte,19,5000,Grand Méchant Loup,4509,859,19.05,30.36,-0.076
+calibrage,pacte_19,aleatoire,pacte,19,5000,Idiot du Village,4530,1086,23.97,39.69,0.801
+calibrage,pacte_19,aleatoire,pacte,19,5000,Infect Père des Loups,4470,877,19.62,30.58,-0.118
+calibrage,pacte_19,aleatoire,pacte,19,5000,Joueur de flûte,4518,1449,32.07,48.8,0.973
+calibrage,pacte_19,aleatoire,pacte,19,5000,Loup-Garou,4504,858,19.05,29.88,-0.107
+calibrage,pacte_19,aleatoire,pacte,19,5000,Loup-Garou Blanc,4516,451,9.99,38.22,0.983
+calibrage,pacte_19,aleatoire,pacte,19,5000,Petite Fille,4477,1088,24.3,32.5,0.813
+calibrage,pacte_19,aleatoire,pacte,19,5000,Renard,4487,1102,24.56,30.78,0.859
+calibrage,pacte_19,aleatoire,pacte,19,5000,Salvateur,4525,1090,24.09,33.5,0.557
+calibrage,pacte_19,aleatoire,pacte,19,5000,Sorcière,4475,1099,24.56,36.11,0.586
+calibrage,pacte_19,aleatoire,pacte,19,5000,Villageois,13442,3198,23.79,32.25,0.783
+calibrage,pacte_19,aleatoire,pacte,19,5000,Voleur,5000,1210,24.2,32.58,0.679
+calibrage,pacte_19,aleatoire,pacte,19,5000,Voyante,4486,1095,24.41,23.85,0.604
+calibrage,pacte_24,echange,pacte,24,5000,Ancien,4632,902,19.47,35.54,0.458
+calibrage,pacte_24,echange,pacte,24,5000,Ange,4580,1509,32.95,18.03,0.461
+calibrage,pacte_24,echange,pacte,24,5000,Chasseur,4591,913,19.89,27.9,0.302
+calibrage,pacte_24,echange,pacte,24,5000,Chien-Loup,4563,1101,24.13,30.07,0.89
+calibrage,pacte_24,echange,pacte,24,5000,Cupidon,4585,884,19.28,27.81,0.263
+calibrage,pacte_24,echange,pacte,24,5000,Enfant Sauvage,4609,1126,24.43,31.96,0.979
+calibrage,pacte_24,echange,pacte,24,5000,Grand Méchant Loup,4593,1107,24.1,30.05,0.065
+calibrage,pacte_24,echange,pacte,24,5000,Idiot du Village,4592,911,19.84,33.08,0.461
+calibrage,pacte_24,echange,pacte,24,5000,Infect Père des Loups,4588,1114,24.28,28.95,0.069
+calibrage,pacte_24,echange,pacte,24,5000,Joueur de flûte,4594,1528,33.26,44.93,1.029
+calibrage,pacte_24,echange,pacte,24,5000,Loup-Garou,13876,3336,24.04,29.42,0.059
+calibrage,pacte_24,echange,pacte,24,5000,Loup-Garou Blanc,4612,508,11.01,38.9,1.06
+calibrage,pacte_24,echange,pacte,24,5000,Petite Fille,4563,903,19.79,28.01,0.467
+calibrage,pacte_24,echange,pacte,24,5000,Renard,4601,897,19.5,23.76,0.463
+calibrage,pacte_24,echange,pacte,24,5000,Salvateur,4595,873,19.0,28.38,0.245
+calibrage,pacte_24,echange,pacte,24,5000,Sorcière,4597,919,19.99,29.19,0.297
+calibrage,pacte_24,echange,pacte,24,5000,Villageois,27647,5505,19.91,27.83,0.48
+calibrage,pacte_24,echange,pacte,24,5000,Voleur,5000,1086,21.72,29.02,0.502
+calibrage,pacte_24,echange,pacte,24,5000,Voyante,4582,927,20.23,16.22,0.32
+calibrage,pacte_24,garde,pacte,24,5000,Ancien,4632,949,20.49,35.17,0.522
+calibrage,pacte_24,garde,pacte,24,5000,Ange,4580,1549,33.82,18.25,0.53
+calibrage,pacte_24,garde,pacte,24,5000,Chasseur,4591,977,21.28,27.42,0.395
+calibrage,pacte_24,garde,pacte,24,5000,Chien-Loup,4563,1174,25.73,30.35,0.982
+calibrage,pacte_24,garde,pacte,24,5000,Cupidon,4585,969,21.13,26.32,0.376
+calibrage,pacte_24,garde,pacte,24,5000,Enfant Sauvage,4609,1134,24.6,30.05,1.002
+calibrage,pacte_24,garde,pacte,24,5000,Grand Méchant Loup,4593,1142,24.86,29.52,0.073
+calibrage,pacte_24,garde,pacte,24,5000,Idiot du Village,4592,991,21.58,33.12,0.589
+calibrage,pacte_24,garde,pacte,24,5000,Infect Père des Loups,4588,1149,25.04,28.42,0.098
+calibrage,pacte_24,garde,pacte,24,5000,Joueur de flûte,4594,1538,33.48,44.82,1.027
+calibrage,pacte_24,garde,pacte,24,5000,Loup-Garou,13876,3440,24.79,29.0,0.076
+calibrage,pacte_24,garde,pacte,24,5000,Loup-Garou Blanc,4612,520,11.27,37.64,1.092
+calibrage,pacte_24,garde,pacte,24,5000,Petite Fille,4563,969,21.24,27.22,0.563
+calibrage,pacte_24,garde,pacte,24,5000,Renard,4601,993,21.58,24.69,0.6
+calibrage,pacte_24,garde,pacte,24,5000,Salvateur,4595,965,21.0,27.81,0.364
+calibrage,pacte_24,garde,pacte,24,5000,Sorcière,4597,986,21.45,28.08,0.369
+calibrage,pacte_24,garde,pacte,24,5000,Villageois,27647,5923,21.42,27.13,0.585
+calibrage,pacte_24,garde,pacte,24,5000,Voleur,5000,1040,20.8,27.44,0.34
+calibrage,pacte_24,garde,pacte,24,5000,Voyante,4582,985,21.5,16.32,0.381
+calibrage,pacte_24,aleatoire,pacte,24,5000,Ancien,4632,931,20.1,35.23,0.5
+calibrage,pacte_24,aleatoire,pacte,24,5000,Ange,4580,1544,33.71,19.06,0.507
+calibrage,pacte_24,aleatoire,pacte,24,5000,Chasseur,4591,921,20.06,27.6,0.309
+calibrage,pacte_24,aleatoire,pacte,24,5000,Chien-Loup,4563,1147,25.14,29.52,0.963
+calibrage,pacte_24,aleatoire,pacte,24,5000,Cupidon,4585,930,20.28,28.29,0.324
+calibrage,pacte_24,aleatoire,pacte,24,5000,Enfant Sauvage,4609,1142,24.78,30.87,1.024
+calibrage,pacte_24,aleatoire,pacte,24,5000,Grand Méchant Loup,4593,1112,24.21,28.74,0.062
+calibrage,pacte_24,aleatoire,pacte,24,5000,Idiot du Village,4592,928,20.21,33.45,0.503
+calibrage,pacte_24,aleatoire,pacte,24,5000,Infect Père des Loups,4588,1131,24.65,29.23,0.073
+calibrage,pacte_24,aleatoire,pacte,24,5000,Joueur de flûte,4594,1536,33.43,45.02,1.034
+calibrage,pacte_24,aleatoire,pacte,24,5000,Loup-Garou,13876,3365,24.25,29.64,0.065
+calibrage,pacte_24,aleatoire,pacte,24,5000,Loup-Garou Blanc,4612,525,11.38,39.4,1.093
+calibrage,pacte_24,aleatoire,pacte,24,5000,Petite Fille,4563,930,20.38,27.39,0.504
+calibrage,pacte_24,aleatoire,pacte,24,5000,Renard,4601,952,20.69,24.19,0.554
+calibrage,pacte_24,aleatoire,pacte,24,5000,Salvateur,4595,904,19.67,27.86,0.28
+calibrage,pacte_24,aleatoire,pacte,24,5000,Sorcière,4597,945,20.56,28.8,0.322
+calibrage,pacte_24,aleatoire,pacte,24,5000,Villageois,27647,5660,20.47,27.43,0.519
+calibrage,pacte_24,aleatoire,pacte,24,5000,Voleur,5000,1083,21.66,28.16,0.441
+calibrage,pacte_24,aleatoire,pacte,24,5000,Voyante,4582,955,20.84,16.65,0.354
+calibrage,pacte_30,echange,pacte,30,5000,Ancien,4670,823,17.62,34.33,0.301
+calibrage,pacte_30,echange,pacte,30,5000,Ange,4692,1337,28.5,15.71,-0.172
+calibrage,pacte_30,echange,pacte,30,5000,Chasseur,4673,844,18.06,25.81,0.163
+calibrage,pacte_30,echange,pacte,30,5000,Chien-Loup,4660,1169,25.09,28.41,0.932
+calibrage,pacte_30,echange,pacte,30,5000,Cupidon,4675,826,17.67,24.39,0.137
+calibrage,pacte_30,echange,pacte,30,5000,Enfant Sauvage,4697,1122,23.89,29.55,0.915
+calibrage,pacte_30,echange,pacte,30,5000,Grand Méchant Loup,4647,1239,26.66,28.66,0.14
+calibrage,pacte_30,echange,pacte,30,5000,Idiot du Village,4688,836,17.83,30.61,0.314
+calibrage,pacte_30,echange,pacte,30,5000,Infect Père des Loups,4714,1248,26.47,28.81,0.133
+calibrage,pacte_30,echange,pacte,30,5000,Joueur de flûte,4717,1620,34.34,43.71,1.052
+calibrage,pacte_30,echange,pacte,30,5000,Loup-Garou,23347,6176,26.45,28.85,0.126
+calibrage,pacte_30,echange,pacte,30,5000,Loup-Garou Blanc,4683,525,11.21,37.97,1.081
+calibrage,pacte_30,echange,pacte,30,5000,Petite Fille,4692,836,17.82,24.51,0.32
+calibrage,pacte_30,echange,pacte,30,5000,Renard,4656,866,18.6,21.56,0.379
+calibrage,pacte_30,echange,pacte,30,5000,Salvateur,4658,839,18.01,25.42,0.167
+calibrage,pacte_30,echange,pacte,30,5000,Sorcière,4678,873,18.66,25.59,0.213
+calibrage,pacte_30,echange,pacte,30,5000,Villageois,46784,8413,17.98,24.7,0.329
+calibrage,pacte_30,echange,pacte,30,5000,Voleur,5000,1060,21.2,26.8,0.357
+calibrage,pacte_30,echange,pacte,30,5000,Voyante,4669,858,18.38,13.69,0.192
+calibrage,pacte_30,garde,pacte,30,5000,Ancien,4670,890,19.06,32.87,0.398
+calibrage,pacte_30,garde,pacte,30,5000,Ange,4692,1362,29.03,15.98,-0.189
+calibrage,pacte_30,garde,pacte,30,5000,Chasseur,4673,935,20.01,23.33,0.273
+calibrage,pacte_30,garde,pacte,30,5000,Chien-Loup,4660,1258,27.0,28.0,1.059
+calibrage,pacte_30,garde,pacte,30,5000,Cupidon,4675,911,19.49,23.61,0.252
+calibrage,pacte_30,garde,pacte,30,5000,Enfant Sauvage,4697,1262,26.87,29.59,1.143
+calibrage,pacte_30,garde,pacte,30,5000,Grand Méchant Loup,4647,1346,28.96,28.02,0.224
+calibrage,pacte_30,garde,pacte,30,5000,Idiot du Village,4688,933,19.9,28.48,0.478
+calibrage,pacte_30,garde,pacte,30,5000,Infect Père des Loups,4714,1352,28.68,28.36,0.208
+calibrage,pacte_30,garde,pacte,30,5000,Joueur de flûte,4717,1593,33.77,42.1,1.056
+calibrage,pacte_30,garde,pacte,30,5000,Loup-Garou,23347,6664,28.54,27.61,0.209
+calibrage,pacte_30,garde,pacte,30,5000,Loup-Garou Blanc,4683,510,10.89,34.85,1.047
+calibrage,pacte_30,garde,pacte,30,5000,Petite Fille,4692,911,19.42,22.8,0.425
+calibrage,pacte_30,garde,pacte,30,5000,Renard,4656,930,19.97,21.26,0.469
+calibrage,pacte_30,garde,pacte,30,5000,Salvateur,4658,915,19.64,24.04,0.262
+calibrage,pacte_30,garde,pacte,30,5000,Sorcière,4678,918,19.62,23.92,0.252
+calibrage,pacte_30,garde,pacte,30,5000,Villageois,46784,9246,19.76,23.35,0.449
+calibrage,pacte_30,garde,pacte,30,5000,Voleur,5000,989,19.78,23.34,0.245
+calibrage,pacte_30,garde,pacte,30,5000,Voyante,4669,918,19.66,11.82,0.269
+calibrage,pacte_30,aleatoire,pacte,30,5000,Ancien,4670,841,18.01,33.13,0.34
+calibrage,pacte_30,aleatoire,pacte,30,5000,Ange,4692,1325,28.24,16.94,-0.237
+calibrage,pacte_30,aleatoire,pacte,30,5000,Chasseur,4673,831,17.78,24.95,0.137
+calibrage,pacte_30,aleatoire,pacte,30,5000,Chien-Loup,4660,1142,24.51,27.85,0.883
+calibrage,pacte_30,aleatoire,pacte,30,5000,Cupidon,4675,846,18.1,24.43,0.164
+calibrage,pacte_30,aleatoire,pacte,30,5000,Enfant Sauvage,4697,1141,24.29,29.27,0.945
+calibrage,pacte_30,aleatoire,pacte,30,5000,Grand Méchant Loup,4647,1248,26.86,29.12,0.151
+calibrage,pacte_30,aleatoire,pacte,30,5000,Idiot du Village,4688,856,18.26,29.95,0.359
+calibrage,pacte_30,aleatoire,pacte,30,5000,Infect Père des Loups,4714,1265,26.83,28.85,0.139
+calibrage,pacte_30,aleatoire,pacte,30,5000,Joueur de flûte,4717,1687,35.76,44.35,1.096
+calibrage,pacte_30,aleatoire,pacte,30,5000,Loup-Garou,23347,6296,26.97,28.65,0.147
+calibrage,pacte_30,aleatoire,pacte,30,5000,Loup-Garou Blanc,4683,505,10.78,37.75,1.056
+calibrage,pacte_30,aleatoire,pacte,30,5000,Petite Fille,4692,842,17.95,24.6,0.325
+calibrage,pacte_30,aleatoire,pacte,30,5000,Renard,4656,844,18.13,21.13,0.329
+calibrage,pacte_30,aleatoire,pacte,30,5000,Salvateur,4658,825,17.71,25.23,0.147
+calibrage,pacte_30,aleatoire,pacte,30,5000,Sorcière,4678,857,18.32,25.63,0.192
+calibrage,pacte_30,aleatoire,pacte,30,5000,Villageois,46784,8473,18.11,24.22,0.337
+calibrage,pacte_30,aleatoire,pacte,30,5000,Voleur,5000,972,19.44,26.06,0.238
+calibrage,pacte_30,aleatoire,pacte,30,5000,Voyante,4669,867,18.57,13.11,0.21
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Ange,5000,2668,53.36,35.04,2.526
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Chasseur,5000,1818,36.36,46.26,1.182
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Joueur de flûte,5000,1547,30.94,58.18,0.928
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Loup-Garou,10000,680,6.8,28.84,-0.728
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Loup-Garou Blanc,5000,445,8.9,41.1,0.801
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Salvateur,5000,1818,36.36,47.4,1.182
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Sorcière,5000,1818,36.36,49.28,1.182
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Villageois,15000,5454,36.36,45.18,1.545
+calibrage,solitaires_12,sans_voleur,solitaires,12,5000,Voyante,5000,1818,36.36,35.92,1.182
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Ancien,5000,1706,34.12,46.12,1.529
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Ange,5000,2339,46.78,27.98,1.928
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Chasseur,5000,1698,33.96,35.94,1.159
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Cupidon,5000,1717,34.34,35.94,1.185
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Idiot du Village,5000,1704,34.08,45.24,1.534
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Joueur de flûte,5000,1503,30.06,49.72,0.902
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Loup-Garou,15000,1263,8.42,22.99,-0.522
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Loup-Garou Blanc,5000,501,10.02,38.76,1.04
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Salvateur,5000,1708,34.16,36.1,1.189
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Sorcière,5000,1691,33.82,38.44,1.175
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Villageois,25000,8557,34.23,35.89,1.519
+calibrage,solitaires_18,sans_voleur,solitaires,18,5000,Voyante,5000,1707,34.14,25.62,1.204
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Ancien,118726,33055,27.84,25.81,1.06
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Ange,56364,20918,37.11,21.53,0.907
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Chasseur,123765,36469,29.47,18.46,0.911
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Chien-Loup,46199,11490,24.87,31.46,0.934
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Cupidon,118723,34081,28.71,17.39,0.87
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Enfant Sauvage,46454,11554,24.87,32.57,1.032
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Grand Méchant Loup,46247,10921,23.61,30.37,0.036
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Idiot du Village,106093,28141,26.52,22.34,0.957
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Infect Père des Loups,46316,10980,23.71,30.01,0.028
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Joueur de flûte,56487,18622,32.97,47.55,1.01
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Loup-Garou,505882,246877,48.8,29.16,1.13
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Loup-Garou Blanc,56433,6037,10.7,39.25,1.035
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Petite Fille,95895,25500,26.59,15.86,0.956
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Renard,100859,26736,26.51,16.54,0.966
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Salvateur,119005,34180,28.72,18.65,0.84
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Sorcière,128345,37075,28.89,20.59,0.861
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Villageois,899394,240831,26.78,14.22,0.975
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Voleur,120000,36880,30.73,18.08,0.945
+calibrage,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Voyante,128813,37532,29.14,12.37,0.884
+calibrage,TOUTES_echange,echange,agregat,,40000,Ancien,36242,9925,27.39,23.93,1.037
+calibrage,TOUTES_echange,echange,agregat,,40000,Ange,13788,4695,34.05,18.56,0.605
+calibrage,TOUTES_echange,echange,agregat,,40000,Chasseur,36255,10014,27.62,16.12,0.779
+calibrage,TOUTES_echange,echange,agregat,,40000,Chien-Loup,13733,3383,24.63,30.79,0.936
+calibrage,TOUTES_echange,echange,agregat,,40000,Cupidon,36241,9815,27.08,16.12,0.757
+calibrage,TOUTES_echange,echange,agregat,,40000,Enfant Sauvage,13818,3398,24.59,32.07,1.024
+calibrage,TOUTES_echange,echange,agregat,,40000,Grand Méchant Loup,13749,3182,23.14,29.81,0.03
+calibrage,TOUTES_echange,echange,agregat,,40000,Idiot du Village,32031,8328,26.0,20.2,0.925
+calibrage,TOUTES_echange,echange,agregat,,40000,Infect Père des Loups,13772,3194,23.19,29.39,0.024
+calibrage,TOUTES_echange,echange,agregat,,40000,Joueur de flûte,13829,4550,32.9,45.59,1.01
+calibrage,TOUTES_echange,echange,agregat,,40000,Loup-Garou,155294,80057,51.55,29.5,1.227
+calibrage,TOUTES_echange,echange,agregat,,40000,Loup-Garou Blanc,13811,1481,10.72,38.51,1.046
+calibrage,TOUTES_echange,echange,agregat,,40000,Petite Fille,31965,8280,25.9,16.06,0.912
+calibrage,TOUTES_echange,echange,agregat,,40000,Renard,31953,8389,26.25,15.68,0.96
+calibrage,TOUTES_echange,echange,agregat,,40000,Salvateur,36335,9935,27.34,16.59,0.768
+calibrage,TOUTES_echange,echange,agregat,,40000,Sorcière,36115,10003,27.7,17.03,0.779
+calibrage,TOUTES_echange,echange,agregat,,40000,Villageois,279798,71603,25.59,12.57,0.891
+calibrage,TOUTES_echange,echange,agregat,,40000,Voleur,40000,12953,32.38,19.78,1.052
+calibrage,TOUTES_echange,echange,agregat,,40000,Voyante,36271,10041,27.68,9.21,0.794
+calibrage,TOUTES_garde,garde,agregat,,40000,Ancien,36242,10538,29.08,23.9,1.145
+calibrage,TOUTES_garde,garde,agregat,,40000,Ange,13788,4783,34.69,18.81,0.617
+calibrage,TOUTES_garde,garde,agregat,,40000,Chasseur,36255,10644,29.36,15.68,0.879
+calibrage,TOUTES_garde,garde,agregat,,40000,Chien-Loup,13733,3603,26.24,30.31,1.04
+calibrage,TOUTES_garde,garde,agregat,,40000,Cupidon,36241,10430,28.78,15.91,0.855
+calibrage,TOUTES_garde,garde,agregat,,40000,Enfant Sauvage,13818,3593,26.0,31.1,1.133
+calibrage,TOUTES_garde,garde,agregat,,40000,Grand Méchant Loup,13749,3388,24.64,29.19,0.078
+calibrage,TOUTES_garde,garde,agregat,,40000,Idiot du Village,32031,8835,27.58,19.86,1.026
+calibrage,TOUTES_garde,garde,agregat,,40000,Infect Père des Loups,13772,3381,24.55,28.65,0.07
+calibrage,TOUTES_garde,garde,agregat,,40000,Joueur de flûte,13829,4586,33.16,44.66,1.023
+calibrage,TOUTES_garde,garde,agregat,,40000,Loup-Garou,155294,80131,51.6,29.14,1.223
+calibrage,TOUTES_garde,garde,agregat,,40000,Loup-Garou Blanc,13811,1505,10.9,36.78,1.067
+calibrage,TOUTES_garde,garde,agregat,,40000,Petite Fille,31965,8747,27.36,15.6,1.011
+calibrage,TOUTES_garde,garde,agregat,,40000,Renard,31953,8940,27.98,15.9,1.07
+calibrage,TOUTES_garde,garde,agregat,,40000,Salvateur,36335,10573,29.1,16.38,0.866
+calibrage,TOUTES_garde,garde,agregat,,40000,Sorcière,36115,10565,29.25,16.92,0.87
+calibrage,TOUTES_garde,garde,agregat,,40000,Villageois,279798,76003,27.16,12.54,0.997
+calibrage,TOUTES_garde,garde,agregat,,40000,Voleur,40000,11629,29.07,16.24,0.834
+calibrage,TOUTES_garde,garde,agregat,,40000,Voyante,36271,10798,29.77,9.39,0.901
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Ancien,36242,10209,28.17,24.03,1.088
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Ange,13788,4712,34.17,19.07,0.583
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Chasseur,36255,10252,28.28,16.22,0.821
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Chien-Loup,13733,3402,24.77,30.27,0.937
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Cupidon,36241,10116,27.91,16.24,0.803
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Enfant Sauvage,13818,3461,25.05,31.58,1.055
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Grand Méchant Loup,13749,3219,23.41,29.4,0.047
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Idiot du Village,32031,8541,26.66,20.31,0.974
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Infect Père des Loups,13772,3273,23.77,29.54,0.034
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Joueur de flûte,13829,4672,33.78,46.03,1.035
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Loup-Garou,155294,79745,51.35,29.4,1.213
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Loup-Garou Blanc,13811,1481,10.72,38.45,1.044
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Petite Fille,31965,8473,26.51,15.91,0.945
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Renard,31953,8659,27.1,15.95,1.013
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Salvateur,36335,10146,27.92,16.63,0.791
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Sorcière,36115,10288,28.49,17.44,0.823
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Villageois,279798,73836,26.39,12.7,0.945
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Voleur,40000,12298,30.75,18.23,0.948
+calibrage,TOUTES_aleatoire,aleatoire,agregat,,40000,Voyante,36271,10437,28.78,9.54,0.856

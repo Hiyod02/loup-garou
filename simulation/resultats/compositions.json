@@ -1,0 +1,565 @@
+{
+ "compositions": [
+  {
+   "counts": {
+    "Loup-Garou": 1,
+    "Villageois": 3
+   },
+   "description": "1 loup(s) pour 3 villageois",
+   "famille": "classique",
+   "id": "classique_04",
+   "index": 0,
+   "joueurs": 4
+  },
+  {
+   "counts": {
+    "Loup-Garou": 1,
+    "Villageois": 4
+   },
+   "description": "1 loup(s) pour 4 villageois",
+   "famille": "classique",
+   "id": "classique_05",
+   "index": 1,
+   "joueurs": 5
+  },
+  {
+   "counts": {
+    "Loup-Garou": 2,
+    "Villageois": 4
+   },
+   "description": "2 loup(s) pour 4 villageois",
+   "famille": "classique",
+   "id": "classique_06",
+   "index": 2,
+   "joueurs": 6
+  },
+  {
+   "counts": {
+    "Loup-Garou": 2,
+    "Villageois": 5
+   },
+   "description": "2 loup(s) pour 5 villageois",
+   "famille": "classique",
+   "id": "classique_07",
+   "index": 3,
+   "joueurs": 7
+  },
+  {
+   "counts": {
+    "Loup-Garou": 2,
+    "Villageois": 6
+   },
+   "description": "2 loup(s) pour 6 villageois",
+   "famille": "classique",
+   "id": "classique_08",
+   "index": 4,
+   "joueurs": 8
+  },
+  {
+   "counts": {
+    "Loup-Garou": 3,
+    "Villageois": 6
+   },
+   "description": "3 loup(s) pour 6 villageois",
+   "famille": "classique",
+   "id": "classique_09",
+   "index": 5,
+   "joueurs": 9
+  },
+  {
+   "counts": {
+    "Loup-Garou": 3,
+    "Villageois": 7
+   },
+   "description": "3 loup(s) pour 7 villageois",
+   "famille": "classique",
+   "id": "classique_10",
+   "index": 6,
+   "joueurs": 10
+  },
+  {
+   "counts": {
+    "Loup-Garou": 3,
+    "Villageois": 8
+   },
+   "description": "3 loup(s) pour 8 villageois",
+   "famille": "classique",
+   "id": "classique_11",
+   "index": 7,
+   "joueurs": 11
+  },
+  {
+   "counts": {
+    "Loup-Garou": 3,
+    "Villageois": 9
+   },
+   "description": "3 loup(s) pour 9 villageois",
+   "famille": "classique",
+   "id": "classique_12",
+   "index": 8,
+   "joueurs": 12
+  },
+  {
+   "counts": {
+    "Loup-Garou": 4,
+    "Villageois": 9
+   },
+   "description": "4 loup(s) pour 9 villageois",
+   "famille": "classique",
+   "id": "classique_13",
+   "index": 9,
+   "joueurs": 13
+  },
+  {
+   "counts": {
+    "Loup-Garou": 4,
+    "Villageois": 10
+   },
+   "description": "4 loup(s) pour 10 villageois",
+   "famille": "classique",
+   "id": "classique_14",
+   "index": 10,
+   "joueurs": 14
+  },
+  {
+   "counts": {
+    "Loup-Garou": 4,
+    "Villageois": 11
+   },
+   "description": "4 loup(s) pour 11 villageois",
+   "famille": "classique",
+   "id": "classique_15",
+   "index": 11,
+   "joueurs": 15
+  },
+  {
+   "counts": {
+    "Loup-Garou": 4,
+    "Villageois": 12
+   },
+   "description": "4 loup(s) pour 12 villageois",
+   "famille": "classique",
+   "id": "classique_16",
+   "index": 12,
+   "joueurs": 16
+  },
+  {
+   "counts": {
+    "Loup-Garou": 5,
+    "Villageois": 12
+   },
+   "description": "5 loup(s) pour 12 villageois",
+   "famille": "classique",
+   "id": "classique_17",
+   "index": 13,
+   "joueurs": 17
+  },
+  {
+   "counts": {
+    "Loup-Garou": 5,
+    "Villageois": 13
+   },
+   "description": "5 loup(s) pour 13 villageois",
+   "famille": "classique",
+   "id": "classique_18",
+   "index": 14,
+   "joueurs": 18
+  },
+  {
+   "counts": {
+    "Loup-Garou": 5,
+    "Villageois": 14
+   },
+   "description": "5 loup(s) pour 14 villageois",
+   "famille": "classique",
+   "id": "classique_19",
+   "index": 15,
+   "joueurs": 19
+  },
+  {
+   "counts": {
+    "Loup-Garou": 6,
+    "Villageois": 14
+   },
+   "description": "6 loup(s) pour 14 villageois",
+   "famille": "classique",
+   "id": "classique_20",
+   "index": 16,
+   "joueurs": 20
+  },
+  {
+   "counts": {
+    "Loup-Garou": 6,
+    "Villageois": 15
+   },
+   "description": "6 loup(s) pour 15 villageois",
+   "famille": "classique",
+   "id": "classique_21",
+   "index": 17,
+   "joueurs": 21
+  },
+  {
+   "counts": {
+    "Loup-Garou": 6,
+    "Villageois": 16
+   },
+   "description": "6 loup(s) pour 16 villageois",
+   "famille": "classique",
+   "id": "classique_22",
+   "index": 18,
+   "joueurs": 22
+  },
+  {
+   "counts": {
+    "Loup-Garou": 6,
+    "Villageois": 17
+   },
+   "description": "6 loup(s) pour 17 villageois",
+   "famille": "classique",
+   "id": "classique_23",
+   "index": 19,
+   "joueurs": 23
+  },
+  {
+   "counts": {
+    "Loup-Garou": 7,
+    "Villageois": 17
+   },
+   "description": "7 loup(s) pour 17 villageois",
+   "famille": "classique",
+   "id": "classique_24",
+   "index": 20,
+   "joueurs": 24
+  },
+  {
+   "counts": {
+    "Loup-Garou": 7,
+    "Villageois": 18
+   },
+   "description": "7 loup(s) pour 18 villageois",
+   "famille": "classique",
+   "id": "classique_25",
+   "index": 21,
+   "joueurs": 25
+  },
+  {
+   "counts": {
+    "Loup-Garou": 7,
+    "Villageois": 19
+   },
+   "description": "7 loup(s) pour 19 villageois",
+   "famille": "classique",
+   "id": "classique_26",
+   "index": 22,
+   "joueurs": 26
+  },
+  {
+   "counts": {
+    "Loup-Garou": 8,
+    "Villageois": 19
+   },
+   "description": "8 loup(s) pour 19 villageois",
+   "famille": "classique",
+   "id": "classique_27",
+   "index": 23,
+   "joueurs": 27
+  },
+  {
+   "counts": {
+    "Loup-Garou": 8,
+    "Villageois": 20
+   },
+   "description": "8 loup(s) pour 20 villageois",
+   "famille": "classique",
+   "id": "classique_28",
+   "index": 24,
+   "joueurs": 28
+  },
+  {
+   "counts": {
+    "Loup-Garou": 8,
+    "Villageois": 21
+   },
+   "description": "8 loup(s) pour 21 villageois",
+   "famille": "classique",
+   "id": "classique_29",
+   "index": 25,
+   "joueurs": 29
+  },
+  {
+   "counts": {
+    "Loup-Garou": 8,
+    "Villageois": 22
+   },
+   "description": "8 loup(s) pour 22 villageois",
+   "famille": "classique",
+   "id": "classique_30",
+   "index": 26,
+   "joueurs": 30
+  },
+  {
+   "counts": {
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Loup-Garou": 2,
+    "Sorcière": 1,
+    "Villageois": 2,
+    "Voyante": 1
+   },
+   "description": "Voyante, Sorcière, Chasseur, Cupidon, 2 loups, 2 villageois",
+   "famille": "base",
+   "id": "base_8",
+   "index": 27,
+   "joueurs": 8
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Loup-Garou": 3,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 4,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Voleur, Voyante, Sorcière, Chasseur, Cupidon, Salvateur, Ancien, 3 loups",
+   "famille": "base",
+   "id": "base_12",
+   "index": 28,
+   "joueurs": 12
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Idiot du Village": 1,
+    "Loup-Garou": 4,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 4,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Voleur, 9 rôles de base, 4 loups",
+   "famille": "base",
+   "id": "base_16",
+   "index": 29,
+   "joueurs": 16
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Idiot du Village": 1,
+    "Loup-Garou": 5,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 7,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Voleur, 9 rôles de base, 5 loups",
+   "famille": "base",
+   "id": "base_20",
+   "index": 30,
+   "joueurs": 20
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Idiot du Village": 1,
+    "Loup-Garou": 6,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 12,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Voleur, 9 rôles de base, 6 loups",
+   "famille": "base",
+   "id": "base_26",
+   "index": 31,
+   "joueurs": 26
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Idiot du Village": 1,
+    "Loup-Garou": 7,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 15,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Voleur, 9 rôles de base, 7 loups",
+   "famille": "base",
+   "id": "base_30",
+   "index": 32,
+   "joueurs": 30
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Ange": 1,
+    "Chien-Loup": 1,
+    "Enfant Sauvage": 1,
+    "Grand Méchant Loup": 1,
+    "Idiot du Village": 1,
+    "Infect Père des Loups": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 1,
+    "Loup-Garou Blanc": 1,
+    "Renard": 1,
+    "Sorcière": 1,
+    "Villageois": 2,
+    "Voyante": 1
+   },
+   "description": "Les 9 rôles du Pacte + Voyante, Sorcière, Joueur de flûte, 1 loup, 2 villageois",
+   "famille": "pacte",
+   "id": "pacte_15",
+   "index": 33,
+   "joueurs": 15
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Ange": 1,
+    "Chasseur": 1,
+    "Chien-Loup": 1,
+    "Cupidon": 1,
+    "Enfant Sauvage": 1,
+    "Grand Méchant Loup": 1,
+    "Idiot du Village": 1,
+    "Infect Père des Loups": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 1,
+    "Loup-Garou Blanc": 1,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 3,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Les 19 rôles à la fois (17 uniques + 1 loup + 3 villageois + 2 cartes centrales)",
+   "famille": "pacte",
+   "id": "pacte_19",
+   "index": 34,
+   "joueurs": 19
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Ange": 1,
+    "Chasseur": 1,
+    "Chien-Loup": 1,
+    "Cupidon": 1,
+    "Enfant Sauvage": 1,
+    "Grand Méchant Loup": 1,
+    "Idiot du Village": 1,
+    "Infect Père des Loups": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 3,
+    "Loup-Garou Blanc": 1,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 6,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Les 19 rôles, 3 loups et 6 villageois",
+   "famille": "pacte",
+   "id": "pacte_24",
+   "index": 35,
+   "joueurs": 24
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Ange": 1,
+    "Chasseur": 1,
+    "Chien-Loup": 1,
+    "Cupidon": 1,
+    "Enfant Sauvage": 1,
+    "Grand Méchant Loup": 1,
+    "Idiot du Village": 1,
+    "Infect Père des Loups": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 5,
+    "Loup-Garou Blanc": 1,
+    "Petite Fille": 1,
+    "Renard": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 10,
+    "Voleur": 1,
+    "Voyante": 1
+   },
+   "description": "Les 19 rôles, 5 loups et 10 villageois",
+   "famille": "pacte",
+   "id": "pacte_30",
+   "index": 36,
+   "joueurs": 30
+  },
+  {
+   "counts": {
+    "Ange": 1,
+    "Chasseur": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 2,
+    "Loup-Garou Blanc": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 3,
+    "Voyante": 1
+   },
+   "description": "Flûte, Ange, Loup-Garou Blanc, 2 loups, Voyante, Sorcière, Salvateur, Chasseur",
+   "famille": "solitaires",
+   "id": "solitaires_12",
+   "index": 37,
+   "joueurs": 12
+  },
+  {
+   "counts": {
+    "Ancien": 1,
+    "Ange": 1,
+    "Chasseur": 1,
+    "Cupidon": 1,
+    "Idiot du Village": 1,
+    "Joueur de flûte": 1,
+    "Loup-Garou": 3,
+    "Loup-Garou Blanc": 1,
+    "Salvateur": 1,
+    "Sorcière": 1,
+    "Villageois": 5,
+    "Voyante": 1
+   },
+   "description": "Flûte, Ange, Loup-Garou Blanc, 3 loups, 7 rôles de village",
+   "famille": "solitaires",
+   "id": "solitaires_18",
+   "index": 38,
+   "joueurs": 18
+  }
+ ],
+ "mode": "calibrage"
+}

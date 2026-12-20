@@ -1,16 +1,36 @@
 # Journal des versions
 
-## 1.0.0.7
+Version officielle du jeu : 1.0.0.6. Un correctif, un équilibrage, une
+simulation ou une fonctionnalité en cours de développement ne change pas ce
+numéro de version.
 
-### Correctifs après test des 19 rôles
+## 1.0.0.6
+
+### En cours de développement (version officielle : 1.0.0.6)
+
+#### Règles et textes des 19 rôles alignés sur le texte officiel du Pacte
+- Ordre de nuit officiel : Voleur, Cupidon, Voyante, Renard, Enfant Sauvage,
+  Salvateur, Chien-Loup, Loup-Garou, Loup-Garou Blanc, Infect Père des Loups,
+  Grand Méchant Loup, Sorcière, Joueur de flûte.
+- Grand Méchant Loup : la seconde victime est perdue dès qu'un Loup-Garou, un
+  Enfant Sauvage ou un Chien-Loup est éliminé, même resté du côté du village
+  (ou une carte prise par le Voleur).
+- Idiot du Village : une fois gracié, il n'y a pas de nouveau vote le même
+  jour ; il perd son droit de vote et la nuit suivante démarre.
+- Voleur : il peut garder sa carte, sauf si les deux cartes centrales sont des
+  Loups-Garous ; son camp affiché devient « Ambigus ».
+- Renard : son pouvoir fonctionne aussi s'il a été infecté et devenu
+  Loup-Garou.
+- Chasseur : s'il ne reste aucun survivant, aucun camp ne gagne (« Aucune
+  victoire »).
+- Descriptions des 19 rôles réécrites d'après le Pacte.
+
+#### Correctifs après test des 19 rôles
 - Infect Père des Loups : un joueur infecté (Voyante, Sorcière, Salvateur ou
   Renard) garde son pouvoir nocturne et continue de se réveiller chaque nuit,
   en plus de dévorer avec les loups. Le Joueur de flûte infecté devient simple
   Loup-Garou et abandonne son objectif. Les sauvegardes en cours restent
   compatibles.
-- Grand Méchant Loup : la seconde victime ne se désactive plus quand un
-  Chien-Loup resté villageois ou un Enfant Sauvage non transformé meurt ;
-  seuls les vrais loups éliminés comptent.
 - Sorcière : une cible de poison invalide ne consomme plus la potion de vie
   ni la victime des loups.
 - Ange : s'il est encore en jeu quand le village gagne au premier tour (avant
@@ -21,13 +41,57 @@
 - Loup-Garou Blanc et Ange : la partie passe directement à l'écran de victoire
   si l'un d'eux gagne en pleine nuit (y compris après un tir du Chasseur), et
   le tour des loups est sauté quand il ne reste que des loups.
-- Idiot du Village : après sa grâce, le village refait un vote le même jour
-  au lieu de passer à la nuit ; s'il est de nouveau désigné, il est éliminé.
 - Ancien : message plus clair quand le village perd ses pouvoirs.
 
-## 1.0.0.6
+#### Barème des points rééquilibré par simulation
+- Calibrage refait uniquement sur les 12 compositions représentatives du jeu
+  réel (`base_8` à `base_30`, `pacte_15` à `pacte_30`, `solitaires_12` et
+  `solitaires_18`), avec les trois comportements du Voleur (toujours garder,
+  toujours échanger, choix aléatoire) : 140 000 parties de calibrage (graines
+  base 20270210) et 140 000 parties de validation avec un nouveau jeu de
+  graines (base 20270320). Les 27 compositions classiques (135 000 parties)
+  restent un diagnostic séparé et ne fixent pas le barème. Détail complet dans
+  `simulation/RAPPORT.md`.
+- Nouveau barème :
+  - Villageois : +6 / -1 ; Voleur qui garde sa carte : +5 / -1 ; Voyante,
+    Sorcière, Chasseur, Cupidon, Salvateur : +5 / -1 ; Petite Fille, Ancien,
+    Idiot du Village, Renard : +6 / -1.
+  - Loup-Garou, Grand Méchant Loup et Infect Père des Loups : même ligne
+    +3 / -1 (dans une même partie du Pacte, un loup plus puissant n'est pas
+    mieux payé que le Loup-Garou ordinaire).
+  - Joueur devenu Loup-Garou par changement de camp ou infection (Chien-Loup,
+    Enfant Sauvage, joueur infecté) : ligne distincte « Loup-Garou
+    (transformé) » +6 / -1.
+  - Chien-Loup resté villageois : +7 / -1 ; Enfant Sauvage non transformé :
+    +8 / -1 ; Voleur qui échange : barème de la carte prise (la carte
+    Loup-Garou donne la ligne Loup-Garou +3 / -1 ; le Voleur resté Voleur
+    puis infecté suit la ligne Loup-Garou (transformé)).
+  - Joueur de flûte : +3 / 0 ; Loup-Garou Blanc : +9 / 0.
+  - Ange : +13 / -4 sur toute la partie. +13 s'il réussit son objectif ;
+    s'il devient Villageois : +6 en cas de victoire du village, -4 en cas de
+    défaite. Réussir son objectif rapporte nettement plus que devenir
+    Villageois.
+  - Amoureux (couple) : +30 / 0 (moyenne, fréquence des gains et effet sur le
+    classement chiffrés dans le rapport).
+  - Rôle final inconnu : +5 / -3 (inchangé).
+- Le Voleur qui garde sa carte est désormais simulé (51 104 parties mesurées).
+- Recalcul complet : au démarrage et après restauration d'une sauvegarde,
+  tous les points archivés (historique, fiches joueurs, statistiques par rôle
+  et par camp, classements de groupe et global) sont recalculés avec le
+  nouveau barème ; aucun ancien point ne reste. Test dédié dans
+  `tests/test_bareme.py`.
+- Un barème unique ne peut pas équilibrer toutes les familles de compositions
+  (écarts chiffrés par famille et par nombre de joueurs dans le rapport) :
+  le Grand Méchant Loup et l'Infect Père des Loups restent positifs mais bas
+  (+0,03 environ) ; une piste de barème par famille est proposée dans le
+  rapport, non appliquée.
+- Outils ajoutés : `simulation/simulate.py`, `simulation/calibrer_bareme.py`,
+  `simulation/analyser.py`, `simulation/bareme_1.0.0.6_origine.json`,
+  `simulation/bareme_1.0.0.6_refuse.json`,
+  `simulation/bareme_1.0.0.6_reequilibre.json`, `simulation/RAPPORT.md`,
+  `tests/test_bareme.py`, `tests/test_regles_pacte.py`.
 
-### Nouveaux rôles : le Pacte
+### Version publiée : le Pacte
 - Neuf rôles ajoutés : **Ancien**, **Idiot du Village**, **Renard**,
   **Loup-Garou Blanc**, **Ange**, **Grand Méchant Loup**,
   **Infect Père des Loups**, **Chien-Loup** et **Enfant Sauvage**.

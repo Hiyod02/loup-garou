@@ -24,14 +24,18 @@ VILLAGE_POWER_ROLES = ("Voyante", "Sorcière", "Chasseur", "Cupidon", "Salvateur
 # Pouvoirs nocturnes qu'un joueur infecté par l'Infect Père des Loups conserve.
 KEPT_POWER_ROLES = ("Renard", "Salvateur", "Voyante", "Sorcière")
 
-# Ordre de réveil des rôles pendant la nuit.
-# Le Salvateur agit après Cupidon et avant la Voyante.
-# Le Joueur de flûte agit en dernier, après la Sorcière.
+# Ordre de réveil des rôles pendant la nuit (ordre officiel du Pacte, p. 24).
+# Voleur, Cupidon, Voyante, Renard, Enfant Sauvage, Salvateur, puis les loups
+# (le Chien-Loup choisit juste avant de les rejoindre), le Loup-Garou Blanc,
+# l'Infect Père des Loups, le Grand Méchant Loup, la Sorcière et le Joueur de flûte.
 NIGHT_ORDER = (
-    "Voleur", "Cupidon", "Chien-Loup", "Enfant Sauvage", "Renard",
-    "Salvateur", "Voyante", "Loup-Garou", "Infect Père des Loups",
-    "Grand Méchant Loup", "Loup-Garou Blanc", "Sorcière", "Joueur de flûte",
+    "Voleur", "Cupidon", "Voyante", "Renard", "Enfant Sauvage", "Salvateur",
+    "Chien-Loup", "Loup-Garou", "Loup-Garou Blanc", "Infect Père des Loups",
+    "Grand Méchant Loup", "Sorcière", "Joueur de flûte",
 )
+# Le Grand Méchant Loup perd sa seconde victime dès qu'un Loup-Garou, un
+# Enfant Sauvage ou un Chien-Loup est éliminé (texte officiel du Pacte).
+GM_STOP_ROLES = ("Chien-Loup", "Enfant Sauvage")
 
 # Rôles uniques : un seul exemplaire par partie, comme la Voyante.
 UNIQUE_ROLES = ("Voyante", "Sorcière", "Voleur", "Chasseur", "Petite Fille",
@@ -244,11 +248,27 @@ class Game:
         self.current_night_role = None
         return None
 
-    def thief_choose(self, player_name, center_index):
+    def thief_must_swap(self):
+        """Vrai si les deux cartes centrales sont des Loups-Garous."""
+        return len(self.center_cards) == 2 and all(r in WOLF_TEAM for r in self.center_cards)
+
+    def thief_choose(self, player_name, center_index=None):
+        """Le Voleur échange sa carte contre une carte centrale, ou la garde."""
         thief = self.player(player_name)
         if thief.role != "Voleur" or self.night_number != 1 or self.thief_done:
             raise GameError("Action du Voleur indisponible.")
-        if center_index not in (0, 1) or len(self.center_cards) != 2:
+        if len(self.center_cards) != 2:
+            raise GameError("Carte centrale invalide.")
+        if center_index is None:
+            # Règle officielle : si les deux cartes centrales sont des
+            # Loups-Garous, le Voleur est obligé d'en prendre une.
+            if self.thief_must_swap():
+                raise GameError("Les deux cartes centrales sont des Loups-Garous : le Voleur doit en prendre une.")
+            self.thief_done = True
+            self.action_log.append({"night": self.night_number, "action": "Voleur",
+                                    "player": player_name, "result": "Voleur"})
+            return "Voleur"
+        if center_index not in (0, 1):
             raise GameError("Carte centrale invalide.")
         thief.role, self.center_cards[center_index] = self.center_cards[center_index], thief.role
         self.thief_done = True
@@ -370,7 +390,8 @@ class Game:
         """Le Renard flaire le joueur central et ses deux voisins vivants."""
         if self.renard_done:
             raise GameError("Le Renard a déjà flairé cette nuit.")
-        if not any(p.alive and p.role == "Renard" for p in self.players):
+        # has_night_role couvre aussi le Renard infecté qui garde son pouvoir.
+        if not self.has_night_role("Renard"):
             raise GameError("Le Renard est indisponible.")
         if not self.renard_power:
             raise GameError("Le Renard a perdu son pouvoir.")
@@ -473,14 +494,24 @@ class Game:
         self.witch_done = True
         self.action_log.append({"night": self.night_number, "action": "Sorcière", "save": bool(save), "poison": poison_target})
 
+    def _gm_stop_card(self, p):
+        """Carte d'origine du joueur, en tenant compte du Voleur."""
+        card = p.initial_role
+        if card == "Voleur":
+            for e in self.action_log:
+                if e.get("action") == "Voleur" and e.get("player") == p.pseudo:
+                    card = e.get("result")
+        return card
+
     def _mark_dead(self, p, cause):
         """Marque un joueur mort et applique les effets liés à cette mort."""
         p.alive = False
         if p.pseudo not in self.deaths:
             self.deaths.append(p.pseudo)
-        # Seul un joueur réellement loup à sa mort compte. Le Chien-Loup
-        # resté villageois et l'Enfant Sauvage non transformé ne comptent pas.
-        if p.role in WOLF_TEAM:
+        # Règle officielle du Pacte : la seconde victime du Grand Méchant Loup
+        # est perdue dès qu'un Loup-Garou, un Enfant Sauvage ou un Chien-Loup
+        # est éliminé (même resté du côté du village).
+        if p.role in WOLF_TEAM or self._gm_stop_card(p) in GM_STOP_ROLES:
             self.wolf_dead_ever = True
         if p.role == "Chasseur" and not self.village_powers_lost \
                 and p.pseudo not in self.pending_hunters:
@@ -581,7 +612,11 @@ class Game:
         wolves = [p for p in alive if p.role in WOLF_ROLES]
         villagers = [p for p in alive
                      if p.role not in WOLF_ROLES and p.role != "Loup-Garou Blanc"]
-        if flute and len(alive) > 1 and others and all(p.pseudo in self.charmed for p in others):
+        if not alive:
+            # Pacte : s'il ne reste aucun survivant (tir du Chasseur, amoureux),
+            # aucun camp ne remporte la victoire.
+            self.winner = "Aucun"
+        elif flute and len(alive) > 1 and others and all(p.pseudo in self.charmed for p in others):
             self.winner = "Joueur de flûte"
         elif self.lovers and len(alive) == 2 and {p.pseudo for p in alive} == set(self.lovers):
             self.winner = "Amoureux"

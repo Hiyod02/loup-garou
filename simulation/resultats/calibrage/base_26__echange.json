@@ -1,0 +1,475 @@
+{
+ "counts": {
+  "Ancien": 1,
+  "Chasseur": 1,
+  "Cupidon": 1,
+  "Idiot du Village": 1,
+  "Loup-Garou": 6,
+  "Petite Fille": 1,
+  "Renard": 1,
+  "Salvateur": 1,
+  "Sorcière": 1,
+  "Villageois": 12,
+  "Voleur": 1,
+  "Voyante": 1
+ },
+ "description": "Voleur, 9 rôles de base, 6 loups",
+ "famille": "base",
+ "graines": {
+  "debut": 23370210,
+  "fin": 23375209,
+  "nb": 5000,
+  "pas": 1
+ },
+ "id": "base_26",
+ "joueurs": 26,
+ "mode": "calibrage",
+ "parties": 5000,
+ "politique_voleur": "echange",
+ "resultats": {
+  "amoureux_types": {
+   "camps opposés": {
+    "gains_plus_30": 88,
+    "parties": 3288,
+    "points": 2640,
+    "victoires": 88,
+    "victoires_objectif_solitaire": 0
+   },
+   "même camp": {
+    "gains_plus_30": 12,
+    "parties": 6358,
+    "points": 360,
+    "victoires": 12,
+    "victoires_objectif_solitaire": 0
+   }
+  },
+  "camps": {
+   "Couple": {
+    "parties": 9646,
+    "points": 3000,
+    "survie": 198,
+    "victoires": 100
+   },
+   "Loups-Garous": {
+    "parties": 26816,
+    "points": 48112,
+    "survie": 8290,
+    "victoires": 18732
+   },
+   "Village": {
+    "parties": 93538,
+    "points": 97752,
+    "survie": 4828,
+    "victoires": 28288
+   }
+  },
+  "evenements": {
+   "ancien_pouvoirs_perdus": 3193,
+   "defaites_amoureux": 4773,
+   "parties_avec_amoureux": 4823,
+   "renard_flaire_un_loup": 4010,
+   "renard_perd_son_pouvoir": 3381,
+   "salvateur_protege": 26375,
+   "sorciere_empoisonne": 4779,
+   "sorciere_sauve": 4779,
+   "victoires_amoureux": 50,
+   "voleur_choisit_Ancien": 204,
+   "voleur_choisit_Chasseur": 167,
+   "voleur_choisit_Cupidon": 198,
+   "voleur_choisit_Idiot du Village": 197,
+   "voleur_choisit_Loup-Garou": 1130,
+   "voleur_choisit_Petite Fille": 191,
+   "voleur_choisit_Renard": 187,
+   "voleur_choisit_Salvateur": 166,
+   "voleur_choisit_Sorcière": 208,
+   "voleur_choisit_Villageois": 2163,
+   "voleur_choisit_Voyante": 189,
+   "voleur_echange_oblige": 210
+  },
+  "nuits_total": 57959,
+  "parties": 5000,
+  "roles_finaux_bareme": {
+   "Amoureux (couple)": {
+    "parties": 9646,
+    "points": 3000,
+    "survie": 198,
+    "victoires": 100
+   },
+   "Ancien": {
+    "parties": 4472,
+    "points": 5097,
+    "survie": 499,
+    "victoires": 1367
+   },
+   "Chasseur": {
+    "parties": 4491,
+    "points": 3699,
+    "survie": 203,
+    "victoires": 1365
+   },
+   "Cupidon": {
+    "parties": 4416,
+    "points": 3570,
+    "survie": 215,
+    "victoires": 1331
+   },
+   "Idiot du Village": {
+    "parties": 4440,
+    "points": 5003,
+    "survie": 339,
+    "victoires": 1349
+   },
+   "Loup-Garou": {
+    "parties": 26816,
+    "points": 48112,
+    "survie": 8290,
+    "victoires": 18732
+   },
+   "Petite Fille": {
+    "parties": 4480,
+    "points": 4970,
+    "survie": 191,
+    "victoires": 1350
+   },
+   "Renard": {
+    "parties": 4411,
+    "points": 5095,
+    "survie": 315,
+    "victoires": 1358
+   },
+   "Salvateur": {
+    "parties": 4450,
+    "points": 3674,
+    "survie": 250,
+    "victoires": 1354
+   },
+   "Sorcière": {
+    "parties": 4432,
+    "points": 3596,
+    "survie": 239,
+    "victoires": 1338
+   },
+   "Villageois": {
+    "parties": 53489,
+    "points": 59477,
+    "survie": 2539,
+    "victoires": 16138
+   },
+   "Voyante": {
+    "parties": 4457,
+    "points": 3571,
+    "survie": 38,
+    "victoires": 1338
+   }
+  },
+  "roles_initial": {
+   "Ancien": {
+    "parties": 4618,
+    "points": 4964,
+    "survie": 486,
+    "victoires": 1314
+   },
+   "Chasseur": {
+    "parties": 4643,
+    "points": 3639,
+    "survie": 200,
+    "victoires": 1329
+   },
+   "Cupidon": {
+    "parties": 4625,
+    "points": 3506,
+    "survie": 212,
+    "victoires": 1286
+   },
+   "Idiot du Village": {
+    "parties": 4606,
+    "points": 5023,
+    "survie": 329,
+    "victoires": 1310
+   },
+   "Loup-Garou": {
+    "parties": 27810,
+    "points": 47638,
+    "survie": 8063,
+    "victoires": 18052
+   },
+   "Petite Fille": {
+    "parties": 4647,
+    "points": 4854,
+    "survie": 191,
+    "victoires": 1295
+   },
+   "Renard": {
+    "parties": 4600,
+    "points": 5001,
+    "survie": 311,
+    "victoires": 1303
+   },
+   "Salvateur": {
+    "parties": 4632,
+    "points": 3660,
+    "survie": 247,
+    "victoires": 1313
+   },
+   "Sorcière": {
+    "parties": 4571,
+    "points": 3454,
+    "survie": 226,
+    "victoires": 1275
+   },
+   "Villageois": {
+    "parties": 55628,
+    "points": 57891,
+    "survie": 2495,
+    "victoires": 15548
+   },
+   "Voleur": {
+    "parties": 5000,
+    "points": 5661,
+    "survie": 513,
+    "victoires": 1806
+   },
+   "Voyante": {
+    "parties": 4620,
+    "points": 3573,
+    "survie": 43,
+    "victoires": 1289
+   }
+  },
+  "roles_initial_par_bareme": {
+   "Ancien": {
+    "Amoureux (couple)": {
+     "parties": 338,
+     "victoires": 2
+    },
+    "Ancien": {
+     "parties": 4280,
+     "victoires": 1312
+    }
+   },
+   "Chasseur": {
+    "Amoureux (couple)": {
+     "parties": 308,
+     "victoires": 0
+    },
+    "Chasseur": {
+     "parties": 4335,
+     "victoires": 1329
+    }
+   },
+   "Cupidon": {
+    "Amoureux (couple)": {
+     "parties": 391,
+     "victoires": 1
+    },
+    "Cupidon": {
+     "parties": 4234,
+     "victoires": 1285
+    }
+   },
+   "Idiot du Village": {
+    "Amoureux (couple)": {
+     "parties": 344,
+     "victoires": 5
+    },
+    "Idiot du Village": {
+     "parties": 4262,
+     "victoires": 1305
+    }
+   },
+   "Loup-Garou": {
+    "Amoureux (couple)": {
+     "parties": 2044,
+     "victoires": 46
+    },
+    "Loup-Garou": {
+     "parties": 25766,
+     "victoires": 18006
+    }
+   },
+   "Petite Fille": {
+    "Amoureux (couple)": {
+     "parties": 344,
+     "victoires": 4
+    },
+    "Petite Fille": {
+     "parties": 4303,
+     "victoires": 1291
+    }
+   },
+   "Renard": {
+    "Amoureux (couple)": {
+     "parties": 365,
+     "victoires": 5
+    },
+    "Renard": {
+     "parties": 4235,
+     "victoires": 1298
+    }
+   },
+   "Salvateur": {
+    "Amoureux (couple)": {
+     "parties": 342,
+     "victoires": 3
+    },
+    "Salvateur": {
+     "parties": 4290,
+     "victoires": 1310
+    }
+   },
+   "Sorcière": {
+    "Amoureux (couple)": {
+     "parties": 327,
+     "victoires": 2
+    },
+    "Sorcière": {
+     "parties": 4244,
+     "victoires": 1273
+    }
+   },
+   "Villageois": {
+    "Amoureux (couple)": {
+     "parties": 4131,
+     "victoires": 24
+    },
+    "Villageois": {
+     "parties": 51497,
+     "victoires": 15524
+    }
+   },
+   "Voleur": {
+    "Amoureux (couple)": {
+     "parties": 373,
+     "victoires": 3
+    },
+    "Ancien": {
+     "parties": 192,
+     "victoires": 55
+    },
+    "Chasseur": {
+     "parties": 156,
+     "victoires": 36
+    },
+    "Cupidon": {
+     "parties": 182,
+     "victoires": 46
+    },
+    "Idiot du Village": {
+     "parties": 178,
+     "victoires": 44
+    },
+    "Loup-Garou": {
+     "parties": 1050,
+     "victoires": 726
+    },
+    "Petite Fille": {
+     "parties": 177,
+     "victoires": 59
+    },
+    "Renard": {
+     "parties": 176,
+     "victoires": 60
+    },
+    "Salvateur": {
+     "parties": 160,
+     "victoires": 44
+    },
+    "Sorcière": {
+     "parties": 188,
+     "victoires": 65
+    },
+    "Villageois": {
+     "parties": 1992,
+     "victoires": 614
+    },
+    "Voyante": {
+     "parties": 176,
+     "victoires": 54
+    }
+   },
+   "Voyante": {
+    "Amoureux (couple)": {
+     "parties": 339,
+     "victoires": 5
+    },
+    "Voyante": {
+     "parties": 4281,
+     "victoires": 1284
+    }
+   }
+  },
+  "transitions": {
+   "Voleur → Ancien": {
+    "parties": 204,
+    "points": 193,
+    "survie": 16,
+    "victoires": 55
+   },
+   "Voleur → Chasseur": {
+    "parties": 167,
+    "points": 60,
+    "survie": 5,
+    "victoires": 36
+   },
+   "Voleur → Cupidon": {
+    "parties": 198,
+    "points": 94,
+    "survie": 8,
+    "victoires": 46
+   },
+   "Voleur → Idiot du Village": {
+    "parties": 197,
+    "points": 130,
+    "survie": 17,
+    "victoires": 44
+   },
+   "Voleur → Loup-Garou": {
+    "parties": 1130,
+    "points": 1914,
+    "survie": 319,
+    "victoires": 728
+   },
+   "Voleur → Petite Fille": {
+    "parties": 191,
+    "points": 236,
+    "survie": 7,
+    "victoires": 59
+   },
+   "Voleur → Renard": {
+    "parties": 187,
+    "points": 244,
+    "survie": 11,
+    "victoires": 60
+   },
+   "Voleur → Salvateur": {
+    "parties": 166,
+    "points": 104,
+    "survie": 7,
+    "victoires": 44
+   },
+   "Voleur → Sorcière": {
+    "parties": 208,
+    "points": 202,
+    "survie": 19,
+    "victoires": 65
+   },
+   "Voleur → Villageois": {
+    "parties": 2163,
+    "points": 2336,
+    "survie": 104,
+    "victoires": 615
+   },
+   "Voleur → Voyante": {
+    "parties": 189,
+    "points": 148,
+    "survie": 0,
+    "victoires": 54
+   }
+  },
+  "victoires": {
+   "Amoureux": 50,
+   "Loups-Garous": 3448,
+   "Village": 1502
+  }
+ }
+}

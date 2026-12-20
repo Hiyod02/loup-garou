@@ -1,0 +1,91 @@
+{
+  "commentaire": "Barème rééquilibré par simulation refusé le 20/12 (toutes les compositions agrégées sans pondération, Ange réglé sur ses seules victoires, Voleur qui garde sa carte jamais simulé). Conservé pour comparaison. Version officielle du jeu : 1.0.0.6.",
+  "version": "1.0.0.6",
+  "variante": "refuse",
+  "defaut": [
+    5,
+    -3
+  ],
+  "couple": [
+    30,
+    0
+  ],
+  "roles": {
+    "Villageois": [
+      8,
+      -1
+    ],
+    "Voleur": [
+      8,
+      -1
+    ],
+    "Voyante": [
+      5,
+      -1
+    ],
+    "Sorcière": [
+      5,
+      -1
+    ],
+    "Chasseur": [
+      5,
+      -1
+    ],
+    "Cupidon": [
+      5,
+      -1
+    ],
+    "Salvateur": [
+      5,
+      -1
+    ],
+    "Petite Fille": [
+      6,
+      -1
+    ],
+    "Ancien": [
+      6,
+      -1
+    ],
+    "Idiot du Village": [
+      6,
+      -1
+    ],
+    "Renard": [
+      6,
+      -1
+    ],
+    "Grand Méchant Loup": [
+      6,
+      -1
+    ],
+    "Infect Père des Loups": [
+      6,
+      -1
+    ],
+    "Enfant Sauvage": [
+      8,
+      -1
+    ],
+    "Chien-Loup": [
+      5,
+      -3
+    ],
+    "Loup-Garou": [
+      3,
+      -5
+    ],
+    "Joueur de flûte": [
+      3,
+      0
+    ],
+    "Loup-Garou Blanc": [
+      9,
+      0
+    ],
+    "Ange": [
+      1,
+      -2
+    ]
+  }
+}

@@ -1,0 +1,516 @@
+mode,composition,politique_voleur,famille,joueurs,parties_composition,role_distribue,parties_avec_role,victoires,taux_victoire_pct,taux_survie_pct,points_moyens
+validation,classique_04,classique,classique,4,5000,Loup-Garou,5000,3084,61.68,61.68,1.467
+validation,classique_04,classique,classique,4,5000,Villageois,15000,5748,38.32,25.55,1.682
+validation,classique_05,classique,classique,5,5000,Loup-Garou,5000,1862,37.24,37.24,0.49
+validation,classique_05,classique,classique,5,5000,Villageois,20000,12552,62.76,28.22,3.393
+validation,classique_06,classique,classique,6,5000,Loup-Garou,10000,8412,84.12,71.8,2.365
+validation,classique_06,classique,classique,6,5000,Villageois,20000,3176,15.88,7.94,0.112
+validation,classique_07,classique,classique,7,5000,Loup-Garou,10000,7144,71.44,60.72,1.858
+validation,classique_07,classique,classique,7,5000,Villageois,25000,7140,28.56,8.81,0.999
+validation,classique_08,classique,classique,8,5000,Loup-Garou,10000,7288,72.88,57.25,1.915
+validation,classique_08,classique,classique,8,5000,Villageois,30000,8136,27.12,10.98,0.898
+validation,classique_09,classique,classique,9,5000,Loup-Garou,15000,13083,87.22,71.01,2.489
+validation,classique_09,classique,classique,9,5000,Villageois,30000,3834,12.78,3.11,-0.105
+validation,classique_10,classique,classique,10,5000,Loup-Garou,15000,13137,87.58,65.05,2.503
+validation,classique_10,classique,classique,10,5000,Villageois,35000,4347,12.42,4.07,-0.131
+validation,classique_11,classique,classique,11,5000,Loup-Garou,15000,11919,79.46,59.72,2.178
+validation,classique_11,classique,classique,11,5000,Villageois,40000,8216,20.54,4.57,0.438
+validation,classique_12,classique,classique,12,5000,Loup-Garou,15000,12171,81.14,56.08,2.246
+validation,classique_12,classique,classique,12,5000,Villageois,45000,8487,18.86,5.38,0.32
+validation,classique_13,classique,classique,13,5000,Loup-Garou,20000,17960,89.8,65.78,2.592
+validation,classique_13,classique,classique,13,5000,Villageois,45000,4590,10.2,2.0,-0.286
+validation,classique_14,classique,classique,14,5000,Loup-Garou,20000,17788,88.94,61.03,2.558
+validation,classique_14,classique,classique,14,5000,Villageois,50000,5530,11.06,2.59,-0.226
+validation,classique_15,classique,classique,15,5000,Loup-Garou,20000,16944,84.72,57.81,2.389
+validation,classique_15,classique,classique,15,5000,Villageois,55000,8404,15.28,2.65,0.07
+validation,classique_16,classique,classique,16,5000,Loup-Garou,20000,17276,86.38,55.09,2.455
+validation,classique_16,classique,classique,16,5000,Villageois,60000,8172,13.62,2.99,-0.047
+validation,classique_17,classique,classique,17,5000,Loup-Garou,25000,22860,91.44,62.79,2.658
+validation,classique_17,classique,classique,17,5000,Villageois,60000,5136,8.56,1.3,-0.401
+validation,classique_18,classique,classique,18,5000,Loup-Garou,25000,23040,92.16,59.12,2.686
+validation,classique_18,classique,classique,18,5000,Villageois,65000,5096,7.84,1.49,-0.451
+validation,classique_19,classique,classique,19,5000,Loup-Garou,25000,21925,87.7,56.44,2.508
+validation,classique_19,classique,classique,19,5000,Villageois,70000,8610,12.3,1.62,-0.139
+validation,classique_20,classique,classique,20,5000,Loup-Garou,30000,28704,95.68,62.57,2.827
+validation,classique_20,classique,classique,20,5000,Villageois,70000,3024,4.32,0.75,-0.698
+validation,classique_21,classique,classique,21,5000,Loup-Garou,30000,27888,92.96,60.45,2.718
+validation,classique_21,classique,classique,21,5000,Villageois,75000,5280,7.04,0.85,-0.507
+validation,classique_22,classique,classique,22,5000,Loup-Garou,30000,28260,94.2,57.49,2.768
+validation,classique_22,classique,classique,22,5000,Villageois,80000,4640,5.8,0.88,-0.594
+validation,classique_23,classique,classique,23,5000,Loup-Garou,30000,27378,91.26,55.82,2.65
+validation,classique_23,classique,classique,23,5000,Villageois,85000,7429,8.74,0.97,-0.388
+validation,classique_24,classique,classique,24,5000,Loup-Garou,35000,33761,96.46,60.18,2.858
+validation,classique_24,classique,classique,24,5000,Villageois,85000,3009,3.54,0.5,-0.752
+validation,classique_25,classique,classique,25,5000,Loup-Garou,35000,33061,94.46,58.77,2.778
+validation,classique_25,classique,classique,25,5000,Villageois,90000,4986,5.54,0.54,-0.612
+validation,classique_26,classique,classique,26,5000,Loup-Garou,35000,33369,95.34,56.5,2.814
+validation,classique_26,classique,classique,26,5000,Villageois,95000,4427,4.66,0.6,-0.674
+validation,classique_27,classique,classique,27,5000,Loup-Garou,40000,38824,97.06,61.83,2.882
+validation,classique_27,classique,classique,27,5000,Villageois,95000,2793,2.94,0.33,-0.794
+validation,classique_28,classique,classique,28,5000,Loup-Garou,40000,38840,97.1,58.92,2.884
+validation,classique_28,classique,classique,28,5000,Villageois,100000,2900,2.9,0.35,-0.797
+validation,classique_29,classique,classique,29,5000,Loup-Garou,40000,38376,95.94,58.69,2.838
+validation,classique_29,classique,classique,29,5000,Villageois,105000,4263,4.06,0.36,-0.716
+validation,classique_30,classique,classique,30,5000,Loup-Garou,40000,38496,96.24,55.08,2.85
+validation,classique_30,classique,classique,30,5000,Villageois,110000,4136,3.76,0.43,-0.737
+validation,base_8,sans_voleur,base,8,5000,Chasseur,5000,2050,41.0,26.54,2.259
+validation,base_8,sans_voleur,base,8,5000,Cupidon,5000,1995,39.9,27.08,1.973
+validation,base_8,sans_voleur,base,8,5000,Loup-Garou,10000,3882,38.82,25.95,1.87
+validation,base_8,sans_voleur,base,8,5000,Sorcière,5000,1995,39.9,30.88,2.025
+validation,base_8,sans_voleur,base,8,5000,Villageois,10000,3909,39.09,27.09,2.239
+validation,base_8,sans_voleur,base,8,5000,Voyante,5000,2014,40.28,27.06,2.008
+validation,base_12,echange,base,12,5000,Ancien,4249,1656,38.97,25.89,1.976
+validation,base_12,echange,base,12,5000,Chasseur,4254,1649,38.76,14.95,1.584
+validation,base_12,echange,base,12,5000,Cupidon,4244,1604,37.79,15.9,1.539
+validation,base_12,echange,base,12,5000,Loup-Garou,12659,6082,48.04,31.11,1.396
+validation,base_12,echange,base,12,5000,Salvateur,4252,1635,38.45,16.86,1.591
+validation,base_12,echange,base,12,5000,Sorcière,4199,1655,39.41,16.98,1.597
+validation,base_12,echange,base,12,5000,Villageois,16847,6529,38.75,15.94,1.96
+validation,base_12,echange,base,12,5000,Voleur,5000,2087,41.74,19.66,1.705
+validation,base_12,echange,base,12,5000,Voyante,4296,1679,39.08,11.29,1.623
+validation,base_12,garde,base,12,5000,Ancien,4249,1790,42.13,27.04,2.188
+validation,base_12,garde,base,12,5000,Chasseur,4254,1743,40.97,16.24,1.69
+validation,base_12,garde,base,12,5000,Cupidon,4244,1686,39.73,17.58,1.643
+validation,base_12,garde,base,12,5000,Loup-Garou,12659,6098,48.17,31.41,1.401
+validation,base_12,garde,base,12,5000,Salvateur,4252,1774,41.72,18.63,1.748
+validation,base_12,garde,base,12,5000,Sorcière,4199,1722,41.01,19.12,1.686
+validation,base_12,garde,base,12,5000,Villageois,16847,6963,41.33,17.17,2.127
+validation,base_12,garde,base,12,5000,Voleur,5000,2017,40.34,16.72,1.629
+validation,base_12,garde,base,12,5000,Voyante,4296,1848,43.02,13.85,1.795
+validation,base_12,aleatoire,base,12,5000,Ancien,4249,1729,40.69,26.97,2.091
+validation,base_12,aleatoire,base,12,5000,Chasseur,4254,1760,41.37,16.08,1.738
+validation,base_12,aleatoire,base,12,5000,Cupidon,4244,1663,39.18,17.2,1.617
+validation,base_12,aleatoire,base,12,5000,Loup-Garou,12659,6040,47.71,31.04,1.356
+validation,base_12,aleatoire,base,12,5000,Salvateur,4252,1703,40.05,18.13,1.642
+validation,base_12,aleatoire,base,12,5000,Sorcière,4199,1723,41.03,18.81,1.683
+validation,base_12,aleatoire,base,12,5000,Villageois,16847,6791,40.31,17.14,2.058
+validation,base_12,aleatoire,base,12,5000,Voleur,5000,2055,41.1,18.2,1.674
+validation,base_12,aleatoire,base,12,5000,Voyante,4296,1760,40.97,13.15,1.764
+validation,base_16,echange,base,16,5000,Ancien,4359,1666,38.22,20.97,1.848
+validation,base_16,echange,base,16,5000,Chasseur,4387,1691,38.55,12.17,1.463
+validation,base_16,echange,base,16,5000,Cupidon,4407,1668,37.85,11.98,1.463
+validation,base_16,echange,base,16,5000,Idiot du Village,4416,1714,38.81,15.74,1.881
+validation,base_16,echange,base,16,5000,Loup-Garou,17749,8914,50.22,27.38,1.302
+validation,base_16,echange,base,16,5000,Petite Fille,4400,1691,38.43,11.66,1.847
+validation,base_16,echange,base,16,5000,Renard,4379,1690,38.59,12.95,1.903
+validation,base_16,echange,base,16,5000,Salvateur,4447,1686,37.91,12.73,1.461
+validation,base_16,echange,base,16,5000,Sorcière,4408,1707,38.73,13.75,1.473
+validation,base_16,echange,base,16,5000,Villageois,17607,6792,38.58,12.11,1.854
+validation,base_16,echange,base,16,5000,Voleur,5000,2115,42.3,15.74,1.667
+validation,base_16,echange,base,16,5000,Voyante,4441,1736,39.09,5.22,1.542
+validation,base_16,garde,base,16,5000,Ancien,4359,1765,40.49,22.02,1.969
+validation,base_16,garde,base,16,5000,Chasseur,4387,1786,40.71,12.47,1.588
+validation,base_16,garde,base,16,5000,Cupidon,4407,1742,39.53,12.57,1.537
+validation,base_16,garde,base,16,5000,Idiot du Village,4416,1798,40.72,17.07,1.993
+validation,base_16,garde,base,16,5000,Loup-Garou,17749,8803,49.6,27.12,1.266
+validation,base_16,garde,base,16,5000,Petite Fille,4400,1771,40.25,12.91,1.989
+validation,base_16,garde,base,16,5000,Renard,4379,1826,41.7,13.5,2.096
+validation,base_16,garde,base,16,5000,Salvateur,4447,1794,40.34,13.15,1.559
+validation,base_16,garde,base,16,5000,Sorcière,4408,1792,40.65,13.5,1.596
+validation,base_16,garde,base,16,5000,Villageois,17607,7139,40.55,12.67,1.993
+validation,base_16,garde,base,16,5000,Voleur,5000,2011,40.22,13.52,1.541
+validation,base_16,garde,base,16,5000,Voyante,4441,1805,40.64,6.89,1.588
+validation,base_16,aleatoire,base,16,5000,Ancien,4359,1722,39.5,21.7,1.925
+validation,base_16,aleatoire,base,16,5000,Chasseur,4387,1741,39.69,13.06,1.533
+validation,base_16,aleatoire,base,16,5000,Cupidon,4407,1730,39.26,12.34,1.532
+validation,base_16,aleatoire,base,16,5000,Idiot du Village,4416,1755,39.74,16.58,1.95
+validation,base_16,aleatoire,base,16,5000,Loup-Garou,17749,8966,50.52,27.44,1.299
+validation,base_16,aleatoire,base,16,5000,Petite Fille,4400,1714,38.95,12.2,1.865
+validation,base_16,aleatoire,base,16,5000,Renard,4379,1754,40.05,13.84,1.989
+validation,base_16,aleatoire,base,16,5000,Salvateur,4447,1730,38.9,12.17,1.489
+validation,base_16,aleatoire,base,16,5000,Sorcière,4408,1776,40.29,14.02,1.56
+validation,base_16,aleatoire,base,16,5000,Villageois,17607,6941,39.42,12.35,1.917
+validation,base_16,aleatoire,base,16,5000,Voleur,5000,2029,40.58,14.28,1.573
+validation,base_16,aleatoire,base,16,5000,Voyante,4441,1787,40.24,6.15,1.56
+validation,base_20,echange,base,20,5000,Ancien,4521,1424,31.5,13.82,1.334
+validation,base_20,echange,base,20,5000,Chasseur,4509,1398,31.0,6.59,0.99
+validation,base_20,echange,base,20,5000,Cupidon,4550,1435,31.54,7.71,1.021
+validation,base_20,echange,base,20,5000,Idiot du Village,4513,1404,31.11,10.15,1.3
+validation,base_20,echange,base,20,5000,Loup-Garou,22635,13375,59.09,29.42,1.56
+validation,base_20,echange,base,20,5000,Petite Fille,4515,1423,31.52,7.15,1.307
+validation,base_20,echange,base,20,5000,Renard,4550,1477,32.46,8.77,1.433
+validation,base_20,echange,base,20,5000,Salvateur,4546,1462,32.16,7.55,1.038
+validation,base_20,echange,base,20,5000,Sorcière,4505,1422,31.56,7.66,1.003
+validation,base_20,echange,base,20,5000,Villageois,31637,9928,31.38,6.93,1.319
+validation,base_20,echange,base,20,5000,Voleur,5000,1890,37.8,13.0,1.315
+validation,base_20,echange,base,20,5000,Voyante,4519,1454,32.18,2.24,1.039
+validation,base_20,garde,base,20,5000,Ancien,4521,1517,33.55,14.93,1.463
+validation,base_20,garde,base,20,5000,Chasseur,4509,1511,33.51,6.96,1.119
+validation,base_20,garde,base,20,5000,Cupidon,4550,1479,32.51,7.3,1.09
+validation,base_20,garde,base,20,5000,Idiot du Village,4513,1513,33.53,10.55,1.445
+validation,base_20,garde,base,20,5000,Loup-Garou,22635,13291,58.72,29.37,1.528
+validation,base_20,garde,base,20,5000,Petite Fille,4515,1491,33.02,8.11,1.416
+validation,base_20,garde,base,20,5000,Renard,4550,1569,34.48,9.98,1.58
+validation,base_20,garde,base,20,5000,Salvateur,4546,1509,33.19,7.39,1.089
+validation,base_20,garde,base,20,5000,Sorcière,4505,1521,33.76,8.08,1.13
+validation,base_20,garde,base,20,5000,Villageois,31637,10412,32.91,7.56,1.42
+validation,base_20,garde,base,20,5000,Voleur,5000,1668,33.36,8.68,1.07
+validation,base_20,garde,base,20,5000,Voyante,4519,1537,34.01,2.63,1.154
+validation,base_20,aleatoire,base,20,5000,Ancien,4521,1473,32.58,14.73,1.377
+validation,base_20,aleatoire,base,20,5000,Chasseur,4509,1457,32.31,7.21,1.082
+validation,base_20,aleatoire,base,20,5000,Cupidon,4550,1450,31.87,7.6,1.023
+validation,base_20,aleatoire,base,20,5000,Idiot du Village,4513,1451,32.15,10.37,1.365
+validation,base_20,aleatoire,base,20,5000,Loup-Garou,22635,13344,58.95,29.51,1.543
+validation,base_20,aleatoire,base,20,5000,Petite Fille,4515,1450,32.12,7.26,1.344
+validation,base_20,aleatoire,base,20,5000,Renard,4550,1513,33.25,9.21,1.462
+validation,base_20,aleatoire,base,20,5000,Salvateur,4546,1473,32.4,7.37,1.051
+validation,base_20,aleatoire,base,20,5000,Sorcière,4505,1461,32.43,8.3,1.053
+validation,base_20,aleatoire,base,20,5000,Villageois,31637,10198,32.23,7.41,1.376
+validation,base_20,aleatoire,base,20,5000,Voleur,5000,1832,36.64,11.28,1.248
+validation,base_20,aleatoire,base,20,5000,Voyante,4519,1471,32.55,2.54,1.063
+validation,base_26,echange,base,26,5000,Ancien,4617,1278,27.68,9.64,1.021
+validation,base_26,echange,base,26,5000,Chasseur,4637,1276,27.52,4.25,0.722
+validation,base_26,echange,base,26,5000,Cupidon,4629,1263,27.28,4.47,0.727
+validation,base_26,echange,base,26,5000,Idiot du Village,4607,1276,27.7,6.88,1.038
+validation,base_26,echange,base,26,5000,Loup-Garou,27810,18261,65.66,29.48,1.744
+validation,base_26,echange,base,26,5000,Petite Fille,4645,1272,27.38,4.24,1.001
+validation,base_26,echange,base,26,5000,Renard,4603,1278,27.76,6.87,1.048
+validation,base_26,echange,base,26,5000,Salvateur,4634,1265,27.3,5.09,0.723
+validation,base_26,echange,base,26,5000,Sorcière,4578,1262,27.57,5.02,0.735
+validation,base_26,echange,base,26,5000,Villageois,55617,15155,27.25,4.6,0.992
+validation,base_26,echange,base,26,5000,Voleur,5000,1788,35.76,9.78,1.104
+validation,base_26,echange,base,26,5000,Voyante,4623,1260,27.26,0.97,0.734
+validation,base_26,garde,base,26,5000,Ancien,4617,1317,28.53,10.76,1.075
+validation,base_26,garde,base,26,5000,Chasseur,4637,1341,28.92,4.29,0.811
+validation,base_26,garde,base,26,5000,Cupidon,4629,1344,29.03,5.03,0.825
+validation,base_26,garde,base,26,5000,Idiot du Village,4607,1332,28.91,6.53,1.109
+validation,base_26,garde,base,26,5000,Loup-Garou,27810,17929,64.47,28.85,1.694
+validation,base_26,garde,base,26,5000,Petite Fille,4645,1341,28.87,4.5,1.106
+validation,base_26,garde,base,26,5000,Renard,4603,1351,29.35,7.58,1.159
+validation,base_26,garde,base,26,5000,Salvateur,4634,1346,29.05,5.01,0.817
+validation,base_26,garde,base,26,5000,Sorcière,4578,1361,29.73,5.35,0.858
+validation,base_26,garde,base,26,5000,Villageois,55617,16079,28.91,4.75,1.102
+validation,base_26,garde,base,26,5000,Voleur,5000,1473,29.46,5.74,0.799
+validation,base_26,garde,base,26,5000,Voyante,4623,1366,29.55,0.8,0.844
+validation,base_26,aleatoire,base,26,5000,Ancien,4617,1313,28.44,10.2,1.068
+validation,base_26,aleatoire,base,26,5000,Chasseur,4637,1333,28.75,4.49,0.791
+validation,base_26,aleatoire,base,26,5000,Cupidon,4629,1321,28.54,4.06,0.806
+validation,base_26,aleatoire,base,26,5000,Idiot du Village,4607,1325,28.76,7.42,1.107
+validation,base_26,aleatoire,base,26,5000,Loup-Garou,27810,17940,64.51,28.8,1.701
+validation,base_26,aleatoire,base,26,5000,Petite Fille,4645,1341,28.87,4.16,1.099
+validation,base_26,aleatoire,base,26,5000,Renard,4603,1345,29.22,7.19,1.154
+validation,base_26,aleatoire,base,26,5000,Salvateur,4634,1313,28.33,5.22,0.779
+validation,base_26,aleatoire,base,26,5000,Sorcière,4578,1331,29.07,5.07,0.821
+validation,base_26,aleatoire,base,26,5000,Villageois,55617,16025,28.81,4.86,1.102
+validation,base_26,aleatoire,base,26,5000,Voleur,5000,1619,32.38,7.82,0.957
+validation,base_26,aleatoire,base,26,5000,Voyante,4623,1348,29.16,0.91,0.838
+validation,base_30,echange,base,30,5000,Ancien,4670,1028,22.01,6.92,0.613
+validation,base_30,echange,base,30,5000,Chasseur,4675,1032,22.07,3.1,0.396
+validation,base_30,echange,base,30,5000,Cupidon,4663,1029,22.07,3.09,0.402
+validation,base_30,echange,base,30,5000,Idiot du Village,4695,1031,21.96,4.6,0.628
+validation,base_30,echange,base,30,5000,Loup-Garou,32718,23391,71.49,31.37,1.961
+validation,base_30,echange,base,30,5000,Petite Fille,4672,1036,22.17,3.1,0.621
+validation,base_30,echange,base,30,5000,Renard,4681,1038,22.17,4.57,0.647
+validation,base_30,echange,base,30,5000,Salvateur,4675,1032,22.07,3.42,0.397
+validation,base_30,echange,base,30,5000,Sorcière,4688,1026,21.89,2.52,0.385
+validation,base_30,echange,base,30,5000,Villageois,70206,15444,22.0,2.9,0.612
+validation,base_30,echange,base,30,5000,Voleur,5000,1688,33.76,9.4,0.914
+validation,base_30,echange,base,30,5000,Voyante,4657,1043,22.4,0.54,0.433
+validation,base_30,garde,base,30,5000,Ancien,4670,1107,23.7,7.39,0.724
+validation,base_30,garde,base,30,5000,Chasseur,4675,1129,24.15,3.04,0.51
+validation,base_30,garde,base,30,5000,Cupidon,4663,1100,23.59,2.9,0.494
+validation,base_30,garde,base,30,5000,Idiot du Village,4695,1131,24.09,4.86,0.771
+validation,base_30,garde,base,30,5000,Loup-Garou,32718,22973,70.22,30.21,1.899
+validation,base_30,garde,base,30,5000,Petite Fille,4672,1130,24.19,3.49,0.77
+validation,base_30,garde,base,30,5000,Renard,4681,1136,24.27,5.3,0.778
+validation,base_30,garde,base,30,5000,Salvateur,4675,1103,23.59,3.4,0.493
+validation,base_30,garde,base,30,5000,Sorcière,4688,1123,23.95,3.31,0.508
+validation,base_30,garde,base,30,5000,Villageois,70206,16868,24.03,3.3,0.748
+validation,base_30,garde,base,30,5000,Voleur,5000,1237,24.74,3.92,0.505
+validation,base_30,garde,base,30,5000,Voyante,4657,1145,24.59,0.64,0.567
+validation,base_30,aleatoire,base,30,5000,Ancien,4670,1087,23.28,7.52,0.701
+validation,base_30,aleatoire,base,30,5000,Chasseur,4675,1076,23.02,3.02,0.452
+validation,base_30,aleatoire,base,30,5000,Cupidon,4663,1062,22.78,3.22,0.45
+validation,base_30,aleatoire,base,30,5000,Idiot du Village,4695,1106,23.56,4.98,0.726
+validation,base_30,aleatoire,base,30,5000,Loup-Garou,32718,23221,70.97,31.29,1.931
+validation,base_30,aleatoire,base,30,5000,Petite Fille,4672,1091,23.35,3.34,0.703
+validation,base_30,aleatoire,base,30,5000,Renard,4681,1111,23.73,5.32,0.742
+validation,base_30,aleatoire,base,30,5000,Salvateur,4675,1068,22.84,3.47,0.432
+validation,base_30,aleatoire,base,30,5000,Sorcière,4688,1074,22.91,2.39,0.449
+validation,base_30,aleatoire,base,30,5000,Villageois,70206,16222,23.11,2.9,0.686
+validation,base_30,aleatoire,base,30,5000,Voleur,5000,1481,29.62,7.44,0.739
+validation,base_30,aleatoire,base,30,5000,Voyante,4657,1103,23.68,0.82,0.506
+validation,pacte_15,sans_voleur,pacte,15,5000,Ancien,5000,671,13.42,46.1,-0.061
+validation,pacte_15,sans_voleur,pacte,15,5000,Ange,5000,1718,34.36,24.68,0.8
+validation,pacte_15,sans_voleur,pacte,15,5000,Chien-Loup,5000,1106,22.12,39.92,0.629
+validation,pacte_15,sans_voleur,pacte,15,5000,Enfant Sauvage,5000,1106,22.12,40.82,0.714
+validation,pacte_15,sans_voleur,pacte,15,5000,Grand Méchant Loup,5000,1131,22.62,37.52,-0.095
+validation,pacte_15,sans_voleur,pacte,15,5000,Idiot du Village,5000,748,14.96,42.2,0.047
+validation,pacte_15,sans_voleur,pacte,15,5000,Infect Père des Loups,5000,1131,22.62,36.84,-0.095
+validation,pacte_15,sans_voleur,pacte,15,5000,Joueur de flûte,5000,1755,35.1,52.84,1.08
+validation,pacte_15,sans_voleur,pacte,15,5000,Loup-Garou,5000,1131,22.62,37.38,-0.095
+validation,pacte_15,sans_voleur,pacte,15,5000,Loup-Garou Blanc,5000,621,12.42,49.16,1.118
+validation,pacte_15,sans_voleur,pacte,15,5000,Renard,5000,740,14.8,30.1,0.036
+validation,pacte_15,sans_voleur,pacte,15,5000,Sorcière,5000,722,14.44,39.66,-0.114
+validation,pacte_15,sans_voleur,pacte,15,5000,Villageois,10000,1442,14.42,36.05,0.009
+validation,pacte_15,sans_voleur,pacte,15,5000,Voyante,5000,730,14.6,26.22,-0.1
+validation,pacte_19,echange,pacte,19,5000,Ancien,4530,1090,24.06,42.74,0.8
+validation,pacte_19,echange,pacte,19,5000,Ange,4513,1853,41.06,21.87,1.588
+validation,pacte_19,echange,pacte,19,5000,Chasseur,4514,1114,24.68,33.14,0.622
+validation,pacte_19,echange,pacte,19,5000,Chien-Loup,4518,1114,24.66,34.46,0.977
+validation,pacte_19,echange,pacte,19,5000,Cupidon,4495,1063,23.65,33.15,0.537
+validation,pacte_19,echange,pacte,19,5000,Enfant Sauvage,4509,1124,24.93,34.82,1.132
+validation,pacte_19,echange,pacte,19,5000,Grand Méchant Loup,4505,835,18.53,30.59,-0.125
+validation,pacte_19,echange,pacte,19,5000,Idiot du Village,4529,1064,23.49,39.83,0.771
+validation,pacte_19,echange,pacte,19,5000,Infect Père des Loups,4463,840,18.82,30.74,-0.108
+validation,pacte_19,echange,pacte,19,5000,Joueur de flûte,4522,1413,31.25,48.21,0.958
+validation,pacte_19,echange,pacte,19,5000,Loup-Garou,4509,832,18.45,29.98,-0.148
+validation,pacte_19,echange,pacte,19,5000,Loup-Garou Blanc,4516,432,9.57,38.91,0.959
+validation,pacte_19,echange,pacte,19,5000,Petite Fille,4478,1086,24.25,33.92,0.816
+validation,pacte_19,echange,pacte,19,5000,Renard,4495,1072,23.85,31.39,0.79
+validation,pacte_19,echange,pacte,19,5000,Salvateur,4519,1073,23.74,32.75,0.555
+validation,pacte_19,echange,pacte,19,5000,Sorcière,4467,1096,24.54,35.66,0.586
+validation,pacte_19,echange,pacte,19,5000,Villageois,13429,3152,23.47,32.61,0.771
+validation,pacte_19,echange,pacte,19,5000,Voleur,5000,1248,24.96,34.56,0.805
+validation,pacte_19,echange,pacte,19,5000,Voyante,4489,1081,24.08,23.48,0.574
+validation,pacte_19,garde,pacte,19,5000,Ancien,4530,1182,26.09,42.01,0.935
+validation,pacte_19,garde,pacte,19,5000,Ange,4513,1851,41.01,22.14,1.49
+validation,pacte_19,garde,pacte,19,5000,Chasseur,4514,1195,26.47,32.19,0.724
+validation,pacte_19,garde,pacte,19,5000,Chien-Loup,4518,1140,25.23,32.98,1.026
+validation,pacte_19,garde,pacte,19,5000,Cupidon,4495,1169,26.01,32.12,0.68
+validation,pacte_19,garde,pacte,19,5000,Enfant Sauvage,4509,1195,26.5,34.0,1.254
+validation,pacte_19,garde,pacte,19,5000,Grand Méchant Loup,4505,892,19.8,29.61,-0.065
+validation,pacte_19,garde,pacte,19,5000,Idiot du Village,4529,1181,26.08,38.24,0.929
+validation,pacte_19,garde,pacte,19,5000,Infect Père des Loups,4463,886,19.85,29.37,-0.097
+validation,pacte_19,garde,pacte,19,5000,Joueur de flûte,4522,1463,32.35,47.5,0.989
+validation,pacte_19,garde,pacte,19,5000,Loup-Garou,4509,881,19.54,28.59,-0.097
+validation,pacte_19,garde,pacte,19,5000,Loup-Garou Blanc,4516,463,10.25,37.42,1.053
+validation,pacte_19,garde,pacte,19,5000,Petite Fille,4478,1166,26.04,31.09,0.949
+validation,pacte_19,garde,pacte,19,5000,Renard,4495,1173,26.1,29.5,0.943
+validation,pacte_19,garde,pacte,19,5000,Salvateur,4519,1168,25.85,32.77,0.672
+validation,pacte_19,garde,pacte,19,5000,Sorcière,4467,1174,26.28,34.56,0.705
+validation,pacte_19,garde,pacte,19,5000,Villageois,13429,3425,25.5,31.55,0.903
+validation,pacte_19,garde,pacte,19,5000,Voleur,5000,1243,24.86,31.08,0.613
+validation,pacte_19,garde,pacte,19,5000,Voyante,4489,1218,27.13,22.63,0.741
+validation,pacte_19,aleatoire,pacte,19,5000,Ancien,4530,1100,24.28,41.88,0.806
+validation,pacte_19,aleatoire,pacte,19,5000,Ange,4513,1858,41.17,20.83,1.557
+validation,pacte_19,aleatoire,pacte,19,5000,Chasseur,4514,1127,24.97,32.61,0.635
+validation,pacte_19,aleatoire,pacte,19,5000,Chien-Loup,4518,1137,25.17,33.98,1.004
+validation,pacte_19,aleatoire,pacte,19,5000,Cupidon,4495,1110,24.69,32.04,0.619
+validation,pacte_19,aleatoire,pacte,19,5000,Enfant Sauvage,4509,1166,25.86,34.64,1.181
+validation,pacte_19,aleatoire,pacte,19,5000,Grand Méchant Loup,4505,854,18.96,29.74,-0.091
+validation,pacte_19,aleatoire,pacte,19,5000,Idiot du Village,4529,1097,24.22,39.1,0.818
+validation,pacte_19,aleatoire,pacte,19,5000,Infect Père des Loups,4463,876,19.63,29.87,-0.111
+validation,pacte_19,aleatoire,pacte,19,5000,Joueur de flûte,4522,1437,31.78,48.25,0.973
+validation,pacte_19,aleatoire,pacte,19,5000,Loup-Garou,4509,867,19.23,29.63,-0.106
+validation,pacte_19,aleatoire,pacte,19,5000,Loup-Garou Blanc,4516,453,10.03,39.13,0.986
+validation,pacte_19,aleatoire,pacte,19,5000,Petite Fille,4478,1092,24.39,32.54,0.817
+validation,pacte_19,aleatoire,pacte,19,5000,Renard,4495,1109,24.67,30.7,0.856
+validation,pacte_19,aleatoire,pacte,19,5000,Salvateur,4519,1095,24.23,33.77,0.564
+validation,pacte_19,aleatoire,pacte,19,5000,Sorcière,4467,1097,24.56,36.11,0.583
+validation,pacte_19,aleatoire,pacte,19,5000,Villageois,13429,3202,23.84,32.74,0.79
+validation,pacte_19,aleatoire,pacte,19,5000,Voleur,5000,1224,24.48,32.7,0.687
+validation,pacte_19,aleatoire,pacte,19,5000,Voyante,4489,1112,24.77,23.5,0.622
+validation,pacte_24,echange,pacte,24,5000,Ancien,4632,900,19.43,35.13,0.449
+validation,pacte_24,echange,pacte,24,5000,Ange,4578,1502,32.81,17.8,0.454
+validation,pacte_24,echange,pacte,24,5000,Chasseur,4587,898,19.58,28.12,0.273
+validation,pacte_24,echange,pacte,24,5000,Chien-Loup,4563,1107,24.26,29.83,0.905
+validation,pacte_24,echange,pacte,24,5000,Cupidon,4584,894,19.5,27.75,0.271
+validation,pacte_24,echange,pacte,24,5000,Enfant Sauvage,4614,1137,24.64,32.23,0.994
+validation,pacte_24,echange,pacte,24,5000,Grand Méchant Loup,4591,1098,23.92,30.04,0.057
+validation,pacte_24,echange,pacte,24,5000,Idiot du Village,4591,922,20.08,33.11,0.482
+validation,pacte_24,echange,pacte,24,5000,Infect Père des Loups,4592,1117,24.32,29.12,0.07
+validation,pacte_24,echange,pacte,24,5000,Joueur de flûte,4595,1526,33.21,44.61,1.034
+validation,pacte_24,echange,pacte,24,5000,Loup-Garou,13870,3331,24.02,29.11,0.052
+validation,pacte_24,echange,pacte,24,5000,Loup-Garou Blanc,4614,510,11.05,38.25,1.09
+validation,pacte_24,echange,pacte,24,5000,Petite Fille,4560,900,19.74,27.83,0.469
+validation,pacte_24,echange,pacte,24,5000,Renard,4605,892,19.37,23.8,0.46
+validation,pacte_24,echange,pacte,24,5000,Salvateur,4592,861,18.75,28.33,0.24
+validation,pacte_24,echange,pacte,24,5000,Sorcière,4607,935,20.3,29.26,0.319
+validation,pacte_24,echange,pacte,24,5000,Villageois,27642,5501,19.9,28.02,0.483
+validation,pacte_24,echange,pacte,24,5000,Voleur,5000,1097,21.94,29.34,0.527
+validation,pacte_24,echange,pacte,24,5000,Voyante,4583,915,19.97,16.8,0.31
+validation,pacte_24,garde,pacte,24,5000,Ancien,4632,962,20.77,35.99,0.54
+validation,pacte_24,garde,pacte,24,5000,Ange,4578,1551,33.88,18.63,0.535
+validation,pacte_24,garde,pacte,24,5000,Chasseur,4587,971,21.17,27.97,0.384
+validation,pacte_24,garde,pacte,24,5000,Chien-Loup,4563,1178,25.82,30.44,0.995
+validation,pacte_24,garde,pacte,24,5000,Cupidon,4584,974,21.25,26.24,0.376
+validation,pacte_24,garde,pacte,24,5000,Enfant Sauvage,4614,1119,24.25,29.82,0.978
+validation,pacte_24,garde,pacte,24,5000,Grand Méchant Loup,4591,1142,24.87,29.38,0.085
+validation,pacte_24,garde,pacte,24,5000,Idiot du Village,4591,982,21.39,33.59,0.569
+validation,pacte_24,garde,pacte,24,5000,Infect Père des Loups,4592,1143,24.89,28.61,0.093
+validation,pacte_24,garde,pacte,24,5000,Joueur de flûte,4595,1585,34.49,45.55,1.063
+validation,pacte_24,garde,pacte,24,5000,Loup-Garou,13870,3416,24.63,29.32,0.073
+validation,pacte_24,garde,pacte,24,5000,Loup-Garou Blanc,4614,492,10.66,37.43,1.014
+validation,pacte_24,garde,pacte,24,5000,Petite Fille,4560,966,21.18,27.15,0.561
+validation,pacte_24,garde,pacte,24,5000,Renard,4605,990,21.5,24.95,0.595
+validation,pacte_24,garde,pacte,24,5000,Salvateur,4592,960,20.91,28.33,0.352
+validation,pacte_24,garde,pacte,24,5000,Sorcière,4607,990,21.49,28.93,0.376
+validation,pacte_24,garde,pacte,24,5000,Villageois,27642,5854,21.18,27.49,0.567
+validation,pacte_24,garde,pacte,24,5000,Voleur,5000,1027,20.54,27.92,0.325
+validation,pacte_24,garde,pacte,24,5000,Voyante,4583,990,21.6,16.32,0.391
+validation,pacte_24,aleatoire,pacte,24,5000,Ancien,4632,943,20.36,35.58,0.508
+validation,pacte_24,aleatoire,pacte,24,5000,Ange,4578,1545,33.75,18.57,0.515
+validation,pacte_24,aleatoire,pacte,24,5000,Chasseur,4587,928,20.23,28.38,0.314
+validation,pacte_24,aleatoire,pacte,24,5000,Chien-Loup,4563,1128,24.72,29.43,0.931
+validation,pacte_24,aleatoire,pacte,24,5000,Cupidon,4584,918,20.03,28.03,0.306
+validation,pacte_24,aleatoire,pacte,24,5000,Enfant Sauvage,4614,1137,24.64,30.75,1.015
+validation,pacte_24,aleatoire,pacte,24,5000,Grand Méchant Loup,4591,1075,23.42,29.08,0.03
+validation,pacte_24,aleatoire,pacte,24,5000,Idiot du Village,4591,927,20.19,33.22,0.501
+validation,pacte_24,aleatoire,pacte,24,5000,Infect Père des Loups,4592,1093,23.8,28.75,0.043
+validation,pacte_24,aleatoire,pacte,24,5000,Joueur de flûte,4595,1578,34.34,45.59,1.068
+validation,pacte_24,aleatoire,pacte,24,5000,Loup-Garou,13870,3279,23.64,29.5,0.038
+validation,pacte_24,aleatoire,pacte,24,5000,Loup-Garou Blanc,4614,520,11.27,39.81,1.124
+validation,pacte_24,aleatoire,pacte,24,5000,Petite Fille,4560,922,20.22,27.72,0.493
+validation,pacte_24,aleatoire,pacte,24,5000,Renard,4605,957,20.78,24.0,0.551
+validation,pacte_24,aleatoire,pacte,24,5000,Salvateur,4592,907,19.75,27.9,0.291
+validation,pacte_24,aleatoire,pacte,24,5000,Sorcière,4607,962,20.88,29.22,0.35
+validation,pacte_24,aleatoire,pacte,24,5000,Villageois,27642,5632,20.37,27.73,0.514
+validation,pacte_24,aleatoire,pacte,24,5000,Voleur,5000,1096,21.92,28.78,0.464
+validation,pacte_24,aleatoire,pacte,24,5000,Voyante,4583,934,20.38,16.5,0.324
+validation,pacte_30,echange,pacte,30,5000,Ancien,4666,829,17.77,33.28,0.311
+validation,pacte_30,echange,pacte,30,5000,Ange,4695,1328,28.29,15.76,-0.229
+validation,pacte_30,echange,pacte,30,5000,Chasseur,4671,850,18.2,25.39,0.173
+validation,pacte_30,echange,pacte,30,5000,Chien-Loup,4665,1163,24.93,27.89,0.914
+validation,pacte_30,echange,pacte,30,5000,Cupidon,4671,824,17.64,23.81,0.14
+validation,pacte_30,echange,pacte,30,5000,Enfant Sauvage,4696,1147,24.43,30.24,0.956
+validation,pacte_30,echange,pacte,30,5000,Grand Méchant Loup,4645,1264,27.21,28.87,0.162
+validation,pacte_30,echange,pacte,30,5000,Idiot du Village,4686,845,18.03,30.56,0.338
+validation,pacte_30,echange,pacte,30,5000,Infect Père des Loups,4718,1286,27.26,28.72,0.158
+validation,pacte_30,echange,pacte,30,5000,Joueur de flûte,4708,1626,34.54,43.61,1.061
+validation,pacte_30,echange,pacte,30,5000,Loup-Garou,23353,6345,27.17,28.91,0.151
+validation,pacte_30,echange,pacte,30,5000,Loup-Garou Blanc,4686,503,10.73,37.2,1.029
+validation,pacte_30,echange,pacte,30,5000,Petite Fille,4690,840,17.91,23.94,0.323
+validation,pacte_30,echange,pacte,30,5000,Renard,4661,854,18.32,21.24,0.355
+validation,pacte_30,echange,pacte,30,5000,Salvateur,4659,832,17.86,24.49,0.156
+validation,pacte_30,echange,pacte,30,5000,Sorcière,4678,875,18.7,25.78,0.213
+validation,pacte_30,echange,pacte,30,5000,Villageois,46781,8455,18.07,24.35,0.333
+validation,pacte_30,echange,pacte,30,5000,Voleur,5000,1053,21.06,26.68,0.343
+validation,pacte_30,echange,pacte,30,5000,Voyante,4671,856,18.33,13.1,0.19
+validation,pacte_30,garde,pacte,30,5000,Ancien,4666,880,18.86,32.02,0.39
+validation,pacte_30,garde,pacte,30,5000,Ange,4695,1360,28.97,16.04,-0.214
+validation,pacte_30,garde,pacte,30,5000,Chasseur,4671,928,19.87,23.04,0.265
+validation,pacte_30,garde,pacte,30,5000,Chien-Loup,4665,1259,26.99,26.8,1.057
+validation,pacte_30,garde,pacte,30,5000,Cupidon,4671,912,19.52,23.85,0.254
+validation,pacte_30,garde,pacte,30,5000,Enfant Sauvage,4696,1285,27.36,29.56,1.177
+validation,pacte_30,garde,pacte,30,5000,Grand Méchant Loup,4645,1345,28.96,28.4,0.225
+validation,pacte_30,garde,pacte,30,5000,Idiot du Village,4686,925,19.74,28.85,0.463
+validation,pacte_30,garde,pacte,30,5000,Infect Père des Loups,4718,1356,28.74,28.57,0.21
+validation,pacte_30,garde,pacte,30,5000,Joueur de flûte,4708,1595,33.88,42.1,1.048
+validation,pacte_30,garde,pacte,30,5000,Loup-Garou,23353,6682,28.61,27.71,0.213
+validation,pacte_30,garde,pacte,30,5000,Loup-Garou Blanc,4686,498,10.63,34.85,1.001
+validation,pacte_30,garde,pacte,30,5000,Petite Fille,4690,916,19.53,22.52,0.438
+validation,pacte_30,garde,pacte,30,5000,Renard,4661,924,19.82,21.13,0.453
+validation,pacte_30,garde,pacte,30,5000,Salvateur,4659,913,19.6,23.93,0.258
+validation,pacte_30,garde,pacte,30,5000,Sorcière,4678,915,19.56,23.64,0.249
+validation,pacte_30,garde,pacte,30,5000,Villageois,46781,9216,19.7,23.21,0.444
+validation,pacte_30,garde,pacte,30,5000,Voleur,5000,980,19.6,23.74,0.23
+validation,pacte_30,garde,pacte,30,5000,Voyante,4671,928,19.87,11.37,0.276
+validation,pacte_30,aleatoire,pacte,30,5000,Ancien,4666,852,18.26,33.78,0.352
+validation,pacte_30,aleatoire,pacte,30,5000,Ange,4695,1335,28.43,17.06,-0.236
+validation,pacte_30,aleatoire,pacte,30,5000,Chasseur,4671,846,18.11,25.16,0.157
+validation,pacte_30,aleatoire,pacte,30,5000,Chien-Loup,4665,1154,24.74,27.82,0.903
+validation,pacte_30,aleatoire,pacte,30,5000,Cupidon,4671,861,18.43,24.23,0.184
+validation,pacte_30,aleatoire,pacte,30,5000,Enfant Sauvage,4696,1148,24.45,30.58,0.958
+validation,pacte_30,aleatoire,pacte,30,5000,Grand Méchant Loup,4645,1243,26.76,28.89,0.142
+validation,pacte_30,aleatoire,pacte,30,5000,Idiot du Village,4686,869,18.54,29.94,0.368
+validation,pacte_30,aleatoire,pacte,30,5000,Infect Père des Loups,4718,1283,27.19,28.74,0.159
+validation,pacte_30,aleatoire,pacte,30,5000,Joueur de flûte,4708,1684,35.77,44.29,1.1
+validation,pacte_30,aleatoire,pacte,30,5000,Loup-Garou,23353,6324,27.08,28.57,0.15
+validation,pacte_30,aleatoire,pacte,30,5000,Loup-Garou Blanc,4686,493,10.52,36.96,1.028
+validation,pacte_30,aleatoire,pacte,30,5000,Petite Fille,4690,854,18.21,24.5,0.349
+validation,pacte_30,aleatoire,pacte,30,5000,Renard,4661,865,18.56,20.83,0.354
+validation,pacte_30,aleatoire,pacte,30,5000,Salvateur,4659,863,18.52,24.94,0.196
+validation,pacte_30,aleatoire,pacte,30,5000,Sorcière,4678,869,18.58,25.69,0.209
+validation,pacte_30,aleatoire,pacte,30,5000,Villageois,46781,8668,18.53,24.14,0.366
+validation,pacte_30,aleatoire,pacte,30,5000,Voleur,5000,1003,20.06,26.02,0.274
+validation,pacte_30,aleatoire,pacte,30,5000,Voyante,4671,896,19.18,12.87,0.25
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Ange,5000,2673,53.46,35.28,2.532
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Chasseur,5000,1826,36.52,46.46,1.191
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Joueur de flûte,5000,1549,30.98,58.26,0.929
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Loup-Garou,10000,668,6.68,28.83,-0.733
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Loup-Garou Blanc,5000,444,8.88,41.04,0.799
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Salvateur,5000,1826,36.52,47.5,1.191
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Sorcière,5000,1826,36.52,49.48,1.191
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Villageois,15000,5478,36.52,45.38,1.556
+validation,solitaires_12,sans_voleur,solitaires,12,5000,Voyante,5000,1826,36.52,35.82,1.191
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Ancien,5000,1722,34.44,46.0,1.55
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Ange,5000,2343,46.86,28.02,1.931
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Chasseur,5000,1713,34.26,35.88,1.181
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Cupidon,5000,1731,34.62,35.86,1.202
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Idiot du Village,5000,1713,34.26,45.28,1.548
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Joueur de flûte,5000,1490,29.8,49.42,0.894
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Loup-Garou,15000,1271,8.47,22.88,-0.52
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Loup-Garou Blanc,5000,504,10.08,38.36,1.054
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Salvateur,5000,1721,34.42,35.96,1.205
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Sorcière,5000,1706,34.12,38.2,1.193
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Villageois,25000,8622,34.49,35.79,1.538
+validation,solitaires_18,sans_voleur,solitaires,18,5000,Voyante,5000,1718,34.36,25.5,1.218
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Ancien,118732,33003,27.8,25.7,1.056
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Ange,56358,20917,37.11,21.54,0.904
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Chasseur,123702,36369,29.4,18.44,0.908
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Chien-Loup,46238,11486,24.84,31.4,0.931
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Cupidon,118729,34027,28.66,17.27,0.867
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Enfant Sauvage,46457,11564,24.89,32.79,1.032
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Grand Méchant Loup,46223,10879,23.54,30.27,0.032
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Idiot du Village,106111,28109,26.49,22.31,0.954
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Infect Père des Loups,46319,11011,23.77,29.98,0.033
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Joueur de flûte,56475,18701,33.11,47.62,1.016
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Loup-Garou,505909,247537,48.93,29.22,1.135
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Loup-Garou Blanc,56448,5933,10.51,39.11,1.021
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Petite Fille,95880,25493,26.59,15.82,0.958
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Renard,100922,26664,26.42,16.51,0.959
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Salvateur,118972,34112,28.67,18.61,0.837
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Sorcière,128390,37118,28.91,20.64,0.863
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Villageois,899298,240042,26.69,14.22,0.968
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Voleur,120000,36961,30.8,18.17,0.946
+validation,TOUTES_REPRESENTATIVES,représentatives,agregat,,140000,Voyante,128837,37560,29.15,12.33,0.887
+validation,CLASSIQUE_DIAGNOSTIC,classique,agregat,,135000,Loup-Garou,640000,582850,91.07,59.43,2.643
+validation,CLASSIQUE_DIAGNOSTIC,classique,agregat,,135000,Villageois,1655000,154061,9.31,2.25,-0.348
+validation,TOUTES_echange,echange,agregat,,40000,Ancien,36244,9871,27.23,23.52,1.027
+validation,TOUTES_echange,echange,agregat,,40000,Ange,13786,4683,33.97,18.44,0.593
+validation,TOUTES_echange,echange,agregat,,40000,Chasseur,36234,9908,27.34,15.95,0.764
+validation,TOUTES_echange,echange,agregat,,40000,Chien-Loup,13746,3384,24.62,30.69,0.932
+validation,TOUTES_echange,echange,agregat,,40000,Cupidon,36243,9780,26.98,15.95,0.75
+validation,TOUTES_echange,echange,agregat,,40000,Enfant Sauvage,13819,3408,24.66,32.4,1.026
+validation,TOUTES_echange,echange,agregat,,40000,Grand Méchant Loup,13741,3197,23.27,29.82,0.033
+validation,TOUTES_echange,echange,agregat,,40000,Idiot du Village,32037,8256,25.77,20.11,0.911
+validation,TOUTES_echange,echange,agregat,,40000,Infect Père des Loups,13773,3243,23.55,29.51,0.042
+validation,TOUTES_echange,echange,agregat,,40000,Joueur de flûte,13825,4565,33.02,45.45,1.018
+validation,TOUTES_echange,echange,agregat,,40000,Loup-Garou,155303,80531,51.85,29.66,1.238
+validation,TOUTES_echange,echange,agregat,,40000,Loup-Garou Blanc,13816,1445,10.46,38.11,1.026
+validation,TOUTES_echange,echange,agregat,,40000,Petite Fille,31960,8248,25.81,15.92,0.904
+validation,TOUTES_echange,echange,agregat,,40000,Renard,31974,8301,25.96,15.62,0.939
+validation,TOUTES_echange,echange,agregat,,40000,Salvateur,36324,9846,27.11,16.36,0.758
+validation,TOUTES_echange,echange,agregat,,40000,Sorcière,36130,9978,27.62,17.05,0.774
+validation,TOUTES_echange,echange,agregat,,40000,Villageois,279766,70956,25.36,12.55,0.875
+validation,TOUTES_echange,echange,agregat,,40000,Voleur,40000,12966,32.41,19.77,1.048
+validation,TOUTES_echange,echange,agregat,,40000,Voyante,36279,10024,27.63,9.16,0.794
+validation,TOUTES_garde,garde,agregat,,40000,Ancien,36244,10520,29.03,23.98,1.142
+validation,TOUTES_garde,garde,agregat,,40000,Ange,13786,4762,34.54,18.9,0.593
+validation,TOUTES_garde,garde,agregat,,40000,Chasseur,36234,10604,29.27,15.74,0.873
+validation,TOUTES_garde,garde,agregat,,40000,Chien-Loup,13746,3577,26.02,30.04,1.026
+validation,TOUTES_garde,garde,agregat,,40000,Cupidon,36243,10406,28.71,15.9,0.85
+validation,TOUTES_garde,garde,agregat,,40000,Enfant Sauvage,13819,3599,26.04,31.09,1.136
+validation,TOUTES_garde,garde,agregat,,40000,Grand Méchant Loup,13741,3379,24.59,29.12,0.083
+validation,TOUTES_garde,garde,agregat,,40000,Idiot du Village,32037,8862,27.66,19.93,1.031
+validation,TOUTES_garde,garde,agregat,,40000,Infect Père des Loups,13773,3385,24.58,28.85,0.071
+validation,TOUTES_garde,garde,agregat,,40000,Joueur de flûte,13825,4643,33.58,45.01,1.034
+validation,TOUTES_garde,garde,agregat,,40000,Loup-Garou,155303,80073,51.56,29.09,1.221
+validation,TOUTES_garde,garde,agregat,,40000,Loup-Garou Blanc,13816,1453,10.52,36.55,1.023
+validation,TOUTES_garde,garde,agregat,,40000,Petite Fille,31960,8781,27.47,15.62,1.025
+validation,TOUTES_garde,garde,agregat,,40000,Renard,31974,8969,28.05,15.96,1.077
+validation,TOUTES_garde,garde,agregat,,40000,Salvateur,36324,10567,29.09,16.52,0.861
+validation,TOUTES_garde,garde,agregat,,40000,Sorcière,36130,10598,29.33,17.01,0.874
+validation,TOUTES_garde,garde,agregat,,40000,Villageois,279766,75956,27.15,12.57,0.994
+validation,TOUTES_garde,garde,agregat,,40000,Voleur,40000,11656,29.14,16.41,0.839
+validation,TOUTES_garde,garde,agregat,,40000,Voyante,36279,10837,29.87,9.32,0.908
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Ancien,36244,10219,28.2,24.01,1.086
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Ange,13786,4738,34.37,18.79,0.6
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Chasseur,36234,10268,28.34,16.23,0.823
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Chien-Loup,13746,3419,24.87,30.38,0.945
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Cupidon,36243,10115,27.91,16.04,0.804
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Enfant Sauvage,13819,3451,24.97,31.96,1.05
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Grand Méchant Loup,13741,3172,23.08,29.23,0.028
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Idiot du Village,32037,8530,26.63,20.21,0.968
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Infect Père des Loups,13773,3252,23.61,29.11,0.033
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Joueur de flûte,13825,4699,33.99,46.02,1.048
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Loup-Garou,155303,79981,51.5,29.51,1.218
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Loup-Garou Blanc,13816,1466,10.61,38.62,1.046
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Petite Fille,31960,8464,26.48,15.91,0.945
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Renard,31974,8654,27.07,15.83,1.007
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Salvateur,36324,10152,27.95,16.57,0.793
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Sorcière,36130,10293,28.49,17.4,0.823
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Villageois,279766,73679,26.34,12.69,0.941
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Voleur,40000,12339,30.85,18.32,0.952
+validation,TOUTES_aleatoire,aleatoire,agregat,,40000,Voyante,36279,10411,28.7,9.5,0.854

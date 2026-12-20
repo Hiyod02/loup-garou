@@ -1,0 +1,5296 @@
+{
+ "amoureux": {
+  "classement": {
+   "groupes": 12000,
+   "joueurs": 6,
+   "part_points_couple": 4.91,
+   "part_tete_avec_plus_30": 14.32,
+   "part_tete_change_couple_10": 7.87,
+   "part_tete_change_sans_couple": 11.43,
+   "parties": 20,
+   "tete_avec_plus_30": 1719,
+   "tete_change_couple_10": 944,
+   "tete_change_sans_couple": 1372,
+   "tete_change_si_pas_de_30": 0,
+   "tete_points_plus_30_moyens": 4.3,
+   "tete_score_moyen": 37.51
+  },
+  "couple": {
+   "moyenne": 0.5487025213004995,
+   "parties": 241661,
+   "points": 132600,
+   "taux_victoire": 1.8290084043349981,
+   "victoires": 4420
+  },
+  "ecarts_types": {
+   "Joueur de flûte": 1.4318364452443892,
+   "Loup-Garou": 1.9961355159147147,
+   "Loup-Garou Blanc": 2.810549676930565,
+   "Renard": 3.16588832694324,
+   "Villageois": 3.17608745500115,
+   "Voyante": 2.799058109494635
+  },
+  "par_type": {
+   "camps opposés": {
+    "frequence_plus_30": 4.08,
+    "gains_plus_30": 3182,
+    "parties": 78020,
+    "points_moyens": 1.224,
+    "taux_victoire": 4.08,
+    "victoires": 3185,
+    "victoires_objectif_solitaire": 3
+   },
+   "même camp": {
+    "frequence_plus_30": 0.57,
+    "gains_plus_30": 812,
+    "parties": 143030,
+    "points_moyens": 0.171,
+    "taux_victoire": 0.58,
+    "victoires": 826,
+    "victoires_objectif_solitaire": 14
+   },
+   "solitaire": {
+    "frequence_plus_30": 1.93,
+    "gains_plus_30": 426,
+    "parties": 22054,
+    "points_moyens": 1.19,
+    "taux_victoire": 8.4,
+    "victoires": 1852,
+    "victoires_objectif_solitaire": 1426
+   }
+  },
+  "part_points_pourcent": 4.780845466922029,
+  "variance": 16.168599
+ },
+ "ange": {
+  "calibrage": {
+   "couple_moyenne": 0.282733086502861,
+   "couple_n": 2971,
+   "echec_moyenne": -1.1370852638281987,
+   "echec_n": 45541,
+   "echec_taux": 28.62914736171801,
+   "moyenne": 0.9071747924206941,
+   "n": 56364,
+   "objectif_n": 7852,
+   "objectif_p": 13.930877865304096,
+   "taux_victoire": 37.112341210701864,
+   "wins": 20918
+  },
+  "validation": {
+   "couple_moyenne": 0.2732793522267207,
+   "couple_n": 2964,
+   "echec_moyenne": -1.1333889303427995,
+   "echec_n": 45566,
+   "echec_taux": 28.666110696572005,
+   "moyenne": 0.9036871429078391,
+   "n": 56358,
+   "objectif_n": 7828,
+   "objectif_p": 13.889776074381631,
+   "taux_victoire": 37.11451790340325,
+   "wins": 20917
+  }
+ },
+ "bareme_origine": {
+  "commentaire": "Sauvegarde du barème d'origine de la version 1.0.0.6 avant le rééquilibrage (référence pour comparer).",
+  "couple": [
+   10,
+   -2
+  ],
+  "defaut": [
+   5,
+   -3
+  ],
+  "roles": {
+   "Ancien": [
+    5,
+    -3
+   ],
+   "Ange": [
+    10,
+    -2
+   ],
+   "Chasseur": [
+    5,
+    -3
+   ],
+   "Chien-Loup": [
+    5,
+    -3
+   ],
+   "Cupidon": [
+    5,
+    -3
+   ],
+   "Enfant Sauvage": [
+    5,
+    -3
+   ],
+   "Grand Méchant Loup": [
+    5,
+    -3
+   ],
+   "Idiot du Village": [
+    5,
+    -3
+   ],
+   "Infect Père des Loups": [
+    5,
+    -3
+   ],
+   "Joueur de flûte": [
+    15,
+    -2
+   ],
+   "Loup-Garou": [
+    5,
+    -3
+   ],
+   "Loup-Garou Blanc": [
+    12,
+    -2
+   ],
+   "Petite Fille": [
+    5,
+    -3
+   ],
+   "Renard": [
+    5,
+    -3
+   ],
+   "Salvateur": [
+    5,
+    -3
+   ],
+   "Sorcière": [
+    5,
+    -3
+   ],
+   "Villageois": [
+    5,
+    -3
+   ],
+   "Voleur": [
+    5,
+    -3
+   ],
+   "Voyante": [
+    5,
+    -3
+   ]
+  },
+  "variante": "origine",
+  "version": "1.0.0.6"
+ },
+ "bareme_propose": {
+  "ange": {
+   "echec_penalite": -4,
+   "objectif": [
+    13,
+    -4
+   ],
+   "victoire_converti": 6
+  },
+  "ange_detail": {
+   "ecart_type": 6.381,
+   "moyenne_echec": -1.137,
+   "moyenne_totale": 0.907,
+   "note": "La ligne Ange (+13 / -4) s'applique à toute la partie : +13 si l'objectif est réussi ; s'il devient Villageois : +6 en cas de victoire, -4 en cas de défaite. Réussir son objectif rapporte 13, contre 6 pour une victoire de Villageois.",
+   "objectif": [
+    13,
+    -4
+   ],
+   "parties_amoureux": 2971,
+   "parties_distribuees": 56364,
+   "parties_echec": 45541,
+   "parties_objectif_reussi": 7852,
+   "taux_objectif": 13.93,
+   "taux_victoire_echec": 28.63,
+   "variance": 40.721,
+   "victoire_converti": 6,
+   "victoires_amoureux": 28,
+   "victoires_echec": 13038
+  },
+  "commentaire": "Barème calculé sur les 12 compositions représentatives du jeu réel (28 séries : 3 politiques du Voleur quand un Voleur est distribué ; 140000 parties de calibrage, graines base 20270210). Les compositions classiques ne servent pas au calibrage.",
+  "couple": [
+   30,
+   0
+  ],
+  "couple_detail": {
+   "ancien_bareme_origine": [
+    10,
+    -2
+   ],
+   "bareme_refuse": [
+    30,
+    0
+   ],
+   "ecart_a_plus_un": -0.45,
+   "ecart_type": 4.025,
+   "frequence_gain_plus_30": 1.83,
+   "moyenne_nouvelle_theorique": 0.55,
+   "moyenne_origine_theorique": -1.78,
+   "note": "Atteindre +1 exigerait un bonus d'environ +55 (pénalité 0), au-delà du plafond +30 : bonus plafonné à +30, moyenne 0,550. Écart-type 4,03 ; le +30 est gagné dans 1,83 % des parties jouées par un amoureux.",
+   "nouveau_bareme": [
+    30,
+    0
+   ],
+   "parties": 241682,
+   "taux_victoire": 1.83,
+   "variance": 16.202,
+   "victoires": 4432
+  },
+  "defaut": [
+   5,
+   -3
+  ],
+  "graines": {
+   "base": 20270210,
+   "formule": "graine(partie i de la composition n) = base + 100000 * n + i"
+  },
+  "groupes": [
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Villageois"
+    ],
+    "ecart_a_plus_un": 0.035,
+    "famille": "village_loup",
+    "groupe": "Village (simple)",
+    "moyenne_nouvelle_theorique": 1.035,
+    "moyenne_origine_theorique": -0.674,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.246,
+      "parties": 548094,
+      "taux_victoire": 32.08
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.478,
+      "parties": 246608,
+      "taux_victoire": 21.12
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.63,
+      "parties": 37249,
+      "taux_victoire": 37.58
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 831951,
+    "taux_par_cle": {
+     "Villageois": 29.08
+    },
+    "taux_victoire": 29.08,
+    "victoires": 241906
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     5,
+     -1
+    ],
+    "cles": [
+     "Voyante",
+     "Sorcière",
+     "Chasseur",
+     "Cupidon",
+     "Salvateur"
+    ],
+    "ecart_a_plus_un": -0.083,
+    "famille": "village_loup",
+    "groupe": "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur",
+    "moyenne_nouvelle_theorique": 0.917,
+    "moyenne_origine_theorique": -0.443,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.21,
+      "parties": 327553,
+      "taux_victoire": 36.83
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.35,
+      "parties": 192698,
+      "taux_victoire": 22.49
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.242,
+      "parties": 42190,
+      "taux_victoire": 37.37
+     }
+    },
+    "nouveau_bareme": [
+     5,
+     -1
+    ],
+    "parties": 562441,
+    "taux_par_cle": {
+     "Chasseur": 32.41,
+     "Cupidon": 32.04,
+     "Salvateur": 31.6,
+     "Sorcière": 31.73,
+     "Voyante": 32.01
+    },
+    "taux_victoire": 31.96,
+    "victoires": 179738
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     6,
+     -1
+    ],
+    "cles": [
+     "Petite Fille",
+     "Ancien",
+     "Idiot du Village",
+     "Renard"
+    ],
+    "ecart_a_plus_un": 0.056,
+    "famille": "village_loup",
+    "groupe": "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard",
+    "moyenne_nouvelle_theorique": 1.056,
+    "moyenne_origine_theorique": -0.65,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.414,
+      "parties": 216051,
+      "taux_victoire": 34.48
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.549,
+      "parties": 163350,
+      "taux_victoire": 22.12
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.678,
+      "parties": 8876,
+      "taux_victoire": 38.26
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 388277,
+    "taux_par_cle": {
+     "Ancien": 30.49,
+     "Idiot du Village": 28.9,
+     "Petite Fille": 29.09,
+     "Renard": 28.8
+    },
+    "taux_victoire": 29.37,
+    "victoires": 114042
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     3,
+     -5
+    ],
+    "cles": [
+     "Loup-Garou",
+     "Grand Méchant Loup",
+     "Infect Père des Loups"
+    ],
+    "ecart_a_plus_un": -0.054,
+    "famille": "village_loup",
+    "groupe": "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)",
+    "moyenne_nouvelle_theorique": 0.946,
+    "moyenne_origine_theorique": 0.891,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.64,
+      "parties": 327170,
+      "taux_victoire": 66.01
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.055,
+      "parties": 212903,
+      "taux_victoire": 26.39
+     },
+     "solitaires": {
+      "moyenne_nouvelle": -0.671,
+      "parties": 23376,
+      "taux_victoire": 8.23
+     }
+    },
+    "nouveau_bareme": [
+     3,
+     -1
+    ],
+    "parties": 563449,
+    "taux_par_cle": {
+     "Grand Méchant Loup": 25.3,
+     "Infect Père des Loups": 25.38,
+     "Loup-Garou": 52.96
+    },
+    "taux_victoire": 48.64,
+    "victoires": 274067
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [],
+    "cles": [
+     "Loup-Garou (transformé)"
+    ],
+    "ecart_a_plus_un": -0.028,
+    "famille": "village_loup",
+    "groupe": "Loup-Garou (transformé : changement de camp ou infection)",
+    "moyenne_nouvelle_theorique": 0.972,
+    "moyenne_origine_theorique": -0.746,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.972,
+      "parties": 79048,
+      "taux_victoire": 28.17
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 79048,
+    "taux_par_cle": {
+     "Loup-Garou (transformé)": 28.17
+    },
+    "taux_victoire": 28.17,
+    "victoires": 22269
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     5,
+     -3
+    ],
+    "cles": [
+     "Chien-Loup"
+    ],
+    "ecart_a_plus_un": 0.042,
+    "famille": "village_loup",
+    "groupe": "Chien-Loup resté villageois",
+    "moyenne_nouvelle_theorique": 1.042,
+    "moyenne_origine_theorique": -0.958,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.042,
+      "parties": 20212,
+      "taux_victoire": 25.52
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     7,
+     -1
+    ],
+    "parties": 20212,
+    "taux_par_cle": {
+     "Chien-Loup": 25.52
+    },
+    "taux_victoire": 25.52,
+    "victoires": 5158
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Enfant Sauvage"
+    ],
+    "ecart_a_plus_un": -0.028,
+    "famille": "village_loup",
+    "groupe": "Enfant Sauvage non transformé",
+    "moyenne_nouvelle_theorique": 0.972,
+    "moyenne_origine_theorique": -1.247,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.972,
+      "parties": 23249,
+      "taux_victoire": 21.91
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     8,
+     -1
+    ],
+    "parties": 23249,
+    "taux_par_cle": {
+     "Enfant Sauvage": 21.91
+    },
+    "taux_victoire": 21.91,
+    "victoires": 5094
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Voleur"
+    ],
+    "ecart_a_plus_un": -0.097,
+    "famille": "village_loup",
+    "groupe": "Voleur qui garde sa carte",
+    "moyenne_nouvelle_theorique": 0.903,
+    "moyenne_origine_theorique": -0.462,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.187,
+      "parties": 32394,
+      "taux_victoire": 36.45
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.412,
+      "parties": 18710,
+      "taux_victoire": 23.53
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     5,
+     -1
+    ],
+    "parties": 51104,
+    "taux_par_cle": {
+     "Voleur": 31.72
+    },
+    "taux_victoire": 31.72,
+    "victoires": 16210
+   },
+   {
+    "ancien_bareme_origine": [
+     15,
+     -2
+    ],
+    "bareme_refuse": [
+     3,
+     0
+    ],
+    "cles": [
+     "Joueur de flûte"
+    ],
+    "ecart_a_plus_un": 0.049,
+    "famille": "solitaire",
+    "groupe": "Joueur de flûte",
+    "moyenne_nouvelle_theorique": 1.049,
+    "moyenne_origine_theorique": 3.944,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.068,
+      "parties": 41922,
+      "taux_victoire": 35.61
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 0.964,
+      "parties": 9493,
+      "taux_victoire": 32.13
+     }
+    },
+    "nouveau_bareme": [
+     3,
+     0
+    ],
+    "parties": 51415,
+    "taux_par_cle": {
+     "Joueur de flûte": 34.96
+    },
+    "taux_victoire": 34.96,
+    "victoires": 17977
+   },
+   {
+    "ancien_bareme_origine": [
+     12,
+     -2
+    ],
+    "bareme_refuse": [
+     9,
+     0
+    ],
+    "cles": [
+     "Loup-Garou Blanc"
+    ],
+    "ecart_a_plus_un": 0.002,
+    "famille": "solitaire",
+    "groupe": "Loup-Garou Blanc",
+    "moyenne_nouvelle_theorique": 1.002,
+    "moyenne_origine_theorique": -0.442,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.031,
+      "parties": 44182,
+      "taux_victoire": 11.45
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 0.867,
+      "parties": 9474,
+      "taux_victoire": 9.64
+     }
+    },
+    "nouveau_bareme": [
+     9,
+     0
+    ],
+    "parties": 53656,
+    "taux_par_cle": {
+     "Loup-Garou Blanc": 11.13
+    },
+    "taux_victoire": 11.13,
+    "victoires": 5973
+   },
+   {
+    "bareme_outre_victoire_converti": 6,
+    "bareme_refuse": [
+     1,
+     -2
+    ],
+    "cles": [
+     "Ange"
+    ],
+    "ecart_a_plus_un": -0.093,
+    "famille": "ange",
+    "groupe": "Ange",
+    "moyenne_nouvelle_theorique": 0.907,
+    "note": "La ligne Ange (+13 / -4) s'applique à toute la partie : +13 si l'objectif est réussi ; s'il devient Villageois : +6 en cas de victoire, -4 en cas de défaite. Réussir son objectif rapporte 13, contre 6 pour une victoire de Villageois.",
+    "nouveau_bareme": [
+     13,
+     -4
+    ],
+    "parties": 56364,
+    "taux_victoire": 37.11,
+    "victoires": 20918
+   }
+  ],
+  "loup_garou_transforme": [
+   6,
+   -1
+  ],
+  "parties_calibrage": 140000,
+  "proposition_par_famille": {
+   "base": {
+    "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+     "bareme_compromis": [
+      3,
+      -1
+     ],
+     "bareme_famille": [
+      3,
+      -3
+     ],
+     "parties": 327170,
+     "taux_victoire": 66.01
+    },
+    "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      5,
+      -1
+     ],
+     "parties": 216051,
+     "taux_victoire": 34.48
+    },
+    "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+     "bareme_compromis": [
+      5,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -3
+     ],
+     "parties": 327553,
+     "taux_victoire": 36.83
+    },
+    "Village (simple)": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      5,
+      -1
+     ],
+     "parties": 548094,
+     "taux_victoire": 32.08
+    },
+    "Voleur qui garde sa carte": {
+     "bareme_compromis": [
+      5,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -3
+     ],
+     "parties": 32394,
+     "taux_victoire": 36.45
+    }
+   },
+   "pacte": {
+    "Chien-Loup resté villageois": {
+     "bareme_compromis": [
+      7,
+      -1
+     ],
+     "bareme_famille": [
+      7,
+      -1
+     ],
+     "parties": 20212,
+     "taux_victoire": 25.52
+    },
+    "Enfant Sauvage non transformé": {
+     "bareme_compromis": [
+      8,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -1
+     ],
+     "parties": 23249,
+     "taux_victoire": 21.91
+    },
+    "Joueur de flûte": {
+     "bareme_compromis": [
+      3,
+      0
+     ],
+     "bareme_famille": [
+      3,
+      0
+     ],
+     "parties": 41922,
+     "taux_victoire": 35.61
+    },
+    "Loup-Garou (transformé : changement de camp ou infection)": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      6,
+      -1
+     ],
+     "parties": 79048,
+     "taux_victoire": 28.17
+    },
+    "Loup-Garou Blanc": {
+     "bareme_compromis": [
+      9,
+      0
+     ],
+     "bareme_famille": [
+      24,
+      -2
+     ],
+     "parties": 44182,
+     "taux_victoire": 11.45
+    },
+    "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+     "bareme_compromis": [
+      3,
+      -1
+     ],
+     "bareme_famille": [
+      7,
+      -1
+     ],
+     "parties": 212903,
+     "taux_victoire": 26.39
+    },
+    "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -1
+     ],
+     "parties": 163350,
+     "taux_victoire": 22.12
+    },
+    "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+     "bareme_compromis": [
+      5,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -1
+     ],
+     "parties": 192698,
+     "taux_victoire": 22.49
+    },
+    "Village (simple)": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -1
+     ],
+     "parties": 246608,
+     "taux_victoire": 21.12
+    },
+    "Voleur qui garde sa carte": {
+     "bareme_compromis": [
+      5,
+      -1
+     ],
+     "bareme_famille": [
+      7,
+      -1
+     ],
+     "parties": 18710,
+     "taux_victoire": 23.53
+    }
+   },
+   "solitaires": {
+    "Joueur de flûte": {
+     "bareme_compromis": [
+      3,
+      0
+     ],
+     "bareme_famille": [
+      3,
+      0
+     ],
+     "parties": 9493,
+     "taux_victoire": 32.13
+    },
+    "Loup-Garou Blanc": {
+     "bareme_compromis": [
+      9,
+      0
+     ],
+     "bareme_famille": [
+      29,
+      -2
+     ],
+     "parties": 9474,
+     "taux_victoire": 9.64
+    },
+    "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+     "bareme_compromis": [
+      3,
+      -1
+     ],
+     "bareme_famille": [
+      8,
+      -1
+     ],
+     "parties": 23376,
+     "taux_victoire": 8.23
+    },
+    "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      6,
+      -2
+     ],
+     "parties": 8876,
+     "taux_victoire": 38.26
+    },
+    "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+     "bareme_compromis": [
+      5,
+      -1
+     ],
+     "bareme_famille": [
+      6,
+      -2
+     ],
+     "parties": 42190,
+     "taux_victoire": 37.37
+    },
+    "Village (simple)": {
+     "bareme_compromis": [
+      6,
+      -1
+     ],
+     "bareme_famille": [
+      6,
+      -2
+     ],
+     "parties": 37249,
+     "taux_victoire": 37.58
+    }
+   }
+  },
+  "roles": {
+   "Ancien": [
+    6,
+    -1
+   ],
+   "Ange": [
+    13,
+    -4
+   ],
+   "Chasseur": [
+    5,
+    -1
+   ],
+   "Chien-Loup": [
+    7,
+    -1
+   ],
+   "Cupidon": [
+    5,
+    -1
+   ],
+   "Enfant Sauvage": [
+    8,
+    -1
+   ],
+   "Grand Méchant Loup": [
+    3,
+    -1
+   ],
+   "Idiot du Village": [
+    6,
+    -1
+   ],
+   "Infect Père des Loups": [
+    3,
+    -1
+   ],
+   "Joueur de flûte": [
+    3,
+    0
+   ],
+   "Loup-Garou": [
+    3,
+    -1
+   ],
+   "Loup-Garou Blanc": [
+    9,
+    0
+   ],
+   "Petite Fille": [
+    6,
+    -1
+   ],
+   "Renard": [
+    6,
+    -1
+   ],
+   "Salvateur": [
+    5,
+    -1
+   ],
+   "Sorcière": [
+    5,
+    -1
+   ],
+   "Villageois": [
+    6,
+    -1
+   ],
+   "Voleur": [
+    5,
+    -1
+   ],
+   "Voyante": [
+    5,
+    -1
+   ]
+  },
+  "roles_distribues_attendus": {
+   "Ancien": {
+    "moyenne_nouvelle_attendue": 1.06,
+    "parties_jouees": 118726,
+    "taux_victoire": 27.84
+   },
+   "Ange": {
+    "moyenne_nouvelle_attendue": 0.907,
+    "parties_jouees": 56364,
+    "taux_victoire": 37.11
+   },
+   "Chasseur": {
+    "moyenne_nouvelle_attendue": 0.911,
+    "parties_jouees": 123765,
+    "taux_victoire": 29.47
+   },
+   "Chien-Loup": {
+    "moyenne_nouvelle_attendue": 0.934,
+    "parties_jouees": 46199,
+    "taux_victoire": 24.87
+   },
+   "Cupidon": {
+    "moyenne_nouvelle_attendue": 0.87,
+    "parties_jouees": 118723,
+    "taux_victoire": 28.71
+   },
+   "Enfant Sauvage": {
+    "moyenne_nouvelle_attendue": 1.032,
+    "parties_jouees": 46454,
+    "taux_victoire": 24.87
+   },
+   "Grand Méchant Loup": {
+    "moyenne_nouvelle_attendue": 0.036,
+    "parties_jouees": 46247,
+    "taux_victoire": 23.61
+   },
+   "Idiot du Village": {
+    "moyenne_nouvelle_attendue": 0.957,
+    "parties_jouees": 106093,
+    "taux_victoire": 26.52
+   },
+   "Infect Père des Loups": {
+    "moyenne_nouvelle_attendue": 0.028,
+    "parties_jouees": 46316,
+    "taux_victoire": 23.71
+   },
+   "Joueur de flûte": {
+    "moyenne_nouvelle_attendue": 1.01,
+    "parties_jouees": 56487,
+    "taux_victoire": 32.97
+   },
+   "Loup-Garou": {
+    "moyenne_nouvelle_attendue": 1.13,
+    "parties_jouees": 505882,
+    "taux_victoire": 48.8
+   },
+   "Loup-Garou Blanc": {
+    "moyenne_nouvelle_attendue": 1.035,
+    "parties_jouees": 56433,
+    "taux_victoire": 10.7
+   },
+   "Petite Fille": {
+    "moyenne_nouvelle_attendue": 0.956,
+    "parties_jouees": 95895,
+    "taux_victoire": 26.59
+   },
+   "Renard": {
+    "moyenne_nouvelle_attendue": 0.966,
+    "parties_jouees": 100859,
+    "taux_victoire": 26.51
+   },
+   "Salvateur": {
+    "moyenne_nouvelle_attendue": 0.84,
+    "parties_jouees": 119005,
+    "taux_victoire": 28.72
+   },
+   "Sorcière": {
+    "moyenne_nouvelle_attendue": 0.861,
+    "parties_jouees": 128345,
+    "taux_victoire": 28.89
+   },
+   "Villageois": {
+    "moyenne_nouvelle_attendue": 0.975,
+    "parties_jouees": 899394,
+    "taux_victoire": 26.78
+   },
+   "Voleur": {
+    "moyenne_nouvelle_attendue": 0.945,
+    "parties_jouees": 120000,
+    "taux_victoire": 30.73
+   },
+   "Voyante": {
+    "moyenne_nouvelle_attendue": 0.884,
+    "parties_jouees": 128813,
+    "taux_victoire": 29.14
+   }
+  },
+  "version": "proposition",
+  "version_officielle": "1.0.0.6"
+ },
+ "bareme_refuse": {
+  "commentaire": "Barème rééquilibré par simulation refusé le 20/12 (toutes les compositions agrégées sans pondération, Ange réglé sur ses seules victoires, Voleur qui garde sa carte jamais simulé). Conservé pour comparaison. Version officielle du jeu : 1.0.0.6.",
+  "couple": [
+   30,
+   0
+  ],
+  "defaut": [
+   5,
+   -3
+  ],
+  "roles": {
+   "Ancien": [
+    6,
+    -1
+   ],
+   "Ange": [
+    1,
+    -2
+   ],
+   "Chasseur": [
+    5,
+    -1
+   ],
+   "Chien-Loup": [
+    5,
+    -3
+   ],
+   "Cupidon": [
+    5,
+    -1
+   ],
+   "Enfant Sauvage": [
+    8,
+    -1
+   ],
+   "Grand Méchant Loup": [
+    6,
+    -1
+   ],
+   "Idiot du Village": [
+    6,
+    -1
+   ],
+   "Infect Père des Loups": [
+    6,
+    -1
+   ],
+   "Joueur de flûte": [
+    3,
+    0
+   ],
+   "Loup-Garou": [
+    3,
+    -5
+   ],
+   "Loup-Garou Blanc": [
+    9,
+    0
+   ],
+   "Petite Fille": [
+    6,
+    -1
+   ],
+   "Renard": [
+    6,
+    -1
+   ],
+   "Salvateur": [
+    5,
+    -1
+   ],
+   "Sorcière": [
+    5,
+    -1
+   ],
+   "Villageois": [
+    8,
+    -1
+   ],
+   "Voleur": [
+    8,
+    -1
+   ],
+   "Voyante": [
+    5,
+    -1
+   ]
+  },
+  "variante": "refuse",
+  "version": "1.0.0.6"
+ },
+ "calibrage": {
+  "ange": {
+   "ecart_type": 6.381,
+   "moyenne_echec": -1.137,
+   "moyenne_totale": 0.907,
+   "note": "La ligne Ange (+13 / -4) s'applique à toute la partie : +13 si l'objectif est réussi ; s'il devient Villageois : +6 en cas de victoire, -4 en cas de défaite. Réussir son objectif rapporte 13, contre 6 pour une victoire de Villageois.",
+   "objectif": [
+    13,
+    -4
+   ],
+   "parties_amoureux": 2971,
+   "parties_distribuees": 56364,
+   "parties_echec": 45541,
+   "parties_objectif_reussi": 7852,
+   "taux_objectif": 13.93,
+   "taux_victoire_echec": 28.63,
+   "variance": 40.721,
+   "victoire_converti": 6,
+   "victoires_amoureux": 28,
+   "victoires_echec": 13038
+  },
+  "couple": {
+   "ancien_bareme_origine": [
+    10,
+    -2
+   ],
+   "bareme_refuse": [
+    30,
+    0
+   ],
+   "ecart_a_plus_un": -0.45,
+   "ecart_type": 4.025,
+   "frequence_gain_plus_30": 1.83,
+   "moyenne_nouvelle_theorique": 0.55,
+   "moyenne_origine_theorique": -1.78,
+   "note": "Atteindre +1 exigerait un bonus d'environ +55 (pénalité 0), au-delà du plafond +30 : bonus plafonné à +30, moyenne 0,550. Écart-type 4,03 ; le +30 est gagné dans 1,83 % des parties jouées par un amoureux.",
+   "nouveau_bareme": [
+    30,
+    0
+   ],
+   "parties": 241682,
+   "taux_victoire": 1.83,
+   "variance": 16.202,
+   "victoires": 4432
+  },
+  "groupes": [
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Villageois"
+    ],
+    "ecart_a_plus_un": 0.035,
+    "famille": "village_loup",
+    "groupe": "Village (simple)",
+    "moyenne_nouvelle_theorique": 1.035,
+    "moyenne_origine_theorique": -0.674,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.246,
+      "parties": 548094,
+      "taux_victoire": 32.08
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.478,
+      "parties": 246608,
+      "taux_victoire": 21.12
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.63,
+      "parties": 37249,
+      "taux_victoire": 37.58
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 831951,
+    "taux_par_cle": {
+     "Villageois": 29.08
+    },
+    "taux_victoire": 29.08,
+    "victoires": 241906
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     5,
+     -1
+    ],
+    "cles": [
+     "Voyante",
+     "Sorcière",
+     "Chasseur",
+     "Cupidon",
+     "Salvateur"
+    ],
+    "ecart_a_plus_un": -0.083,
+    "famille": "village_loup",
+    "groupe": "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur",
+    "moyenne_nouvelle_theorique": 0.917,
+    "moyenne_origine_theorique": -0.443,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.21,
+      "parties": 327553,
+      "taux_victoire": 36.83
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.35,
+      "parties": 192698,
+      "taux_victoire": 22.49
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.242,
+      "parties": 42190,
+      "taux_victoire": 37.37
+     }
+    },
+    "nouveau_bareme": [
+     5,
+     -1
+    ],
+    "parties": 562441,
+    "taux_par_cle": {
+     "Chasseur": 32.41,
+     "Cupidon": 32.04,
+     "Salvateur": 31.6,
+     "Sorcière": 31.73,
+     "Voyante": 32.01
+    },
+    "taux_victoire": 31.96,
+    "victoires": 179738
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     6,
+     -1
+    ],
+    "cles": [
+     "Petite Fille",
+     "Ancien",
+     "Idiot du Village",
+     "Renard"
+    ],
+    "ecart_a_plus_un": 0.056,
+    "famille": "village_loup",
+    "groupe": "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard",
+    "moyenne_nouvelle_theorique": 1.056,
+    "moyenne_origine_theorique": -0.65,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.414,
+      "parties": 216051,
+      "taux_victoire": 34.48
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.549,
+      "parties": 163350,
+      "taux_victoire": 22.12
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 1.678,
+      "parties": 8876,
+      "taux_victoire": 38.26
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 388277,
+    "taux_par_cle": {
+     "Ancien": 30.49,
+     "Idiot du Village": 28.9,
+     "Petite Fille": 29.09,
+     "Renard": 28.8
+    },
+    "taux_victoire": 29.37,
+    "victoires": 114042
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     3,
+     -5
+    ],
+    "cles": [
+     "Loup-Garou",
+     "Grand Méchant Loup",
+     "Infect Père des Loups"
+    ],
+    "ecart_a_plus_un": -0.054,
+    "famille": "village_loup",
+    "groupe": "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)",
+    "moyenne_nouvelle_theorique": 0.946,
+    "moyenne_origine_theorique": 0.891,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.64,
+      "parties": 327170,
+      "taux_victoire": 66.01
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.055,
+      "parties": 212903,
+      "taux_victoire": 26.39
+     },
+     "solitaires": {
+      "moyenne_nouvelle": -0.671,
+      "parties": 23376,
+      "taux_victoire": 8.23
+     }
+    },
+    "nouveau_bareme": [
+     3,
+     -1
+    ],
+    "parties": 563449,
+    "taux_par_cle": {
+     "Grand Méchant Loup": 25.3,
+     "Infect Père des Loups": 25.38,
+     "Loup-Garou": 52.96
+    },
+    "taux_victoire": 48.64,
+    "victoires": 274067
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [],
+    "cles": [
+     "Loup-Garou (transformé)"
+    ],
+    "ecart_a_plus_un": -0.028,
+    "famille": "village_loup",
+    "groupe": "Loup-Garou (transformé : changement de camp ou infection)",
+    "moyenne_nouvelle_theorique": 0.972,
+    "moyenne_origine_theorique": -0.746,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.972,
+      "parties": 79048,
+      "taux_victoire": 28.17
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     6,
+     -1
+    ],
+    "parties": 79048,
+    "taux_par_cle": {
+     "Loup-Garou (transformé)": 28.17
+    },
+    "taux_victoire": 28.17,
+    "victoires": 22269
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     5,
+     -3
+    ],
+    "cles": [
+     "Chien-Loup"
+    ],
+    "ecart_a_plus_un": 0.042,
+    "famille": "village_loup",
+    "groupe": "Chien-Loup resté villageois",
+    "moyenne_nouvelle_theorique": 1.042,
+    "moyenne_origine_theorique": -0.958,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.042,
+      "parties": 20212,
+      "taux_victoire": 25.52
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     7,
+     -1
+    ],
+    "parties": 20212,
+    "taux_par_cle": {
+     "Chien-Loup": 25.52
+    },
+    "taux_victoire": 25.52,
+    "victoires": 5158
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Enfant Sauvage"
+    ],
+    "ecart_a_plus_un": -0.028,
+    "famille": "village_loup",
+    "groupe": "Enfant Sauvage non transformé",
+    "moyenne_nouvelle_theorique": 0.972,
+    "moyenne_origine_theorique": -1.247,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.972,
+      "parties": 23249,
+      "taux_victoire": 21.91
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     8,
+     -1
+    ],
+    "parties": 23249,
+    "taux_par_cle": {
+     "Enfant Sauvage": 21.91
+    },
+    "taux_victoire": 21.91,
+    "victoires": 5094
+   },
+   {
+    "ancien_bareme_origine": [
+     5,
+     -3
+    ],
+    "bareme_refuse": [
+     8,
+     -1
+    ],
+    "cles": [
+     "Voleur"
+    ],
+    "ecart_a_plus_un": -0.097,
+    "famille": "village_loup",
+    "groupe": "Voleur qui garde sa carte",
+    "moyenne_nouvelle_theorique": 0.903,
+    "moyenne_origine_theorique": -0.462,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": 1.187,
+      "parties": 32394,
+      "taux_victoire": 36.45
+     },
+     "pacte": {
+      "moyenne_nouvelle": 0.412,
+      "parties": 18710,
+      "taux_victoire": 23.53
+     },
+     "solitaires": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     }
+    },
+    "nouveau_bareme": [
+     5,
+     -1
+    ],
+    "parties": 51104,
+    "taux_par_cle": {
+     "Voleur": 31.72
+    },
+    "taux_victoire": 31.72,
+    "victoires": 16210
+   },
+   {
+    "ancien_bareme_origine": [
+     15,
+     -2
+    ],
+    "bareme_refuse": [
+     3,
+     0
+    ],
+    "cles": [
+     "Joueur de flûte"
+    ],
+    "ecart_a_plus_un": 0.049,
+    "famille": "solitaire",
+    "groupe": "Joueur de flûte",
+    "moyenne_nouvelle_theorique": 1.049,
+    "moyenne_origine_theorique": 3.944,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.068,
+      "parties": 41922,
+      "taux_victoire": 35.61
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 0.964,
+      "parties": 9493,
+      "taux_victoire": 32.13
+     }
+    },
+    "nouveau_bareme": [
+     3,
+     0
+    ],
+    "parties": 51415,
+    "taux_par_cle": {
+     "Joueur de flûte": 34.96
+    },
+    "taux_victoire": 34.96,
+    "victoires": 17977
+   },
+   {
+    "ancien_bareme_origine": [
+     12,
+     -2
+    ],
+    "bareme_refuse": [
+     9,
+     0
+    ],
+    "cles": [
+     "Loup-Garou Blanc"
+    ],
+    "ecart_a_plus_un": 0.002,
+    "famille": "solitaire",
+    "groupe": "Loup-Garou Blanc",
+    "moyenne_nouvelle_theorique": 1.002,
+    "moyenne_origine_theorique": -0.442,
+    "moyenne_par_famille": {
+     "base": {
+      "moyenne_nouvelle": null,
+      "parties": 0,
+      "taux_victoire": 0.0
+     },
+     "pacte": {
+      "moyenne_nouvelle": 1.031,
+      "parties": 44182,
+      "taux_victoire": 11.45
+     },
+     "solitaires": {
+      "moyenne_nouvelle": 0.867,
+      "parties": 9474,
+      "taux_victoire": 9.64
+     }
+    },
+    "nouveau_bareme": [
+     9,
+     0
+    ],
+    "parties": 53656,
+    "taux_par_cle": {
+     "Loup-Garou Blanc": 11.13
+    },
+    "taux_victoire": 11.13,
+    "victoires": 5973
+   },
+   {
+    "bareme_outre_victoire_converti": 6,
+    "bareme_refuse": [
+     1,
+     -2
+    ],
+    "cles": [
+     "Ange"
+    ],
+    "ecart_a_plus_un": -0.093,
+    "famille": "ange",
+    "groupe": "Ange",
+    "moyenne_nouvelle_theorique": 0.907,
+    "note": "La ligne Ange (+13 / -4) s'applique à toute la partie : +13 si l'objectif est réussi ; s'il devient Villageois : +6 en cas de victoire, -4 en cas de défaite. Réussir son objectif rapporte 13, contre 6 pour une victoire de Villageois.",
+    "nouveau_bareme": [
+     13,
+     -4
+    ],
+    "parties": 56364,
+    "taux_victoire": 37.11,
+    "victoires": 20918
+   }
+  ],
+  "parties": 140000
+ },
+ "diagnostic_classique": {
+  "compositions": 27,
+  "loup_garou": {
+   "moyenne": 2.6428125,
+   "parties": 640000,
+   "points": 1691400,
+   "taux_victoire": 91.0703125,
+   "victoires": 582850
+  },
+  "parties": 135000,
+  "villageois": {
+   "moyenne": -0.3483824773413897,
+   "parties": 1655000,
+   "points": -576573,
+   "taux_victoire": 9.30882175226586,
+   "victoires": 154061
+  }
+ },
+ "graines": {
+  "calibrage": {
+   "base": 20270210,
+   "formule": "graine(partie i de la composition n) = base + 100000 * n + i"
+  },
+  "validation": {
+   "base": 20270320,
+   "formule": "graine(partie i de la composition n) = base + 100000 * n + i"
+  }
+ },
+ "proposition_par_famille": {
+  "base": {
+   "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+    "bareme_compromis": [
+     3,
+     -1
+    ],
+    "bareme_famille": [
+     3,
+     -3
+    ],
+    "parties": 327170,
+    "taux_victoire": 66.01
+   },
+   "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     5,
+     -1
+    ],
+    "parties": 216051,
+    "taux_victoire": 34.48
+   },
+   "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+    "bareme_compromis": [
+     5,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -3
+    ],
+    "parties": 327553,
+    "taux_victoire": 36.83
+   },
+   "Village (simple)": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     5,
+     -1
+    ],
+    "parties": 548094,
+    "taux_victoire": 32.08
+   },
+   "Voleur qui garde sa carte": {
+    "bareme_compromis": [
+     5,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -3
+    ],
+    "parties": 32394,
+    "taux_victoire": 36.45
+   }
+  },
+  "pacte": {
+   "Chien-Loup resté villageois": {
+    "bareme_compromis": [
+     7,
+     -1
+    ],
+    "bareme_famille": [
+     7,
+     -1
+    ],
+    "parties": 20212,
+    "taux_victoire": 25.52
+   },
+   "Enfant Sauvage non transformé": {
+    "bareme_compromis": [
+     8,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -1
+    ],
+    "parties": 23249,
+    "taux_victoire": 21.91
+   },
+   "Joueur de flûte": {
+    "bareme_compromis": [
+     3,
+     0
+    ],
+    "bareme_famille": [
+     3,
+     0
+    ],
+    "parties": 41922,
+    "taux_victoire": 35.61
+   },
+   "Loup-Garou (transformé : changement de camp ou infection)": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     6,
+     -1
+    ],
+    "parties": 79048,
+    "taux_victoire": 28.17
+   },
+   "Loup-Garou Blanc": {
+    "bareme_compromis": [
+     9,
+     0
+    ],
+    "bareme_famille": [
+     24,
+     -2
+    ],
+    "parties": 44182,
+    "taux_victoire": 11.45
+   },
+   "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+    "bareme_compromis": [
+     3,
+     -1
+    ],
+    "bareme_famille": [
+     7,
+     -1
+    ],
+    "parties": 212903,
+    "taux_victoire": 26.39
+   },
+   "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -1
+    ],
+    "parties": 163350,
+    "taux_victoire": 22.12
+   },
+   "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+    "bareme_compromis": [
+     5,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -1
+    ],
+    "parties": 192698,
+    "taux_victoire": 22.49
+   },
+   "Village (simple)": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -1
+    ],
+    "parties": 246608,
+    "taux_victoire": 21.12
+   },
+   "Voleur qui garde sa carte": {
+    "bareme_compromis": [
+     5,
+     -1
+    ],
+    "bareme_famille": [
+     7,
+     -1
+    ],
+    "parties": 18710,
+    "taux_victoire": 23.53
+   }
+  },
+  "solitaires": {
+   "Joueur de flûte": {
+    "bareme_compromis": [
+     3,
+     0
+    ],
+    "bareme_famille": [
+     3,
+     0
+    ],
+    "parties": 9493,
+    "taux_victoire": 32.13
+   },
+   "Loup-Garou Blanc": {
+    "bareme_compromis": [
+     9,
+     0
+    ],
+    "bareme_famille": [
+     29,
+     -2
+    ],
+    "parties": 9474,
+    "taux_victoire": 9.64
+   },
+   "Loups-Garous (Loup-Garou, Grand Méchant Loup, Infect Père des Loups)": {
+    "bareme_compromis": [
+     3,
+     -1
+    ],
+    "bareme_famille": [
+     8,
+     -1
+    ],
+    "parties": 23376,
+    "taux_victoire": 8.23
+   },
+   "Rôles du village : Petite Fille, Ancien, Idiot du Village, Renard": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     6,
+     -2
+    ],
+    "parties": 8876,
+    "taux_victoire": 38.26
+   },
+   "Rôles du village : Voyante, Sorcière, Chasseur, Cupidon, Salvateur": {
+    "bareme_compromis": [
+     5,
+     -1
+    ],
+    "bareme_famille": [
+     6,
+     -2
+    ],
+    "parties": 42190,
+    "taux_victoire": 37.37
+   },
+   "Village (simple)": {
+    "bareme_compromis": [
+     6,
+     -1
+    ],
+    "bareme_famille": [
+     6,
+     -2
+    ],
+    "parties": 37249,
+    "taux_victoire": 37.58
+   }
+  }
+ },
+ "roles_19": [
+  {
+   "bareme_effectif": "+6 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.975,
+   "moyenne_validation": 0.968,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.159,
+     "parties": 585742,
+     "taux_victoire": 29.26
+    },
+    "pacte": {
+     "moyenne": 0.475,
+     "parties": 273556,
+     "taux_victoire": 19.94
+    },
+    "solitaires": {
+     "moyenne": 1.545,
+     "parties": 40000,
+     "taux_victoire": 35.25
+    }
+   },
+   "parties_validation": 899298,
+   "role": "Villageois",
+   "taux_victoire_validation": 26.69
+  },
+  {
+   "bareme_effectif": "+5 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.884,
+   "moyenne_validation": 0.887,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.185,
+     "parties": 72608,
+     "taux_victoire": 33.54
+    },
+    "pacte": {
+     "moyenne": 0.351,
+     "parties": 46229,
+     "taux_victoire": 20.9
+    },
+    "solitaires": {
+     "moyenne": 1.205,
+     "parties": 10000,
+     "taux_victoire": 35.44
+    }
+   },
+   "parties_validation": 128837,
+   "role": "Voyante",
+   "taux_victoire_validation": 29.15
+  },
+  {
+   "bareme_effectif": "+5 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.861,
+   "moyenne_validation": 0.863,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.152,
+     "parties": 72134,
+     "taux_victoire": 33.2
+    },
+    "pacte": {
+     "moyenne": 0.341,
+     "parties": 46256,
+     "taux_victoire": 20.83
+    },
+    "solitaires": {
+     "moyenne": 1.192,
+     "parties": 10000,
+     "taux_victoire": 35.32
+    }
+   },
+   "parties_validation": 128390,
+   "role": "Sorcière",
+   "taux_victoire_validation": 28.91
+  },
+  {
+   "bareme_effectif": "+5 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.911,
+   "moyenne_validation": 0.908,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.164,
+     "parties": 72386,
+     "taux_victoire": 33.12
+    },
+    "pacte": {
+     "moyenne": 0.392,
+     "parties": 41316,
+     "taux_victoire": 21.44
+    },
+    "solitaires": {
+     "moyenne": 1.186,
+     "parties": 10000,
+     "taux_victoire": 35.39
+    }
+   },
+   "parties_validation": 123702,
+   "role": "Chasseur",
+   "taux_victoire_validation": 29.4
+  },
+  {
+   "bareme_effectif": "+5 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.87,
+   "moyenne_validation": 0.867,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.126,
+     "parties": 72479,
+     "taux_victoire": 32.52
+    },
+    "pacte": {
+     "moyenne": 0.371,
+     "parties": 41250,
+     "taux_victoire": 21.15
+    },
+    "solitaires": {
+     "moyenne": 1.202,
+     "parties": 5000,
+     "taux_victoire": 34.62
+    }
+   },
+   "parties_validation": 118729,
+   "role": "Cupidon",
+   "taux_victoire_validation": 28.66
+  },
+  {
+   "bareme_effectif": "+5 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.84,
+   "moyenne_validation": 0.837,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.073,
+     "parties": 67662,
+     "taux_victoire": 32.36
+    },
+    "pacte": {
+     "moyenne": 0.363,
+     "parties": 41310,
+     "taux_victoire": 20.99
+    },
+    "solitaires": {
+     "moyenne": 1.198,
+     "parties": 10000,
+     "taux_victoire": 35.47
+    }
+   },
+   "parties_validation": 118972,
+   "role": "Salvateur",
+   "taux_victoire_validation": 28.67
+  },
+  {
+   "bareme_effectif": "+6 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.956,
+   "moyenne_validation": 0.958,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.245,
+     "parties": 54696,
+     "taux_victoire": 30.63
+    },
+    "pacte": {
+     "moyenne": 0.576,
+     "parties": 41184,
+     "taux_victoire": 21.23
+    },
+    "solitaires": null
+   },
+   "parties_validation": 95880,
+   "role": "Petite Fille",
+   "taux_victoire_validation": 26.59
+  },
+  {
+   "bareme_effectif": "+6 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 1.06,
+   "moyenne_validation": 1.056,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.407,
+     "parties": 67248,
+     "taux_victoire": 32.52
+    },
+    "pacte": {
+     "moyenne": 0.496,
+     "parties": 46484,
+     "taux_victoire": 20.24
+    },
+    "solitaires": {
+     "moyenne": 1.55,
+     "parties": 5000,
+     "taux_victoire": 34.44
+    }
+   },
+   "parties_validation": 118732,
+   "role": "Ancien",
+   "taux_victoire_validation": 27.8
+  },
+  {
+   "bareme_effectif": "+6 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.957,
+   "moyenne_validation": 0.954,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.266,
+     "parties": 54693,
+     "taux_victoire": 30.78
+    },
+    "pacte": {
+     "moyenne": 0.522,
+     "parties": 46418,
+     "taux_victoire": 20.6
+    },
+    "solitaires": {
+     "moyenne": 1.548,
+     "parties": 5000,
+     "taux_victoire": 34.26
+    }
+   },
+   "parties_validation": 106111,
+   "role": "Idiot du Village",
+   "taux_victoire_validation": 26.49
+  },
+  {
+   "bareme_effectif": "+6 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.966,
+   "moyenne_validation": 0.959,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.321,
+     "parties": 54639,
+     "taux_victoire": 31.27
+    },
+    "pacte": {
+     "moyenne": 0.532,
+     "parties": 46283,
+     "taux_victoire": 20.69
+    },
+    "solitaires": null
+   },
+   "parties_validation": 100922,
+   "role": "Renard",
+   "taux_victoire_validation": 26.42
+  },
+  {
+   "bareme_effectif": "+5 / -1 s'il garde sa carte ; barème de la carte prise (+3 / -1 pour la carte Loup-Garou ; +6 / -1 s'il est infecté après avoir gardé sa carte)",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.945,
+   "moyenne_validation": 0.946,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.229,
+     "parties": 75000,
+     "taux_victoire": 35.99
+    },
+    "pacte": {
+     "moyenne": 0.474,
+     "parties": 45000,
+     "taux_victoire": 22.16
+    },
+    "solitaires": null
+   },
+   "parties_validation": 120000,
+   "role": "Voleur",
+   "taux_victoire_validation": 30.8
+  },
+  {
+   "bareme_effectif": "+7 / -1 resté villageois ; +6 / -1 devenu Loup-Garou",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.934,
+   "moyenne_validation": 0.931,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 0.931,
+     "parties": 46238,
+     "taux_victoire": 24.84
+    },
+    "solitaires": null
+   },
+   "parties_validation": 46238,
+   "role": "Chien-Loup",
+   "taux_victoire_validation": 24.84
+  },
+  {
+   "bareme_effectif": "+8 / -1 non transformé ; +6 / -1 transformé",
+   "hors_zone": false,
+   "moyenne_calibrage": 1.032,
+   "moyenne_validation": 1.032,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 1.032,
+     "parties": 46457,
+     "taux_victoire": 24.89
+    },
+    "solitaires": null
+   },
+   "parties_validation": 46457,
+   "role": "Enfant Sauvage",
+   "taux_victoire_validation": 24.89
+  },
+  {
+   "bareme_effectif": "+3 / -1",
+   "hors_zone": false,
+   "moyenne_calibrage": 1.13,
+   "moyenne_validation": 1.135,
+   "par_famille": {
+    "base": {
+     "moyenne": 1.645,
+     "parties": 350713,
+     "taux_victoire": 60.59
+    },
+    "pacte": {
+     "moyenne": 0.094,
+     "parties": 130196,
+     "taux_victoire": 25.41
+    },
+    "solitaires": {
+     "moyenne": -0.605,
+     "parties": 25000,
+     "taux_victoire": 7.76
+    }
+   },
+   "parties_validation": 505909,
+   "role": "Loup-Garou",
+   "taux_victoire_validation": 48.93
+  },
+  {
+   "bareme_effectif": "+3 / -1",
+   "hors_zone": true,
+   "moyenne_calibrage": 0.036,
+   "moyenne_validation": 0.032,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 0.032,
+     "parties": 46223,
+     "taux_victoire": 23.54
+    },
+    "solitaires": null
+   },
+   "parties_validation": 46223,
+   "role": "Grand Méchant Loup",
+   "taux_victoire_validation": 23.54
+  },
+  {
+   "bareme_effectif": "+3 / -1",
+   "hors_zone": true,
+   "moyenne_calibrage": 0.028,
+   "moyenne_validation": 0.033,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 0.033,
+     "parties": 46319,
+     "taux_victoire": 23.77
+    },
+    "solitaires": null
+   },
+   "parties_validation": 46319,
+   "role": "Infect Père des Loups",
+   "taux_victoire_validation": 23.77
+  },
+  {
+   "bareme_effectif": "+3 / 0",
+   "hors_zone": false,
+   "moyenne_calibrage": 1.01,
+   "moyenne_validation": 1.016,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 1.038,
+     "parties": 46475,
+     "taux_victoire": 33.7
+    },
+    "solitaires": {
+     "moyenne": 0.912,
+     "parties": 10000,
+     "taux_victoire": 30.39
+    }
+   },
+   "parties_validation": 56475,
+   "role": "Joueur de flûte",
+   "taux_victoire_validation": 33.11
+  },
+  {
+   "bareme_effectif": "+9 / 0",
+   "hors_zone": false,
+   "moyenne_calibrage": 1.035,
+   "moyenne_validation": 1.021,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 1.041,
+     "parties": 46448,
+     "taux_victoire": 10.73
+    },
+    "solitaires": {
+     "moyenne": 0.927,
+     "parties": 10000,
+     "taux_victoire": 9.48
+    }
+   },
+   "parties_validation": 56448,
+   "role": "Loup-Garou Blanc",
+   "taux_victoire_validation": 10.51
+  },
+  {
+   "bareme_effectif": "+13 objectif ; +6 / -4 après transformation",
+   "hors_zone": false,
+   "moyenne_calibrage": 0.907,
+   "moyenne_validation": 0.904,
+   "par_famille": {
+    "base": null,
+    "pacte": {
+     "moyenne": 0.617,
+     "parties": 46358,
+     "taux_victoire": 34.3
+    },
+    "solitaires": {
+     "moyenne": 2.231,
+     "parties": 10000,
+     "taux_victoire": 50.16
+    }
+   },
+   "parties_validation": 56358,
+   "role": "Ange",
+   "taux_victoire_validation": 37.11
+  }
+ ],
+ "transitions": {
+  "Chien-Loup": {
+   "branches": [
+    {
+     "bareme": "+7 / -1",
+     "cle": "Chien-Loup",
+     "moyenne": 1.027115289460663,
+     "parties": 20210,
+     "points": 20758,
+     "taux_victoire": 25.338941118258287,
+     "victoires": 5121
+    },
+    {
+     "bareme": "+6 / -1",
+     "cle": "Loup-Garou (transformé)",
+     "moyenne": 0.9546274699643533,
+     "parties": 22723,
+     "points": 21692,
+     "taux_victoire": 27.92324957091933,
+     "victoires": 6345
+    },
+    {
+     "bareme": "+30 / 0",
+     "cle": "Amoureux (couple)",
+     "moyenne": 0.1815431164901664,
+     "parties": 3305,
+     "points": 600,
+     "taux_victoire": 0.6051437216338881,
+     "victoires": 20
+    }
+   ],
+   "total": {
+    "moyenne": 0.9310523811583546,
+    "parties": 46238,
+    "taux_victoire": 24.84103983736321,
+    "victoires": 11486
+   }
+  },
+  "Enfant Sauvage": {
+   "branches": [
+    {
+     "bareme": "+8 / -1",
+     "cle": "Enfant Sauvage",
+     "moyenne": 0.9684538434538434,
+     "parties": 22792,
+     "points": 22073,
+     "taux_victoire": 21.871709371709372,
+     "victoires": 4985
+    },
+    {
+     "bareme": "+6 / -1",
+     "cle": "Loup-Garou (transformé)",
+     "moyenne": 1.2475431477044931,
+     "parties": 20453,
+     "points": 25516,
+     "taux_victoire": 32.10775925292133,
+     "victoires": 6567
+    },
+    {
+     "bareme": "+30 / 0",
+     "cle": "Amoureux (couple)",
+     "moyenne": 0.11207970112079702,
+     "parties": 3212,
+     "points": 360,
+     "taux_victoire": 0.37359900373599003,
+     "victoires": 12
+    }
+   ],
+   "total": {
+    "moyenne": 1.032115719913038,
+    "parties": 46457,
+    "taux_victoire": 24.89183546074865,
+    "victoires": 11564
+   }
+  }
+ },
+ "validation": {
+  "diagnostic_classique": {
+   "amoureux_types": {},
+   "duree_moyenne_nuits": 7.17,
+   "evenements": {},
+   "parties": 135000,
+   "roles_finaux_bareme": {
+    "Loup-Garou": {
+     "parties": 640000,
+     "points_moyens": 2.643,
+     "taux_victoire": 91.07,
+     "victoires": 582850
+    },
+    "Villageois": {
+     "parties": 1655000,
+     "points_moyens": -0.348,
+     "taux_victoire": 9.31,
+     "victoires": 154061
+    }
+   },
+   "roles_initial": {
+    "Loup-Garou": {
+     "parties_jouees": 640000,
+     "points_moyens": 2.643,
+     "taux_survie": 59.43,
+     "taux_victoire": 91.07,
+     "victoires": 582850
+    },
+    "Villageois": {
+     "parties_jouees": 1655000,
+     "points_moyens": -0.348,
+     "taux_survie": 2.25,
+     "taux_victoire": 9.31,
+     "victoires": 154061
+    }
+   },
+   "roles_initial_par_bareme": {
+    "Loup-Garou": {
+     "Loup-Garou": {
+      "parties": 640000,
+      "taux_victoire": 91.07,
+      "victoires": 582850
+     }
+    },
+    "Villageois": {
+     "Villageois": {
+      "parties": 1655000,
+      "taux_victoire": 9.31,
+      "victoires": 154061
+     }
+    }
+   },
+   "taux_victoire_camps_joueurs": {
+    "Loups-Garous": {
+     "parties_jouees": 640000,
+     "points_moyens": 2.643,
+     "taux_victoire": 91.07,
+     "victoires": 582850
+    },
+    "Village": {
+     "parties_jouees": 1655000,
+     "points_moyens": -0.348,
+     "taux_victoire": 9.31,
+     "victoires": 154061
+    }
+   },
+   "transitions": {},
+   "victoires": {
+    "Loups-Garous": 116530,
+    "Village": 18470
+   }
+  },
+  "par_politique": {
+   "aleatoire": {
+    "amoureux_types": {
+     "camps opposés": {
+      "frequence_plus_30": 3.41,
+      "gains_plus_30": 810,
+      "parties": 23760,
+      "points_moyens": 1.023,
+      "taux_victoire": 3.41,
+      "victoires": 811,
+      "victoires_objectif_solitaire": 1
+     },
+     "même camp": {
+      "frequence_plus_30": 0.45,
+      "gains_plus_30": 200,
+      "parties": 44410,
+      "points_moyens": 0.136,
+      "taux_victoire": 0.46,
+      "victoires": 204,
+      "victoires_objectif_solitaire": 4
+     },
+     "solitaire": {
+      "frequence_plus_30": 2.05,
+      "gains_plus_30": 128,
+      "parties": 6252,
+      "points_moyens": 1.242,
+      "taux_victoire": 8.7,
+      "victoires": 544,
+      "victoires_objectif_solitaire": 416
+     }
+    },
+    "duree_moyenne_nuits": 8.48,
+    "evenements": {
+     "ancien_pouvoirs_perdus": 21130,
+     "chien_loup_loup": 7126,
+     "chien_loup_village": 6915,
+     "defaites_amoureux": 36642,
+     "flute_charme": 118832,
+     "infect_ancien_resiste": 784,
+     "infect_reussie": 13365,
+     "parties_avec_amoureux": 37211,
+     "renard_flaire_un_loup": 29134,
+     "renard_perd_son_pouvoir": 22464,
+     "salvateur_protege": 158789,
+     "solitaire_amoureux_gagne_Ange": 271,
+     "solitaire_amoureux_gagne_Joueur de flûte": 150,
+     "sorciere_empoisonne": 37062,
+     "sorciere_sauve": 33250,
+     "victoires_amoureux": 569,
+     "voleur_choisit_Ancien": 984,
+     "voleur_choisit_Ange": 303,
+     "voleur_choisit_Chasseur": 946,
+     "voleur_choisit_Chien-Loup": 295,
+     "voleur_choisit_Cupidon": 968,
+     "voleur_choisit_Enfant Sauvage": 300,
+     "voleur_choisit_Grand Méchant Loup": 371,
+     "voleur_choisit_Idiot du Village": 722,
+     "voleur_choisit_Infect Père des Loups": 376,
+     "voleur_choisit_Joueur de flûte": 280,
+     "voleur_choisit_Loup-Garou": 4388,
+     "voleur_choisit_Loup-Garou Blanc": 384,
+     "voleur_choisit_Petite Fille": 793,
+     "voleur_choisit_Renard": 760,
+     "voleur_choisit_Salvateur": 880,
+     "voleur_choisit_Sorcière": 932,
+     "voleur_choisit_Villageois": 6288,
+     "voleur_choisit_Voyante": 967,
+     "voleur_echange_oblige": 1775,
+     "voleur_garde_sa_carte": 19063
+    },
+    "parties": 40000,
+    "roles_finaux_bareme": {
+     "Amoureux (couple)": {
+      "parties": 74001,
+      "points_moyens": 0.461,
+      "taux_victoire": 1.54,
+      "victoires": 1138
+     },
+     "Ancien": {
+      "parties": 33884,
+      "points_moyens": 1.166,
+      "taux_victoire": 30.94,
+      "victoires": 10484
+     },
+     "Ange": {
+      "parties": 1857,
+      "points_moyens": 13.0,
+      "taux_victoire": 100.0,
+      "victoires": 1857
+     },
+     "Ange (objectif manqué)": {
+      "parties": 11166,
+      "points_moyens": -1.386,
+      "taux_victoire": 26.14,
+      "victoires": 2919
+     },
+     "Chasseur": {
+      "parties": 33196,
+      "points_moyens": 0.87,
+      "taux_victoire": 31.17,
+      "victoires": 10346
+     },
+     "Chien-Loup": {
+      "parties": 5893,
+      "points_moyens": 1.099,
+      "taux_victoire": 26.23,
+      "victoires": 1546
+     },
+     "Cupidon": {
+      "parties": 32844,
+      "points_moyens": 0.859,
+      "taux_victoire": 30.98,
+      "victoires": 10175
+     },
+     "Enfant Sauvage": {
+      "parties": 6801,
+      "points_moyens": 1.025,
+      "taux_victoire": 22.5,
+      "victoires": 1530
+     },
+     "Grand Méchant Loup": {
+      "parties": 12956,
+      "points_moyens": 0.003,
+      "taux_victoire": 25.08,
+      "victoires": 3250
+     },
+     "Idiot du Village": {
+      "parties": 29272,
+      "points_moyens": 1.035,
+      "taux_victoire": 29.07,
+      "victoires": 8510
+     },
+     "Infect Père des Loups": {
+      "parties": 13086,
+      "points_moyens": 0.016,
+      "taux_victoire": 25.4,
+      "victoires": 3324
+     },
+     "Joueur de flûte": {
+      "parties": 12479,
+      "points_moyens": 1.088,
+      "taux_victoire": 36.28,
+      "victoires": 4527
+     },
+     "Loup-Garou": {
+      "parties": 146585,
+      "points_moyens": 1.232,
+      "taux_victoire": 55.79,
+      "victoires": 81777
+     },
+     "Loup-Garou (transformé)": {
+      "parties": 23656,
+      "points_moyens": 0.969,
+      "taux_victoire": 28.12,
+      "victoires": 6653
+     },
+     "Loup-Garou Blanc": {
+      "parties": 13054,
+      "points_moyens": 1.001,
+      "taux_victoire": 11.12,
+      "victoires": 1452
+     },
+     "Petite Fille": {
+      "parties": 29365,
+      "points_moyens": 1.029,
+      "taux_victoire": 28.98,
+      "victoires": 8510
+     },
+     "Renard": {
+      "parties": 29311,
+      "points_moyens": 1.065,
+      "taux_victoire": 29.5,
+      "victoires": 8646
+     },
+     "Salvateur": {
+      "parties": 33092,
+      "points_moyens": 0.849,
+      "taux_victoire": 30.82,
+      "victoires": 10200
+     },
+     "Sorcière": {
+      "parties": 33065,
+      "points_moyens": 0.878,
+      "taux_victoire": 31.3,
+      "victoires": 10349
+     },
+     "Villageois": {
+      "parties": 259213,
+      "points_moyens": 1.004,
+      "taux_victoire": 28.62,
+      "victoires": 74196
+     },
+     "Voleur": {
+      "parties": 17042,
+      "points_moyens": 0.912,
+      "taux_victoire": 31.87,
+      "victoires": 5431
+     },
+     "Voyante": {
+      "parties": 33182,
+      "points_moyens": 0.895,
+      "taux_victoire": 31.59,
+      "victoires": 10482
+     }
+    },
+    "roles_initial": {
+     "Ancien": {
+      "parties_jouees": 36244,
+      "points_moyens": 1.086,
+      "taux_survie": 24.01,
+      "taux_victoire": 28.2,
+      "victoires": 10219
+     },
+     "Ange": {
+      "parties_jouees": 13786,
+      "points_moyens": 0.6,
+      "taux_survie": 18.79,
+      "taux_victoire": 34.37,
+      "victoires": 4738
+     },
+     "Chasseur": {
+      "parties_jouees": 36234,
+      "points_moyens": 0.823,
+      "taux_survie": 16.23,
+      "taux_victoire": 28.34,
+      "victoires": 10268
+     },
+     "Chien-Loup": {
+      "parties_jouees": 13746,
+      "points_moyens": 0.945,
+      "taux_survie": 30.38,
+      "taux_victoire": 24.87,
+      "victoires": 3419
+     },
+     "Cupidon": {
+      "parties_jouees": 36243,
+      "points_moyens": 0.804,
+      "taux_survie": 16.04,
+      "taux_victoire": 27.91,
+      "victoires": 10115
+     },
+     "Enfant Sauvage": {
+      "parties_jouees": 13819,
+      "points_moyens": 1.05,
+      "taux_survie": 31.96,
+      "taux_victoire": 24.97,
+      "victoires": 3451
+     },
+     "Grand Méchant Loup": {
+      "parties_jouees": 13741,
+      "points_moyens": 0.028,
+      "taux_survie": 29.23,
+      "taux_victoire": 23.08,
+      "victoires": 3172
+     },
+     "Idiot du Village": {
+      "parties_jouees": 32037,
+      "points_moyens": 0.968,
+      "taux_survie": 20.21,
+      "taux_victoire": 26.63,
+      "victoires": 8530
+     },
+     "Infect Père des Loups": {
+      "parties_jouees": 13773,
+      "points_moyens": 0.033,
+      "taux_survie": 29.11,
+      "taux_victoire": 23.61,
+      "victoires": 3252
+     },
+     "Joueur de flûte": {
+      "parties_jouees": 13825,
+      "points_moyens": 1.048,
+      "taux_survie": 46.02,
+      "taux_victoire": 33.99,
+      "victoires": 4699
+     },
+     "Loup-Garou": {
+      "parties_jouees": 155303,
+      "points_moyens": 1.218,
+      "taux_survie": 29.51,
+      "taux_victoire": 51.5,
+      "victoires": 79981
+     },
+     "Loup-Garou Blanc": {
+      "parties_jouees": 13816,
+      "points_moyens": 1.046,
+      "taux_survie": 38.62,
+      "taux_victoire": 10.61,
+      "victoires": 1466
+     },
+     "Petite Fille": {
+      "parties_jouees": 31960,
+      "points_moyens": 0.945,
+      "taux_survie": 15.91,
+      "taux_victoire": 26.48,
+      "victoires": 8464
+     },
+     "Renard": {
+      "parties_jouees": 31974,
+      "points_moyens": 1.007,
+      "taux_survie": 15.83,
+      "taux_victoire": 27.07,
+      "victoires": 8654
+     },
+     "Salvateur": {
+      "parties_jouees": 36324,
+      "points_moyens": 0.793,
+      "taux_survie": 16.57,
+      "taux_victoire": 27.95,
+      "victoires": 10152
+     },
+     "Sorcière": {
+      "parties_jouees": 36130,
+      "points_moyens": 0.823,
+      "taux_survie": 17.4,
+      "taux_victoire": 28.49,
+      "victoires": 10293
+     },
+     "Villageois": {
+      "parties_jouees": 279766,
+      "points_moyens": 0.941,
+      "taux_survie": 12.69,
+      "taux_victoire": 26.34,
+      "victoires": 73679
+     },
+     "Voleur": {
+      "parties_jouees": 40000,
+      "points_moyens": 0.952,
+      "taux_survie": 18.32,
+      "taux_victoire": 30.85,
+      "victoires": 12339
+     },
+     "Voyante": {
+      "parties_jouees": 36279,
+      "points_moyens": 0.854,
+      "taux_survie": 9.5,
+      "taux_victoire": 28.7,
+      "victoires": 10411
+     }
+    },
+    "roles_initial_par_bareme": {
+     "Ancien": {
+      "Amoureux (couple)": {
+       "parties": 3264,
+       "taux_victoire": 1.07,
+       "victoires": 35
+      },
+      "Ancien": {
+       "parties": 32980,
+       "taux_victoire": 30.88,
+       "victoires": 10184
+      }
+     },
+     "Ange": {
+      "Amoureux (couple)": {
+       "parties": 807,
+       "taux_victoire": 0.74,
+       "victoires": 6
+      },
+      "Ange": {
+       "parties": 1813,
+       "taux_victoire": 100.0,
+       "victoires": 1813
+      },
+      "Ange (objectif manqué)": {
+       "parties": 11166,
+       "taux_victoire": 26.14,
+       "victoires": 2919
+      }
+     },
+     "Chasseur": {
+      "Amoureux (couple)": {
+       "parties": 3238,
+       "taux_victoire": 1.36,
+       "victoires": 44
+      },
+      "Chasseur": {
+       "parties": 32358,
+       "taux_victoire": 31.14,
+       "victoires": 10075
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 638,
+       "taux_victoire": 23.35,
+       "victoires": 149
+      }
+     },
+     "Chien-Loup": {
+      "Amoureux (couple)": {
+       "parties": 1122,
+       "taux_victoire": 0.53,
+       "victoires": 6
+      },
+      "Chien-Loup": {
+       "parties": 5893,
+       "taux_victoire": 26.23,
+       "victoires": 1546
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6731,
+       "taux_victoire": 27.74,
+       "victoires": 1867
+      }
+     },
+     "Cupidon": {
+      "Amoureux (couple)": {
+       "parties": 3525,
+       "taux_victoire": 1.16,
+       "victoires": 41
+      },
+      "Cupidon": {
+       "parties": 31987,
+       "taux_victoire": 30.93,
+       "victoires": 9894
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 731,
+       "taux_victoire": 24.62,
+       "victoires": 180
+      }
+     },
+     "Enfant Sauvage": {
+      "Amoureux (couple)": {
+       "parties": 1043,
+       "taux_victoire": 0.58,
+       "victoires": 6
+      },
+      "Enfant Sauvage": {
+       "parties": 6645,
+       "taux_victoire": 22.5,
+       "victoires": 1495
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6131,
+       "taux_victoire": 31.81,
+       "victoires": 1950
+      }
+     },
+     "Grand Méchant Loup": {
+      "Amoureux (couple)": {
+       "parties": 1125,
+       "taux_victoire": 1.07,
+       "victoires": 12
+      },
+      "Grand Méchant Loup": {
+       "parties": 12616,
+       "taux_victoire": 25.05,
+       "victoires": 3160
+      }
+     },
+     "Idiot du Village": {
+      "Amoureux (couple)": {
+       "parties": 2738,
+       "taux_victoire": 0.95,
+       "victoires": 26
+      },
+      "Idiot du Village": {
+       "parties": 28619,
+       "taux_victoire": 29.1,
+       "victoires": 8328
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 680,
+       "taux_victoire": 25.88,
+       "victoires": 176
+      }
+     },
+     "Infect Père des Loups": {
+      "Amoureux (couple)": {
+       "parties": 1038,
+       "taux_victoire": 0.67,
+       "victoires": 7
+      },
+      "Infect Père des Loups": {
+       "parties": 12735,
+       "taux_victoire": 25.48,
+       "victoires": 3245
+      }
+     },
+     "Joueur de flûte": {
+      "Amoureux (couple)": {
+       "parties": 917,
+       "taux_victoire": 0.0,
+       "victoires": 0
+      },
+      "Joueur de flûte": {
+       "parties": 12236,
+       "taux_victoire": 36.23,
+       "victoires": 4433
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 672,
+       "taux_victoire": 39.58,
+       "victoires": 266
+      }
+     },
+     "Loup-Garou": {
+      "Amoureux (couple)": {
+       "parties": 12924,
+       "taux_victoire": 3.46,
+       "victoires": 447
+      },
+      "Loup-Garou": {
+       "parties": 142379,
+       "taux_victoire": 55.86,
+       "victoires": 79534
+      }
+     },
+     "Loup-Garou Blanc": {
+      "Amoureux (couple)": {
+       "parties": 1114,
+       "taux_victoire": 5.39,
+       "victoires": 60
+      },
+      "Loup-Garou Blanc": {
+       "parties": 12702,
+       "taux_victoire": 11.07,
+       "victoires": 1406
+      }
+     },
+     "Petite Fille": {
+      "Amoureux (couple)": {
+       "parties": 2641,
+       "taux_victoire": 0.45,
+       "victoires": 12
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 655,
+       "taux_victoire": 22.44,
+       "victoires": 147
+      },
+      "Petite Fille": {
+       "parties": 28664,
+       "taux_victoire": 28.97,
+       "victoires": 8305
+      }
+     },
+     "Renard": {
+      "Amoureux (couple)": {
+       "parties": 2616,
+       "taux_victoire": 1.61,
+       "victoires": 42
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 717,
+       "taux_victoire": 22.87,
+       "victoires": 164
+      },
+      "Renard": {
+       "parties": 28641,
+       "taux_victoire": 29.5,
+       "victoires": 8448
+      }
+     },
+     "Salvateur": {
+      "Amoureux (couple)": {
+       "parties": 3320,
+       "taux_victoire": 0.93,
+       "victoires": 31
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 695,
+       "taux_victoire": 23.45,
+       "victoires": 163
+      },
+      "Salvateur": {
+       "parties": 32309,
+       "taux_victoire": 30.82,
+       "victoires": 9958
+      }
+     },
+     "Sorcière": {
+      "Amoureux (couple)": {
+       "parties": 3180,
+       "taux_victoire": 0.97,
+       "victoires": 31
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 682,
+       "taux_victoire": 27.57,
+       "victoires": 188
+      },
+      "Sorcière": {
+       "parties": 32268,
+       "taux_victoire": 31.22,
+       "victoires": 10074
+      }
+     },
+     "Villageois": {
+      "Amoureux (couple)": {
+       "parties": 22458,
+       "taux_victoire": 0.96,
+       "victoires": 215
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 4067,
+       "taux_victoire": 26.6,
+       "victoires": 1082
+      },
+      "Villageois": {
+       "parties": 253241,
+       "taux_victoire": 28.58,
+       "victoires": 72382
+      }
+     },
+     "Voleur": {
+      "Amoureux (couple)": {
+       "parties": 3638,
+       "taux_victoire": 1.7,
+       "victoires": 62
+      },
+      "Ancien": {
+       "parties": 904,
+       "taux_victoire": 33.19,
+       "victoires": 300
+      },
+      "Ange": {
+       "parties": 44,
+       "taux_victoire": 100.0,
+       "victoires": 44
+      },
+      "Chasseur": {
+       "parties": 838,
+       "taux_victoire": 32.34,
+       "victoires": 271
+      },
+      "Cupidon": {
+       "parties": 857,
+       "taux_victoire": 32.79,
+       "victoires": 281
+      },
+      "Enfant Sauvage": {
+       "parties": 156,
+       "taux_victoire": 22.44,
+       "victoires": 35
+      },
+      "Grand Méchant Loup": {
+       "parties": 340,
+       "taux_victoire": 26.47,
+       "victoires": 90
+      },
+      "Idiot du Village": {
+       "parties": 653,
+       "taux_victoire": 27.87,
+       "victoires": 182
+      },
+      "Infect Père des Loups": {
+       "parties": 351,
+       "taux_victoire": 22.51,
+       "victoires": 79
+      },
+      "Joueur de flûte": {
+       "parties": 243,
+       "taux_victoire": 38.68,
+       "victoires": 94
+      },
+      "Loup-Garou": {
+       "parties": 4206,
+       "taux_victoire": 53.33,
+       "victoires": 2243
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 588,
+       "taux_victoire": 23.47,
+       "victoires": 138
+      },
+      "Loup-Garou Blanc": {
+       "parties": 352,
+       "taux_victoire": 13.07,
+       "victoires": 46
+      },
+      "Petite Fille": {
+       "parties": 701,
+       "taux_victoire": 29.24,
+       "victoires": 205
+      },
+      "Renard": {
+       "parties": 670,
+       "taux_victoire": 29.55,
+       "victoires": 198
+      },
+      "Salvateur": {
+       "parties": 783,
+       "taux_victoire": 30.91,
+       "victoires": 242
+      },
+      "Sorcière": {
+       "parties": 797,
+       "taux_victoire": 34.5,
+       "victoires": 275
+      },
+      "Villageois": {
+       "parties": 5972,
+       "taux_victoire": 30.38,
+       "victoires": 1814
+      },
+      "Voleur": {
+       "parties": 17042,
+       "taux_victoire": 31.87,
+       "victoires": 5431
+      },
+      "Voyante": {
+       "parties": 865,
+       "taux_victoire": 35.72,
+       "victoires": 309
+      }
+     },
+     "Voyante": {
+      "Amoureux (couple)": {
+       "parties": 3293,
+       "taux_victoire": 1.67,
+       "victoires": 55
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 669,
+       "taux_victoire": 27.35,
+       "victoires": 183
+      },
+      "Voyante": {
+       "parties": 32317,
+       "taux_victoire": 31.48,
+       "victoires": 10173
+      }
+     }
+    },
+    "taux_victoire_camps_joueurs": {
+     "Couple": {
+      "parties_jouees": 74422,
+      "points_moyens": 0.512,
+      "taux_victoire": 2.09,
+      "victoires": 1559
+     },
+     "Loups-Garous": {
+      "parties_jouees": 197005,
+      "points_moyens": 1.03,
+      "taux_victoire": 48.33,
+      "victoires": 95213
+     },
+     "Solitaire": {
+      "parties_jouees": 26969,
+      "points_moyens": 1.736,
+      "taux_victoire": 27.49,
+      "victoires": 7415
+     },
+     "Village": {
+      "parties_jouees": 586604,
+      "points_moyens": 0.937,
+      "taux_victoire": 29.51,
+      "victoires": 173115
+     }
+    },
+    "transitions": {
+     "Chien-Loup → Loup-Garou": {
+      "parties": 7334,
+      "points_moyens": 0.876,
+      "taux_survie": 31.31,
+      "taux_victoire": 25.5,
+      "victoires": 1870
+     },
+     "Chien-Loup → Villageois": {
+      "parties": 6412,
+      "points_moyens": 1.024,
+      "taux_survie": 29.32,
+      "taux_victoire": 24.16,
+      "victoires": 1549
+     },
+     "Enfant Sauvage → Loup-Garou": {
+      "parties": 6493,
+      "points_moyens": 1.186,
+      "taux_survie": 36.42,
+      "taux_victoire": 30.12,
+      "victoires": 1956
+     },
+     "Enfant Sauvage → reste Enfant Sauvage": {
+      "parties": 7326,
+      "points_moyens": 0.93,
+      "taux_survie": 28.01,
+      "taux_victoire": 20.41,
+      "victoires": 1495
+     },
+     "Voleur → Ancien": {
+      "parties": 984,
+      "points_moyens": 1.337,
+      "taux_survie": 23.98,
+      "taux_victoire": 30.89,
+      "victoires": 304
+     },
+     "Voleur → Ange": {
+      "parties": 303,
+      "points_moyens": 2.739,
+      "taux_survie": 17.49,
+      "taux_victoire": 37.95,
+      "victoires": 115
+     },
+     "Voleur → Chasseur": {
+      "parties": 946,
+      "points_moyens": 0.913,
+      "taux_survie": 15.22,
+      "taux_victoire": 29.39,
+      "victoires": 278
+     },
+     "Voleur → Chien-Loup": {
+      "parties": 295,
+      "points_moyens": 0.146,
+      "taux_survie": 28.14,
+      "taux_victoire": 19.66,
+      "victoires": 58
+     },
+     "Voleur → Cupidon": {
+      "parties": 968,
+      "points_moyens": 0.89,
+      "taux_survie": 19.21,
+      "taux_victoire": 29.44,
+      "victoires": 285
+     },
+     "Voleur → Enfant Sauvage": {
+      "parties": 300,
+      "points_moyens": 0.567,
+      "taux_survie": 31.33,
+      "taux_victoire": 22.33,
+      "victoires": 67
+     },
+     "Voleur → Grand Méchant Loup": {
+      "parties": 371,
+      "points_moyens": 0.054,
+      "taux_survie": 31.81,
+      "taux_victoire": 24.26,
+      "victoires": 90
+     },
+     "Voleur → Idiot du Village": {
+      "parties": 722,
+      "points_moyens": 0.855,
+      "taux_survie": 19.81,
+      "taux_victoire": 25.35,
+      "victoires": 183
+     },
+     "Voleur → Infect Père des Loups": {
+      "parties": 376,
+      "points_moyens": -0.093,
+      "taux_survie": 34.57,
+      "taux_victoire": 21.01,
+      "victoires": 79
+     },
+     "Voleur → Joueur de flûte": {
+      "parties": 280,
+      "points_moyens": 1.121,
+      "taux_survie": 48.93,
+      "taux_victoire": 36.07,
+      "victoires": 101
+     },
+     "Voleur → Loup-Garou": {
+      "parties": 4388,
+      "points_moyens": 1.205,
+      "taux_survie": 29.03,
+      "taux_victoire": 50.11,
+      "victoires": 2199
+     },
+     "Voleur → Loup-Garou Blanc": {
+      "parties": 384,
+      "points_moyens": 1.234,
+      "taux_survie": 40.36,
+      "taux_victoire": 12.5,
+      "victoires": 48
+     },
+     "Voleur → Petite Fille": {
+      "parties": 793,
+      "points_moyens": 0.962,
+      "taux_survie": 17.65,
+      "taux_victoire": 26.23,
+      "victoires": 208
+     },
+     "Voleur → Renard": {
+      "parties": 760,
+      "points_moyens": 1.075,
+      "taux_survie": 16.45,
+      "taux_victoire": 26.97,
+      "victoires": 205
+     },
+     "Voleur → Salvateur": {
+      "parties": 880,
+      "points_moyens": 0.781,
+      "taux_survie": 16.25,
+      "taux_victoire": 28.18,
+      "victoires": 248
+     },
+     "Voleur → Sorcière": {
+      "parties": 932,
+      "points_moyens": 1.03,
+      "taux_survie": 17.27,
+      "taux_victoire": 30.36,
+      "victoires": 283
+     },
+     "Voleur → Villageois": {
+      "parties": 6288,
+      "points_moyens": 1.056,
+      "taux_survie": 13.72,
+      "taux_victoire": 27.74,
+      "victoires": 1744
+     },
+     "Voleur → Voyante": {
+      "parties": 967,
+      "points_moyens": 1.173,
+      "taux_survie": 11.07,
+      "taux_victoire": 32.99,
+      "victoires": 319
+     },
+     "Voleur → garde sa carte": {
+      "parties": 19063,
+      "points_moyens": 0.856,
+      "taux_survie": 15.92,
+      "taux_victoire": 28.98,
+      "victoires": 5525
+     }
+    },
+    "victoires": {
+     "Amoureux": 569,
+     "Ange": 1857,
+     "Joueur de flûte": 4527,
+     "Loup-Garou Blanc": 1452,
+     "Loups-Garous": 19209,
+     "Village": 12386
+    }
+   },
+   "echange": {
+    "amoureux_types": {
+     "camps opposés": {
+      "frequence_plus_30": 3.49,
+      "gains_plus_30": 850,
+      "parties": 24344,
+      "points_moyens": 1.049,
+      "taux_victoire": 3.5,
+      "victoires": 852,
+      "victoires_objectif_solitaire": 2
+     },
+     "même camp": {
+      "frequence_plus_30": 0.55,
+      "gains_plus_30": 250,
+      "parties": 45432,
+      "points_moyens": 0.167,
+      "taux_victoire": 0.57,
+      "victoires": 260,
+      "victoires_objectif_solitaire": 10
+     },
+     "solitaire": {
+      "frequence_plus_30": 1.87,
+      "gains_plus_30": 120,
+      "parties": 6420,
+      "points_moyens": 1.165,
+      "taux_victoire": 8.15,
+      "victoires": 523,
+      "victoires_objectif_solitaire": 403
+     }
+    },
+    "duree_moyenne_nuits": 8.47,
+    "evenements": {
+     "ancien_pouvoirs_perdus": 21872,
+     "chien_loup_loup": 7144,
+     "chien_loup_village": 7217,
+     "defaites_amoureux": 37488,
+     "flute_charme": 118936,
+     "infect_ancien_resiste": 790,
+     "infect_reussie": 13614,
+     "parties_avec_amoureux": 38098,
+     "renard_flaire_un_loup": 30228,
+     "renard_perd_son_pouvoir": 22663,
+     "salvateur_protege": 161492,
+     "solitaire_amoureux_gagne_Ange": 273,
+     "solitaire_amoureux_gagne_Joueur de flûte": 142,
+     "sorciere_empoisonne": 38052,
+     "sorciere_sauve": 33981,
+     "victoires_amoureux": 610,
+     "voleur_choisit_Ancien": 1950,
+     "voleur_choisit_Ange": 626,
+     "voleur_choisit_Chasseur": 1843,
+     "voleur_choisit_Chien-Loup": 615,
+     "voleur_choisit_Cupidon": 1855,
+     "voleur_choisit_Enfant Sauvage": 602,
+     "voleur_choisit_Grand Méchant Loup": 597,
+     "voleur_choisit_Idiot du Village": 1484,
+     "voleur_choisit_Infect Père des Loups": 631,
+     "voleur_choisit_Joueur de flûte": 584,
+     "voleur_choisit_Loup-Garou": 7258,
+     "voleur_choisit_Loup-Garou Blanc": 640,
+     "voleur_choisit_Petite Fille": 1496,
+     "voleur_choisit_Renard": 1480,
+     "voleur_choisit_Salvateur": 1854,
+     "voleur_choisit_Sorcière": 1922,
+     "voleur_choisit_Villageois": 12658,
+     "voleur_choisit_Voyante": 1905,
+     "voleur_echange_oblige": 1775
+    },
+    "parties": 40000,
+    "roles_finaux_bareme": {
+     "Amoureux (couple)": {
+      "parties": 75781,
+      "points_moyens": 0.483,
+      "taux_victoire": 1.61,
+      "victoires": 1220
+     },
+     "Ancien": {
+      "parties": 34665,
+      "points_moyens": 1.105,
+      "taux_victoire": 30.07,
+      "victoires": 10425
+     },
+     "Ange": {
+      "parties": 1938,
+      "points_moyens": 13.0,
+      "taux_victoire": 100.0,
+      "victoires": 1938
+     },
+     "Ange (objectif manqué)": {
+      "parties": 11088,
+      "points_moyens": -1.458,
+      "taux_victoire": 25.42,
+      "victoires": 2819
+     },
+     "Chasseur": {
+      "parties": 33906,
+      "points_moyens": 0.816,
+      "taux_victoire": 30.26,
+      "victoires": 10261
+     },
+     "Chien-Loup": {
+      "parties": 5981,
+      "points_moyens": 1.085,
+      "taux_victoire": 26.07,
+      "victoires": 1559
+     },
+     "Cupidon": {
+      "parties": 33593,
+      "points_moyens": 0.808,
+      "taux_victoire": 30.14,
+      "victoires": 10124
+     },
+     "Enfant Sauvage": {
+      "parties": 6943,
+      "points_moyens": 0.978,
+      "taux_victoire": 21.98,
+      "victoires": 1526
+     },
+     "Grand Méchant Loup": {
+      "parties": 13159,
+      "points_moyens": 0.01,
+      "taux_victoire": 25.25,
+      "victoires": 3322
+     },
+     "Idiot du Village": {
+      "parties": 29913,
+      "points_moyens": 0.976,
+      "taux_victoire": 28.23,
+      "victoires": 8444
+     },
+     "Infect Père des Loups": {
+      "parties": 13232,
+      "points_moyens": 0.018,
+      "taux_victoire": 25.45,
+      "victoires": 3367
+     },
+     "Joueur de flûte": {
+      "parties": 12645,
+      "points_moyens": 1.063,
+      "taux_victoire": 35.44,
+      "victoires": 4482
+     },
+     "Loup-Garou": {
+      "parties": 149174,
+      "points_moyens": 1.252,
+      "taux_victoire": 56.3,
+      "victoires": 83984
+     },
+     "Loup-Garou (transformé)": {
+      "parties": 23709,
+      "points_moyens": 0.957,
+      "taux_victoire": 27.96,
+      "victoires": 6629
+     },
+     "Loup-Garou Blanc": {
+      "parties": 13257,
+      "points_moyens": 1.001,
+      "taux_victoire": 11.12,
+      "victoires": 1474
+     },
+     "Petite Fille": {
+      "parties": 29849,
+      "points_moyens": 0.984,
+      "taux_victoire": 28.34,
+      "victoires": 8460
+     },
+     "Renard": {
+      "parties": 29885,
+      "points_moyens": 0.989,
+      "taux_victoire": 28.42,
+      "victoires": 8492
+     },
+     "Salvateur": {
+      "parties": 33783,
+      "points_moyens": 0.806,
+      "taux_victoire": 30.1,
+      "victoires": 10169
+     },
+     "Sorcière": {
+      "parties": 33875,
+      "points_moyens": 0.827,
+      "taux_victoire": 30.45,
+      "victoires": 10314
+     },
+     "Villageois": {
+      "parties": 264752,
+      "points_moyens": 0.935,
+      "taux_victoire": 27.65,
+      "victoires": 73201
+     },
+     "Voyante": {
+      "parties": 33872,
+      "points_moyens": 0.839,
+      "taux_victoire": 30.64,
+      "victoires": 10380
+     }
+    },
+    "roles_initial": {
+     "Ancien": {
+      "parties_jouees": 36244,
+      "points_moyens": 1.027,
+      "taux_survie": 23.52,
+      "taux_victoire": 27.23,
+      "victoires": 9871
+     },
+     "Ange": {
+      "parties_jouees": 13786,
+      "points_moyens": 0.593,
+      "taux_survie": 18.44,
+      "taux_victoire": 33.97,
+      "victoires": 4683
+     },
+     "Chasseur": {
+      "parties_jouees": 36234,
+      "points_moyens": 0.764,
+      "taux_survie": 15.95,
+      "taux_victoire": 27.34,
+      "victoires": 9908
+     },
+     "Chien-Loup": {
+      "parties_jouees": 13746,
+      "points_moyens": 0.932,
+      "taux_survie": 30.69,
+      "taux_victoire": 24.62,
+      "victoires": 3384
+     },
+     "Cupidon": {
+      "parties_jouees": 36243,
+      "points_moyens": 0.75,
+      "taux_survie": 15.95,
+      "taux_victoire": 26.98,
+      "victoires": 9780
+     },
+     "Enfant Sauvage": {
+      "parties_jouees": 13819,
+      "points_moyens": 1.026,
+      "taux_survie": 32.4,
+      "taux_victoire": 24.66,
+      "victoires": 3408
+     },
+     "Grand Méchant Loup": {
+      "parties_jouees": 13741,
+      "points_moyens": 0.033,
+      "taux_survie": 29.82,
+      "taux_victoire": 23.27,
+      "victoires": 3197
+     },
+     "Idiot du Village": {
+      "parties_jouees": 32037,
+      "points_moyens": 0.911,
+      "taux_survie": 20.11,
+      "taux_victoire": 25.77,
+      "victoires": 8256
+     },
+     "Infect Père des Loups": {
+      "parties_jouees": 13773,
+      "points_moyens": 0.042,
+      "taux_survie": 29.51,
+      "taux_victoire": 23.55,
+      "victoires": 3243
+     },
+     "Joueur de flûte": {
+      "parties_jouees": 13825,
+      "points_moyens": 1.018,
+      "taux_survie": 45.45,
+      "taux_victoire": 33.02,
+      "victoires": 4565
+     },
+     "Loup-Garou": {
+      "parties_jouees": 155303,
+      "points_moyens": 1.238,
+      "taux_survie": 29.66,
+      "taux_victoire": 51.85,
+      "victoires": 80531
+     },
+     "Loup-Garou Blanc": {
+      "parties_jouees": 13816,
+      "points_moyens": 1.026,
+      "taux_survie": 38.11,
+      "taux_victoire": 10.46,
+      "victoires": 1445
+     },
+     "Petite Fille": {
+      "parties_jouees": 31960,
+      "points_moyens": 0.904,
+      "taux_survie": 15.92,
+      "taux_victoire": 25.81,
+      "victoires": 8248
+     },
+     "Renard": {
+      "parties_jouees": 31974,
+      "points_moyens": 0.939,
+      "taux_survie": 15.62,
+      "taux_victoire": 25.96,
+      "victoires": 8301
+     },
+     "Salvateur": {
+      "parties_jouees": 36324,
+      "points_moyens": 0.758,
+      "taux_survie": 16.36,
+      "taux_victoire": 27.11,
+      "victoires": 9846
+     },
+     "Sorcière": {
+      "parties_jouees": 36130,
+      "points_moyens": 0.774,
+      "taux_survie": 17.05,
+      "taux_victoire": 27.62,
+      "victoires": 9978
+     },
+     "Villageois": {
+      "parties_jouees": 279766,
+      "points_moyens": 0.875,
+      "taux_survie": 12.55,
+      "taux_victoire": 25.36,
+      "victoires": 70956
+     },
+     "Voleur": {
+      "parties_jouees": 40000,
+      "points_moyens": 1.048,
+      "taux_survie": 19.77,
+      "taux_victoire": 32.41,
+      "victoires": 12966
+     },
+     "Voyante": {
+      "parties_jouees": 36279,
+      "points_moyens": 0.794,
+      "taux_survie": 9.16,
+      "taux_victoire": 27.63,
+      "victoires": 10024
+     }
+    },
+    "roles_initial_par_bareme": {
+     "Ancien": {
+      "Amoureux (couple)": {
+       "parties": 3350,
+       "taux_victoire": 1.31,
+       "victoires": 44
+      },
+      "Ancien": {
+       "parties": 32894,
+       "taux_victoire": 29.87,
+       "victoires": 9827
+      }
+     },
+     "Ange": {
+      "Amoureux (couple)": {
+       "parties": 840,
+       "taux_victoire": 0.71,
+       "victoires": 6
+      },
+      "Ange": {
+       "parties": 1858,
+       "taux_victoire": 100.0,
+       "victoires": 1858
+      },
+      "Ange (objectif manqué)": {
+       "parties": 11088,
+       "taux_victoire": 25.42,
+       "victoires": 2819
+      }
+     },
+     "Chasseur": {
+      "Amoureux (couple)": {
+       "parties": 3301,
+       "taux_victoire": 1.27,
+       "victoires": 42
+      },
+      "Chasseur": {
+       "parties": 32279,
+       "taux_victoire": 30.07,
+       "victoires": 9705
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 654,
+       "taux_victoire": 24.62,
+       "victoires": 161
+      }
+     },
+     "Chien-Loup": {
+      "Amoureux (couple)": {
+       "parties": 1147,
+       "taux_victoire": 0.61,
+       "victoires": 7
+      },
+      "Chien-Loup": {
+       "parties": 5981,
+       "taux_victoire": 26.07,
+       "victoires": 1559
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6618,
+       "taux_victoire": 27.47,
+       "victoires": 1818
+      }
+     },
+     "Cupidon": {
+      "Amoureux (couple)": {
+       "parties": 3565,
+       "taux_victoire": 1.18,
+       "victoires": 42
+      },
+      "Cupidon": {
+       "parties": 31953,
+       "taux_victoire": 29.96,
+       "victoires": 9573
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 725,
+       "taux_victoire": 22.76,
+       "victoires": 165
+      }
+     },
+     "Enfant Sauvage": {
+      "Amoureux (couple)": {
+       "parties": 1111,
+       "taux_victoire": 0.36,
+       "victoires": 4
+      },
+      "Enfant Sauvage": {
+       "parties": 6653,
+       "taux_victoire": 22.08,
+       "victoires": 1469
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6055,
+       "taux_victoire": 31.96,
+       "victoires": 1935
+      }
+     },
+     "Grand Méchant Loup": {
+      "Amoureux (couple)": {
+       "parties": 1120,
+       "taux_victoire": 0.98,
+       "victoires": 11
+      },
+      "Grand Méchant Loup": {
+       "parties": 12621,
+       "taux_victoire": 25.24,
+       "victoires": 3186
+      }
+     },
+     "Idiot du Village": {
+      "Amoureux (couple)": {
+       "parties": 2729,
+       "taux_victoire": 1.14,
+       "victoires": 31
+      },
+      "Idiot du Village": {
+       "parties": 28595,
+       "taux_victoire": 28.17,
+       "victoires": 8054
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 713,
+       "taux_victoire": 23.98,
+       "victoires": 171
+      }
+     },
+     "Infect Père des Loups": {
+      "Amoureux (couple)": {
+       "parties": 1125,
+       "taux_victoire": 0.89,
+       "victoires": 10
+      },
+      "Infect Père des Loups": {
+       "parties": 12648,
+       "taux_victoire": 25.56,
+       "victoires": 3233
+      }
+     },
+     "Joueur de flûte": {
+      "Amoureux (couple)": {
+       "parties": 980,
+       "taux_victoire": 0.0,
+       "victoires": 0
+      },
+      "Joueur de flûte": {
+       "parties": 12137,
+       "taux_victoire": 35.37,
+       "victoires": 4293
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 708,
+       "taux_victoire": 38.42,
+       "victoires": 272
+      }
+     },
+     "Loup-Garou": {
+      "Amoureux (couple)": {
+       "parties": 13204,
+       "taux_victoire": 3.58,
+       "victoires": 473
+      },
+      "Loup-Garou": {
+       "parties": 142099,
+       "taux_victoire": 56.34,
+       "victoires": 80058
+      }
+     },
+     "Loup-Garou Blanc": {
+      "Amoureux (couple)": {
+       "parties": 1146,
+       "taux_victoire": 4.89,
+       "victoires": 56
+      },
+      "Loup-Garou Blanc": {
+       "parties": 12670,
+       "taux_victoire": 10.96,
+       "victoires": 1389
+      }
+     },
+     "Petite Fille": {
+      "Amoureux (couple)": {
+       "parties": 2736,
+       "taux_victoire": 0.58,
+       "victoires": 16
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 701,
+       "taux_victoire": 25.53,
+       "victoires": 179
+      },
+      "Petite Fille": {
+       "parties": 28523,
+       "taux_victoire": 28.23,
+       "victoires": 8053
+      }
+     },
+     "Renard": {
+      "Amoureux (couple)": {
+       "parties": 2722,
+       "taux_victoire": 1.87,
+       "victoires": 51
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 680,
+       "taux_victoire": 21.76,
+       "victoires": 148
+      },
+      "Renard": {
+       "parties": 28572,
+       "taux_victoire": 28.36,
+       "victoires": 8102
+      }
+     },
+     "Salvateur": {
+      "Amoureux (couple)": {
+       "parties": 3459,
+       "taux_victoire": 1.39,
+       "victoires": 48
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 702,
+       "taux_victoire": 23.5,
+       "victoires": 165
+      },
+      "Salvateur": {
+       "parties": 32163,
+       "taux_victoire": 29.95,
+       "victoires": 9633
+      }
+     },
+     "Sorcière": {
+      "Amoureux (couple)": {
+       "parties": 3246,
+       "taux_victoire": 1.05,
+       "victoires": 34
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 676,
+       "taux_victoire": 25.44,
+       "victoires": 172
+      },
+      "Sorcière": {
+       "parties": 32208,
+       "taux_victoire": 30.34,
+       "victoires": 9772
+      }
+     },
+     "Villageois": {
+      "Amoureux (couple)": {
+       "parties": 22887,
+       "taux_victoire": 0.95,
+       "victoires": 218
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 4244,
+       "taux_victoire": 26.84,
+       "victoires": 1139
+      },
+      "Villageois": {
+       "parties": 252635,
+       "taux_victoire": 27.55,
+       "victoires": 69599
+      }
+     },
+     "Voleur": {
+      "Amoureux (couple)": {
+       "parties": 3728,
+       "taux_victoire": 1.85,
+       "victoires": 69
+      },
+      "Ancien": {
+       "parties": 1771,
+       "taux_victoire": 33.77,
+       "victoires": 598
+      },
+      "Ange": {
+       "parties": 80,
+       "taux_victoire": 100.0,
+       "victoires": 80
+      },
+      "Chasseur": {
+       "parties": 1627,
+       "taux_victoire": 34.17,
+       "victoires": 556
+      },
+      "Cupidon": {
+       "parties": 1640,
+       "taux_victoire": 33.6,
+       "victoires": 551
+      },
+      "Enfant Sauvage": {
+       "parties": 290,
+       "taux_victoire": 19.66,
+       "victoires": 57
+      },
+      "Grand Méchant Loup": {
+       "parties": 538,
+       "taux_victoire": 25.28,
+       "victoires": 136
+      },
+      "Idiot du Village": {
+       "parties": 1318,
+       "taux_victoire": 29.59,
+       "victoires": 390
+      },
+      "Infect Père des Loups": {
+       "parties": 584,
+       "taux_victoire": 22.95,
+       "victoires": 134
+      },
+      "Joueur de flûte": {
+       "parties": 508,
+       "taux_victoire": 37.2,
+       "victoires": 189
+      },
+      "Loup-Garou": {
+       "parties": 7075,
+       "taux_victoire": 55.49,
+       "victoires": 3926
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 528,
+       "taux_victoire": 25.95,
+       "victoires": 137
+      },
+      "Loup-Garou Blanc": {
+       "parties": 587,
+       "taux_victoire": 14.48,
+       "victoires": 85
+      },
+      "Petite Fille": {
+       "parties": 1326,
+       "taux_victoire": 30.69,
+       "victoires": 407
+      },
+      "Renard": {
+       "parties": 1313,
+       "taux_victoire": 29.7,
+       "victoires": 390
+      },
+      "Salvateur": {
+       "parties": 1620,
+       "taux_victoire": 33.09,
+       "victoires": 536
+      },
+      "Sorcière": {
+       "parties": 1667,
+       "taux_victoire": 32.51,
+       "victoires": 542
+      },
+      "Villageois": {
+       "parties": 12117,
+       "taux_victoire": 29.73,
+       "victoires": 3602
+      },
+      "Voyante": {
+       "parties": 1683,
+       "taux_victoire": 34.52,
+       "victoires": 581
+      }
+     },
+     "Voyante": {
+      "Amoureux (couple)": {
+       "parties": 3385,
+       "taux_victoire": 1.71,
+       "victoires": 58
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 705,
+       "taux_victoire": 23.69,
+       "victoires": 167
+      },
+      "Voyante": {
+       "parties": 32189,
+       "taux_victoire": 30.44,
+       "victoires": 9799
+      }
+     }
+    },
+    "taux_victoire_camps_joueurs": {
+     "Couple": {
+      "parties_jouees": 76196,
+      "points_moyens": 0.533,
+      "taux_victoire": 2.15,
+      "victoires": 1635
+     },
+     "Loups-Garous": {
+      "parties_jouees": 199983,
+      "points_moyens": 1.045,
+      "taux_victoire": 48.75,
+      "victoires": 97496
+     },
+     "Solitaire": {
+      "parties_jouees": 27425,
+      "points_moyens": 1.748,
+      "taux_victoire": 27.27,
+      "victoires": 7479
+     },
+     "Village": {
+      "parties_jouees": 581396,
+      "points_moyens": 0.878,
+      "taux_victoire": 28.55,
+      "victoires": 165980
+     }
+    },
+    "transitions": {
+     "Chien-Loup → Loup-Garou": {
+      "parties": 7213,
+      "points_moyens": 0.872,
+      "taux_survie": 32.61,
+      "taux_victoire": 25.29,
+      "victoires": 1824
+     },
+     "Chien-Loup → Villageois": {
+      "parties": 6533,
+      "points_moyens": 0.998,
+      "taux_survie": 28.58,
+      "taux_victoire": 23.88,
+      "victoires": 1560
+     },
+     "Enfant Sauvage → Loup-Garou": {
+      "parties": 6449,
+      "points_moyens": 1.18,
+      "taux_survie": 36.41,
+      "taux_victoire": 30.07,
+      "victoires": 1939
+     },
+     "Enfant Sauvage → reste Enfant Sauvage": {
+      "parties": 7370,
+      "points_moyens": 0.891,
+      "taux_survie": 28.89,
+      "taux_victoire": 19.93,
+      "victoires": 1469
+     },
+     "Voleur → Ancien": {
+      "parties": 1950,
+      "points_moyens": 1.315,
+      "taux_survie": 23.9,
+      "taux_victoire": 30.92,
+      "victoires": 603
+     },
+     "Voleur → Ange": {
+      "parties": 626,
+      "points_moyens": 2.385,
+      "taux_survie": 17.73,
+      "taux_victoire": 34.35,
+      "victoires": 215
+     },
+     "Voleur → Chasseur": {
+      "parties": 1843,
+      "points_moyens": 0.974,
+      "taux_survie": 15.14,
+      "taux_victoire": 30.93,
+      "victoires": 570
+     },
+     "Voleur → Chien-Loup": {
+      "parties": 615,
+      "points_moyens": 0.447,
+      "taux_survie": 31.22,
+      "taux_victoire": 25.2,
+      "victoires": 155
+     },
+     "Voleur → Cupidon": {
+      "parties": 1855,
+      "points_moyens": 0.915,
+      "taux_survie": 16.23,
+      "taux_victoire": 29.97,
+      "victoires": 556
+     },
+     "Voleur → Enfant Sauvage": {
+      "parties": 602,
+      "points_moyens": 0.507,
+      "taux_survie": 33.39,
+      "taux_victoire": 21.93,
+      "victoires": 132
+     },
+     "Voleur → Grand Méchant Loup": {
+      "parties": 597,
+      "points_moyens": 0.06,
+      "taux_survie": 30.82,
+      "taux_victoire": 22.95,
+      "victoires": 137
+     },
+     "Voleur → Idiot du Village": {
+      "parties": 1484,
+      "points_moyens": 0.96,
+      "taux_survie": 20.22,
+      "taux_victoire": 26.68,
+      "victoires": 396
+     },
+     "Voleur → Infect Père des Loups": {
+      "parties": 631,
+      "points_moyens": -0.076,
+      "taux_survie": 31.38,
+      "taux_victoire": 21.24,
+      "victoires": 134
+     },
+     "Voleur → Joueur de flûte": {
+      "parties": 584,
+      "points_moyens": 1.074,
+      "taux_survie": 44.69,
+      "taux_victoire": 34.59,
+      "victoires": 202
+     },
+     "Voleur → Loup-Garou": {
+      "parties": 7258,
+      "points_moyens": 1.289,
+      "taux_survie": 29.2,
+      "taux_victoire": 52.45,
+      "victoires": 3807
+     },
+     "Voleur → Loup-Garou Blanc": {
+      "parties": 640,
+      "points_moyens": 1.383,
+      "taux_survie": 42.81,
+      "taux_victoire": 13.91,
+      "victoires": 89
+     },
+     "Voleur → Petite Fille": {
+      "parties": 1496,
+      "points_moyens": 1.083,
+      "taux_survie": 17.51,
+      "taux_victoire": 27.81,
+      "victoires": 416
+     },
+     "Voleur → Renard": {
+      "parties": 1480,
+      "points_moyens": 1.013,
+      "taux_survie": 14.73,
+      "taux_victoire": 27.03,
+      "victoires": 400
+     },
+     "Voleur → Salvateur": {
+      "parties": 1854,
+      "points_moyens": 0.902,
+      "taux_survie": 16.4,
+      "taux_victoire": 29.4,
+      "victoires": 545
+     },
+     "Voleur → Sorcière": {
+      "parties": 1922,
+      "points_moyens": 0.87,
+      "taux_survie": 17.64,
+      "taux_victoire": 28.72,
+      "victoires": 552
+     },
+     "Voleur → Villageois": {
+      "parties": 12658,
+      "points_moyens": 1.031,
+      "taux_survie": 13.37,
+      "taux_victoire": 27.36,
+      "victoires": 3463
+     },
+     "Voleur → Voyante": {
+      "parties": 1905,
+      "points_moyens": 1.04,
+      "taux_survie": 10.87,
+      "taux_victoire": 31.18,
+      "victoires": 594
+     }
+    },
+    "victoires": {
+     "Amoureux": 610,
+     "Ange": 1938,
+     "Joueur de flûte": 4482,
+     "Loup-Garou Blanc": 1474,
+     "Loups-Garous": 19455,
+     "Village": 12041
+    }
+   },
+   "garde": {
+    "amoureux_types": {
+     "camps opposés": {
+      "frequence_plus_30": 3.35,
+      "gains_plus_30": 778,
+      "parties": 23254,
+      "points_moyens": 1.004,
+      "taux_victoire": 3.35,
+      "victoires": 778,
+      "victoires_objectif_solitaire": 0
+     },
+     "même camp": {
+      "frequence_plus_30": 0.48,
+      "gains_plus_30": 208,
+      "parties": 43046,
+      "points_moyens": 0.145,
+      "taux_victoire": 0.48,
+      "victoires": 208,
+      "victoires_objectif_solitaire": 0
+     },
+     "solitaire": {
+      "frequence_plus_30": 1.71,
+      "gains_plus_30": 106,
+      "parties": 6186,
+      "points_moyens": 1.145,
+      "taux_victoire": 8.47,
+      "victoires": 524,
+      "victoires_objectif_solitaire": 418
+     }
+    },
+    "duree_moyenne_nuits": 8.53,
+    "evenements": {
+     "ancien_pouvoirs_perdus": 20480,
+     "chien_loup_loup": 6859,
+     "chien_loup_village": 6887,
+     "defaites_amoureux": 35697,
+     "flute_charme": 116327,
+     "infect_ancien_resiste": 763,
+     "infect_reussie": 13141,
+     "parties_avec_amoureux": 36243,
+     "renard_flaire_un_loup": 27767,
+     "renard_perd_son_pouvoir": 22310,
+     "salvateur_protege": 156384,
+     "solitaire_amoureux_gagne_Ange": 265,
+     "solitaire_amoureux_gagne_Joueur de flûte": 153,
+     "sorciere_empoisonne": 36130,
+     "sorciere_sauve": 32625,
+     "victoires_amoureux": 546,
+     "voleur_choisit_Grand Méchant Loup": 120,
+     "voleur_choisit_Infect Père des Loups": 131,
+     "voleur_choisit_Loup-Garou": 1396,
+     "voleur_choisit_Loup-Garou Blanc": 128,
+     "voleur_echange_oblige": 1775,
+     "voleur_garde_sa_carte": 38225
+    },
+    "parties": 40000,
+    "roles_finaux_bareme": {
+     "Amoureux (couple)": {
+      "parties": 72068,
+      "points_moyens": 0.455,
+      "taux_victoire": 1.52,
+      "victoires": 1092
+     },
+     "Ancien": {
+      "parties": 33073,
+      "points_moyens": 1.219,
+      "taux_victoire": 31.7,
+      "victoires": 10484
+     },
+     "Ange": {
+      "parties": 1733,
+      "points_moyens": 13.0,
+      "taux_victoire": 100.0,
+      "victoires": 1733
+     },
+     "Ange (objectif manqué)": {
+      "parties": 11207,
+      "points_moyens": -1.305,
+      "taux_victoire": 26.95,
+      "victoires": 3020
+     },
+     "Chasseur": {
+      "parties": 32402,
+      "points_moyens": 0.923,
+      "taux_victoire": 32.05,
+      "victoires": 10385
+     },
+     "Chien-Loup": {
+      "parties": 6033,
+      "points_moyens": 1.14,
+      "taux_victoire": 26.75,
+      "victoires": 1614
+     },
+     "Cupidon": {
+      "parties": 32041,
+      "points_moyens": 0.908,
+      "taux_victoire": 31.8,
+      "victoires": 10190
+     },
+     "Enfant Sauvage": {
+      "parties": 6700,
+      "points_moyens": 1.16,
+      "taux_victoire": 24.0,
+      "victoires": 1608
+     },
+     "Grand Méchant Loup": {
+      "parties": 12799,
+      "points_moyens": 0.06,
+      "taux_victoire": 26.5,
+      "victoires": 3392
+     },
+     "Idiot du Village": {
+      "parties": 28805,
+      "points_moyens": 1.103,
+      "taux_victoire": 30.04,
+      "victoires": 8654
+     },
+     "Infect Père des Loups": {
+      "parties": 12837,
+      "points_moyens": 0.06,
+      "taux_victoire": 26.51,
+      "victoires": 3403
+     },
+     "Joueur de flûte": {
+      "parties": 12233,
+      "points_moyens": 1.075,
+      "taux_victoire": 35.82,
+      "victoires": 4382
+     },
+     "Loup-Garou": {
+      "parties": 143877,
+      "points_moyens": 1.23,
+      "taux_victoire": 55.74,
+      "victoires": 80200
+     },
+     "Loup-Garou (transformé)": {
+      "parties": 23425,
+      "points_moyens": 1.055,
+      "taux_victoire": 29.36,
+      "victoires": 6878
+     },
+     "Loup-Garou Blanc": {
+      "parties": 12865,
+      "points_moyens": 0.99,
+      "taux_victoire": 11.0,
+      "victoires": 1415
+     },
+     "Petite Fille": {
+      "parties": 28738,
+      "points_moyens": 1.09,
+      "taux_victoire": 29.86,
+      "victoires": 8581
+     },
+     "Renard": {
+      "parties": 28737,
+      "points_moyens": 1.132,
+      "taux_victoire": 30.45,
+      "victoires": 8751
+     },
+     "Salvateur": {
+      "parties": 32356,
+      "points_moyens": 0.921,
+      "taux_victoire": 32.02,
+      "victoires": 10361
+     },
+     "Sorcière": {
+      "parties": 32308,
+      "points_moyens": 0.931,
+      "taux_victoire": 32.18,
+      "victoires": 10396
+     },
+     "Villageois": {
+      "parties": 254103,
+      "points_moyens": 1.057,
+      "taux_victoire": 29.38,
+      "victoires": 74668
+     },
+     "Voleur": {
+      "parties": 34079,
+      "points_moyens": 0.904,
+      "taux_victoire": 31.73,
+      "victoires": 10812
+     },
+     "Voyante": {
+      "parties": 32581,
+      "points_moyens": 0.954,
+      "taux_victoire": 32.56,
+      "victoires": 10608
+     }
+    },
+    "roles_initial": {
+     "Ancien": {
+      "parties_jouees": 36244,
+      "points_moyens": 1.142,
+      "taux_survie": 23.98,
+      "taux_victoire": 29.03,
+      "victoires": 10520
+     },
+     "Ange": {
+      "parties_jouees": 13786,
+      "points_moyens": 0.593,
+      "taux_survie": 18.9,
+      "taux_victoire": 34.54,
+      "victoires": 4762
+     },
+     "Chasseur": {
+      "parties_jouees": 36234,
+      "points_moyens": 0.873,
+      "taux_survie": 15.74,
+      "taux_victoire": 29.27,
+      "victoires": 10604
+     },
+     "Chien-Loup": {
+      "parties_jouees": 13746,
+      "points_moyens": 1.026,
+      "taux_survie": 30.04,
+      "taux_victoire": 26.02,
+      "victoires": 3577
+     },
+     "Cupidon": {
+      "parties_jouees": 36243,
+      "points_moyens": 0.85,
+      "taux_survie": 15.9,
+      "taux_victoire": 28.71,
+      "victoires": 10406
+     },
+     "Enfant Sauvage": {
+      "parties_jouees": 13819,
+      "points_moyens": 1.136,
+      "taux_survie": 31.09,
+      "taux_victoire": 26.04,
+      "victoires": 3599
+     },
+     "Grand Méchant Loup": {
+      "parties_jouees": 13741,
+      "points_moyens": 0.083,
+      "taux_survie": 29.12,
+      "taux_victoire": 24.59,
+      "victoires": 3379
+     },
+     "Idiot du Village": {
+      "parties_jouees": 32037,
+      "points_moyens": 1.031,
+      "taux_survie": 19.93,
+      "taux_victoire": 27.66,
+      "victoires": 8862
+     },
+     "Infect Père des Loups": {
+      "parties_jouees": 13773,
+      "points_moyens": 0.071,
+      "taux_survie": 28.85,
+      "taux_victoire": 24.58,
+      "victoires": 3385
+     },
+     "Joueur de flûte": {
+      "parties_jouees": 13825,
+      "points_moyens": 1.034,
+      "taux_survie": 45.01,
+      "taux_victoire": 33.58,
+      "victoires": 4643
+     },
+     "Loup-Garou": {
+      "parties_jouees": 155303,
+      "points_moyens": 1.221,
+      "taux_survie": 29.09,
+      "taux_victoire": 51.56,
+      "victoires": 80073
+     },
+     "Loup-Garou Blanc": {
+      "parties_jouees": 13816,
+      "points_moyens": 1.023,
+      "taux_survie": 36.55,
+      "taux_victoire": 10.52,
+      "victoires": 1453
+     },
+     "Petite Fille": {
+      "parties_jouees": 31960,
+      "points_moyens": 1.025,
+      "taux_survie": 15.62,
+      "taux_victoire": 27.47,
+      "victoires": 8781
+     },
+     "Renard": {
+      "parties_jouees": 31974,
+      "points_moyens": 1.077,
+      "taux_survie": 15.96,
+      "taux_victoire": 28.05,
+      "victoires": 8969
+     },
+     "Salvateur": {
+      "parties_jouees": 36324,
+      "points_moyens": 0.861,
+      "taux_survie": 16.52,
+      "taux_victoire": 29.09,
+      "victoires": 10567
+     },
+     "Sorcière": {
+      "parties_jouees": 36130,
+      "points_moyens": 0.874,
+      "taux_survie": 17.01,
+      "taux_victoire": 29.33,
+      "victoires": 10598
+     },
+     "Villageois": {
+      "parties_jouees": 279766,
+      "points_moyens": 0.994,
+      "taux_survie": 12.57,
+      "taux_victoire": 27.15,
+      "victoires": 75956
+     },
+     "Voleur": {
+      "parties_jouees": 40000,
+      "points_moyens": 0.839,
+      "taux_survie": 16.41,
+      "taux_victoire": 29.14,
+      "victoires": 11656
+     },
+     "Voyante": {
+      "parties_jouees": 36279,
+      "points_moyens": 0.908,
+      "taux_survie": 9.32,
+      "taux_victoire": 29.87,
+      "victoires": 10837
+     }
+    },
+    "roles_initial_par_bareme": {
+     "Ancien": {
+      "Amoureux (couple)": {
+       "parties": 3171,
+       "taux_victoire": 1.14,
+       "victoires": 36
+      },
+      "Ancien": {
+       "parties": 33073,
+       "taux_victoire": 31.7,
+       "victoires": 10484
+      }
+     },
+     "Ange": {
+      "Amoureux (couple)": {
+       "parties": 846,
+       "taux_victoire": 1.06,
+       "victoires": 9
+      },
+      "Ange": {
+       "parties": 1733,
+       "taux_victoire": 100.0,
+       "victoires": 1733
+      },
+      "Ange (objectif manqué)": {
+       "parties": 11207,
+       "taux_victoire": 26.95,
+       "victoires": 3020
+      }
+     },
+     "Chasseur": {
+      "Amoureux (couple)": {
+       "parties": 3134,
+       "taux_victoire": 1.21,
+       "victoires": 38
+      },
+      "Chasseur": {
+       "parties": 32402,
+       "taux_victoire": 32.05,
+       "victoires": 10385
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 698,
+       "taux_victoire": 25.93,
+       "victoires": 181
+      }
+     },
+     "Chien-Loup": {
+      "Amoureux (couple)": {
+       "parties": 1036,
+       "taux_victoire": 0.68,
+       "victoires": 7
+      },
+      "Chien-Loup": {
+       "parties": 6033,
+       "taux_victoire": 26.75,
+       "victoires": 1614
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6677,
+       "taux_victoire": 29.29,
+       "victoires": 1956
+      }
+     },
+     "Cupidon": {
+      "Amoureux (couple)": {
+       "parties": 3510,
+       "taux_victoire": 1.08,
+       "victoires": 38
+      },
+      "Cupidon": {
+       "parties": 32041,
+       "taux_victoire": 31.8,
+       "victoires": 10190
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 692,
+       "taux_victoire": 25.72,
+       "victoires": 178
+      }
+     },
+     "Enfant Sauvage": {
+      "Amoureux (couple)": {
+       "parties": 1058,
+       "taux_victoire": 0.19,
+       "victoires": 2
+      },
+      "Enfant Sauvage": {
+       "parties": 6700,
+       "taux_victoire": 24.0,
+       "victoires": 1608
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 6061,
+       "taux_victoire": 32.82,
+       "victoires": 1989
+      }
+     },
+     "Grand Méchant Loup": {
+      "Amoureux (couple)": {
+       "parties": 1053,
+       "taux_victoire": 1.14,
+       "victoires": 12
+      },
+      "Grand Méchant Loup": {
+       "parties": 12688,
+       "taux_victoire": 26.54,
+       "victoires": 3367
+      }
+     },
+     "Idiot du Village": {
+      "Amoureux (couple)": {
+       "parties": 2562,
+       "taux_victoire": 0.82,
+       "victoires": 21
+      },
+      "Idiot du Village": {
+       "parties": 28805,
+       "taux_victoire": 30.04,
+       "victoires": 8654
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 670,
+       "taux_victoire": 27.91,
+       "victoires": 187
+      }
+     },
+     "Infect Père des Loups": {
+      "Amoureux (couple)": {
+       "parties": 1057,
+       "taux_victoire": 0.57,
+       "victoires": 6
+      },
+      "Infect Père des Loups": {
+       "parties": 12716,
+       "taux_victoire": 26.57,
+       "victoires": 3379
+      }
+     },
+     "Joueur de flûte": {
+      "Amoureux (couple)": {
+       "parties": 911,
+       "taux_victoire": 0.0,
+       "victoires": 0
+      },
+      "Joueur de flûte": {
+       "parties": 12233,
+       "taux_victoire": 35.82,
+       "victoires": 4382
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 681,
+       "taux_victoire": 38.33,
+       "victoires": 261
+      }
+     },
+     "Loup-Garou": {
+      "Amoureux (couple)": {
+       "parties": 12673,
+       "taux_victoire": 3.61,
+       "victoires": 458
+      },
+      "Loup-Garou": {
+       "parties": 142630,
+       "taux_victoire": 55.82,
+       "victoires": 79615
+      }
+     },
+     "Loup-Garou Blanc": {
+      "Amoureux (couple)": {
+       "parties": 1070,
+       "taux_victoire": 4.67,
+       "victoires": 50
+      },
+      "Loup-Garou Blanc": {
+       "parties": 12746,
+       "taux_victoire": 11.01,
+       "victoires": 1403
+      }
+     },
+     "Petite Fille": {
+      "Amoureux (couple)": {
+       "parties": 2572,
+       "taux_victoire": 1.13,
+       "victoires": 29
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 650,
+       "taux_victoire": 26.31,
+       "victoires": 171
+      },
+      "Petite Fille": {
+       "parties": 28738,
+       "taux_victoire": 29.86,
+       "victoires": 8581
+      }
+     },
+     "Renard": {
+      "Amoureux (couple)": {
+       "parties": 2565,
+       "taux_victoire": 1.79,
+       "victoires": 46
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 672,
+       "taux_victoire": 25.6,
+       "victoires": 172
+      },
+      "Renard": {
+       "parties": 28737,
+       "taux_victoire": 30.45,
+       "victoires": 8751
+      }
+     },
+     "Salvateur": {
+      "Amoureux (couple)": {
+       "parties": 3298,
+       "taux_victoire": 0.91,
+       "victoires": 30
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 670,
+       "taux_victoire": 26.27,
+       "victoires": 176
+      },
+      "Salvateur": {
+       "parties": 32356,
+       "taux_victoire": 32.02,
+       "victoires": 10361
+      }
+     },
+     "Sorcière": {
+      "Amoureux (couple)": {
+       "parties": 3165,
+       "taux_victoire": 1.01,
+       "victoires": 32
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 657,
+       "taux_victoire": 25.88,
+       "victoires": 170
+      },
+      "Sorcière": {
+       "parties": 32308,
+       "taux_victoire": 32.18,
+       "victoires": 10396
+      }
+     },
+     "Villageois": {
+      "Amoureux (couple)": {
+       "parties": 21729,
+       "taux_victoire": 0.91,
+       "victoires": 198
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 3934,
+       "taux_victoire": 27.71,
+       "victoires": 1090
+      },
+      "Villageois": {
+       "parties": 254103,
+       "taux_victoire": 29.38,
+       "victoires": 74668
+      }
+     },
+     "Voleur": {
+      "Amoureux (couple)": {
+       "parties": 3623,
+       "taux_victoire": 1.1,
+       "victoires": 40
+      },
+      "Grand Méchant Loup": {
+       "parties": 111,
+       "taux_victoire": 22.52,
+       "victoires": 25
+      },
+      "Infect Père des Loups": {
+       "parties": 121,
+       "taux_victoire": 19.83,
+       "victoires": 24
+      },
+      "Loup-Garou": {
+       "parties": 1247,
+       "taux_victoire": 46.91,
+       "victoires": 585
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 700,
+       "taux_victoire": 22.57,
+       "victoires": 158
+      },
+      "Loup-Garou Blanc": {
+       "parties": 119,
+       "taux_victoire": 10.08,
+       "victoires": 12
+      },
+      "Voleur": {
+       "parties": 34079,
+       "taux_victoire": 31.73,
+       "victoires": 10812
+      }
+     },
+     "Voyante": {
+      "Amoureux (couple)": {
+       "parties": 3035,
+       "taux_victoire": 1.32,
+       "victoires": 40
+      },
+      "Loup-Garou (transformé)": {
+       "parties": 663,
+       "taux_victoire": 28.51,
+       "victoires": 189
+      },
+      "Voyante": {
+       "parties": 32581,
+       "taux_victoire": 32.56,
+       "victoires": 10608
+      }
+     }
+    },
+    "taux_victoire_camps_joueurs": {
+     "Couple": {
+      "parties_jouees": 72486,
+      "points_moyens": 0.506,
+      "taux_victoire": 2.08,
+      "victoires": 1510
+     },
+     "Loups-Garous": {
+      "parties_jouees": 193623,
+      "points_moyens": 1.044,
+      "taux_victoire": 48.57,
+      "victoires": 94052
+     },
+     "Solitaire": {
+      "parties_jouees": 26413,
+      "points_moyens": 1.685,
+      "taux_victoire": 26.93,
+      "victoires": 7112
+     },
+     "Village": {
+      "parties_jouees": 592478,
+      "points_moyens": 0.989,
+      "taux_victoire": 30.37,
+      "victoires": 179953
+     }
+    },
+    "transitions": {
+     "Chien-Loup → Loup-Garou": {
+      "parties": 7212,
+      "points_moyens": 0.989,
+      "taux_survie": 31.93,
+      "taux_victoire": 27.18,
+      "victoires": 1960
+     },
+     "Chien-Loup → Villageois": {
+      "parties": 6534,
+      "points_moyens": 1.067,
+      "taux_survie": 27.95,
+      "taux_victoire": 24.75,
+      "victoires": 1617
+     },
+     "Enfant Sauvage → Loup-Garou": {
+      "parties": 6435,
+      "points_moyens": 1.231,
+      "taux_survie": 35.46,
+      "taux_victoire": 30.94,
+      "victoires": 1991
+     },
+     "Enfant Sauvage → reste Enfant Sauvage": {
+      "parties": 7384,
+      "points_moyens": 1.053,
+      "taux_survie": 27.29,
+      "taux_victoire": 21.78,
+      "victoires": 1608
+     },
+     "Voleur → Grand Méchant Loup": {
+      "parties": 120,
+      "points_moyens": -0.092,
+      "taux_survie": 41.67,
+      "taux_victoire": 20.83,
+      "victoires": 25
+     },
+     "Voleur → Infect Père des Loups": {
+      "parties": 131,
+      "points_moyens": -0.191,
+      "taux_survie": 35.88,
+      "taux_victoire": 18.32,
+      "victoires": 24
+     },
+     "Voleur → Loup-Garou": {
+      "parties": 1396,
+      "points_moyens": 0.998,
+      "taux_survie": 25.14,
+      "taux_victoire": 42.62,
+      "victoires": 595
+     },
+     "Voleur → Loup-Garou Blanc": {
+      "parties": 128,
+      "points_moyens": 1.078,
+      "taux_survie": 35.16,
+      "taux_victoire": 10.16,
+      "victoires": 13
+     },
+     "Voleur → garde sa carte": {
+      "parties": 38225,
+      "points_moyens": 0.839,
+      "taux_survie": 15.89,
+      "taux_victoire": 28.77,
+      "victoires": 10999
+     }
+    },
+    "victoires": {
+     "Amoureux": 546,
+     "Ange": 1733,
+     "Joueur de flûte": 4382,
+     "Loup-Garou Blanc": 1415,
+     "Loups-Garous": 19175,
+     "Village": 12749
+    }
+   }
+  },
+  "parties": 140000
+ },
+ "version_officielle": "1.0.0.6",
+ "voleur": {
+  "ensemble": {
+   "moyenne": 0.9462583333333333,
+   "parties": 120000,
+   "taux_victoire": 30.800833333333333
+  },
+  "par_politique": {
+   "aleatoire": {
+    "garde": 17042,
+    "garde_moyenne": 0.9120995188358174,
+    "garde_taux": 31.86832531393029,
+    "loup_garou_n": 4206,
+    "moyenne": 0.952025,
+    "parties": 40000,
+    "taux_victoire": 30.8475
+   },
+   "echange": {
+    "garde": 0,
+    "garde_moyenne": 0.0,
+    "garde_taux": 0.0,
+    "loup_garou_n": 7075,
+    "moyenne": 1.04765,
+    "parties": 40000,
+    "taux_victoire": 32.415
+   },
+   "garde": {
+    "garde": 34079,
+    "garde_moyenne": 0.9035769828926905,
+    "garde_taux": 31.72628304821151,
+    "loup_garou_n": 1247,
+    "moyenne": 0.8391,
+    "parties": 40000,
+    "taux_victoire": 29.14
+   }
+  }
+ }
+}

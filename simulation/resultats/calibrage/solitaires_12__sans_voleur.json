@@ -1,0 +1,243 @@
+{
+ "counts": {
+  "Ange": 1,
+  "Chasseur": 1,
+  "Joueur de flûte": 1,
+  "Loup-Garou": 2,
+  "Loup-Garou Blanc": 1,
+  "Salvateur": 1,
+  "Sorcière": 1,
+  "Villageois": 3,
+  "Voyante": 1
+ },
+ "description": "Flûte, Ange, Loup-Garou Blanc, 2 loups, Voyante, Sorcière, Salvateur, Chasseur",
+ "famille": "solitaires",
+ "graines": {
+  "debut": 23970210,
+  "fin": 23975209,
+  "nb": 5000,
+  "pas": 1
+ },
+ "id": "solitaires_12",
+ "joueurs": 12,
+ "mode": "calibrage",
+ "parties": 5000,
+ "politique_voleur": "sans_voleur",
+ "resultats": {
+  "amoureux_types": {},
+  "camps": {
+   "Loups-Garous": {
+    "parties": 10000,
+    "points": -7280,
+    "survie": 2884,
+    "victoires": 680
+   },
+   "Solitaire": {
+    "parties": 10850,
+    "points": 19696,
+    "survie": 4964,
+    "victoires": 2842
+   },
+   "Village": {
+    "parties": 39150,
+    "points": 48390,
+    "survie": 17472,
+    "victoires": 14544
+   }
+  },
+  "evenements": {
+   "flute_charme": 21103,
+   "salvateur_protege": 12347,
+   "sorciere_empoisonne": 5000,
+   "sorciere_sauve": 5000
+  },
+  "nuits_total": 16761,
+  "parties": 5000,
+  "roles_finaux_bareme": {
+   "Ange": {
+    "parties": 850,
+    "points": 11050,
+    "survie": 0,
+    "victoires": 850
+   },
+   "Ange (objectif manqué)": {
+    "parties": 4150,
+    "points": 1580,
+    "survie": 1752,
+    "victoires": 1818
+   },
+   "Chasseur": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2313,
+    "victoires": 1818
+   },
+   "Joueur de flûte": {
+    "parties": 5000,
+    "points": 4641,
+    "survie": 2909,
+    "victoires": 1547
+   },
+   "Loup-Garou": {
+    "parties": 10000,
+    "points": -7280,
+    "survie": 2884,
+    "victoires": 680
+   },
+   "Loup-Garou Blanc": {
+    "parties": 5000,
+    "points": 4005,
+    "survie": 2055,
+    "victoires": 445
+   },
+   "Salvateur": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2370,
+    "victoires": 1818
+   },
+   "Sorcière": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2464,
+    "victoires": 1818
+   },
+   "Villageois": {
+    "parties": 15000,
+    "points": 23178,
+    "survie": 6777,
+    "victoires": 5454
+   },
+   "Voyante": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 1796,
+    "victoires": 1818
+   }
+  },
+  "roles_initial": {
+   "Ange": {
+    "parties": 5000,
+    "points": 12630,
+    "survie": 1752,
+    "victoires": 2668
+   },
+   "Chasseur": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2313,
+    "victoires": 1818
+   },
+   "Joueur de flûte": {
+    "parties": 5000,
+    "points": 4641,
+    "survie": 2909,
+    "victoires": 1547
+   },
+   "Loup-Garou": {
+    "parties": 10000,
+    "points": -7280,
+    "survie": 2884,
+    "victoires": 680
+   },
+   "Loup-Garou Blanc": {
+    "parties": 5000,
+    "points": 4005,
+    "survie": 2055,
+    "victoires": 445
+   },
+   "Salvateur": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2370,
+    "victoires": 1818
+   },
+   "Sorcière": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 2464,
+    "victoires": 1818
+   },
+   "Villageois": {
+    "parties": 15000,
+    "points": 23178,
+    "survie": 6777,
+    "victoires": 5454
+   },
+   "Voyante": {
+    "parties": 5000,
+    "points": 5908,
+    "survie": 1796,
+    "victoires": 1818
+   }
+  },
+  "roles_initial_par_bareme": {
+   "Ange": {
+    "Ange": {
+     "parties": 850,
+     "victoires": 850
+    },
+    "Ange (objectif manqué)": {
+     "parties": 4150,
+     "victoires": 1818
+    }
+   },
+   "Chasseur": {
+    "Chasseur": {
+     "parties": 5000,
+     "victoires": 1818
+    }
+   },
+   "Joueur de flûte": {
+    "Joueur de flûte": {
+     "parties": 5000,
+     "victoires": 1547
+    }
+   },
+   "Loup-Garou": {
+    "Loup-Garou": {
+     "parties": 10000,
+     "victoires": 680
+    }
+   },
+   "Loup-Garou Blanc": {
+    "Loup-Garou Blanc": {
+     "parties": 5000,
+     "victoires": 445
+    }
+   },
+   "Salvateur": {
+    "Salvateur": {
+     "parties": 5000,
+     "victoires": 1818
+    }
+   },
+   "Sorcière": {
+    "Sorcière": {
+     "parties": 5000,
+     "victoires": 1818
+    }
+   },
+   "Villageois": {
+    "Villageois": {
+     "parties": 15000,
+     "victoires": 5454
+    }
+   },
+   "Voyante": {
+    "Voyante": {
+     "parties": 5000,
+     "victoires": 1818
+    }
+   }
+  },
+  "transitions": {},
+  "victoires": {
+   "Ange": 850,
+   "Joueur de flûte": 1547,
+   "Loup-Garou Blanc": 445,
+   "Loups-Garous": 340,
+   "Village": 1818
+  }
+ }
+}

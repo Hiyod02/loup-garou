@@ -1,0 +1,30 @@
+{
+  "commentaire": "Barème rééquilibré par simulation sur les 12 compositions représentatives du jeu réel (calibrage 140 000 parties, validation 140 000 parties avec un nouveau jeu de graines ; détail dans simulation/RAPPORT.md) et appliqué dans statistics.py. Version officielle du jeu : 1.0.0.6.",
+  "version": "1.0.0.6",
+  "variante": "reequilibre",
+  "defaut": [5, -3],
+  "couple": [30, 0],
+  "loup_garou_transforme": [6, -1],
+  "ange_victoire_converti": 6,
+  "roles": {
+    "Villageois": [6, -1],
+    "Voleur": [5, -1],
+    "Voyante": [5, -1],
+    "Sorcière": [5, -1],
+    "Chasseur": [5, -1],
+    "Cupidon": [5, -1],
+    "Salvateur": [5, -1],
+    "Petite Fille": [6, -1],
+    "Ancien": [6, -1],
+    "Idiot du Village": [6, -1],
+    "Renard": [6, -1],
+    "Chien-Loup": [7, -1],
+    "Enfant Sauvage": [8, -1],
+    "Loup-Garou": [3, -1],
+    "Grand Méchant Loup": [3, -1],
+    "Infect Père des Loups": [3, -1],
+    "Joueur de flûte": [3, 0],
+    "Loup-Garou Blanc": [9, 0],
+    "Ange": [13, -4]
+  }
+}

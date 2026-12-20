@@ -1,0 +1,220 @@
+{
+ "counts": {
+  "Chasseur": 1,
+  "Cupidon": 1,
+  "Loup-Garou": 2,
+  "Sorcière": 1,
+  "Villageois": 2,
+  "Voyante": 1
+ },
+ "description": "Voyante, Sorcière, Chasseur, Cupidon, 2 loups, 2 villageois",
+ "famille": "base",
+ "graines": {
+  "debut": 22970320,
+  "fin": 22975319,
+  "nb": 5000,
+  "pas": 1
+ },
+ "id": "base_8",
+ "joueurs": 8,
+ "mode": "validation",
+ "parties": 5000,
+ "politique_voleur": "sans_voleur",
+ "resultats": {
+  "amoureux_types": {
+   "camps opposés": {
+    "gains_plus_30": 706,
+    "parties": 4356,
+    "points": 21180,
+    "victoires": 706,
+    "victoires_objectif_solitaire": 0
+   },
+   "même camp": {
+    "gains_plus_30": 148,
+    "parties": 5644,
+    "points": 4440,
+    "victoires": 148,
+    "victoires_objectif_solitaire": 0
+   }
+  },
+  "camps": {
+   "Couple": {
+    "parties": 10000,
+    "points": 25620,
+    "survie": 1544,
+    "victoires": 854
+   },
+   "Loups-Garous": {
+    "parties": 7412,
+    "points": 6488,
+    "survie": 2279,
+    "victoires": 3475
+   },
+   "Village": {
+    "parties": 22588,
+    "points": 50306,
+    "survie": 7059,
+    "victoires": 11516
+   }
+  },
+  "evenements": {
+   "defaites_amoureux": 4573,
+   "parties_avec_amoureux": 5000,
+   "sorciere_empoisonne": 5000,
+   "sorciere_sauve": 5000,
+   "victoires_amoureux": 427
+  },
+  "nuits_total": 11664,
+  "parties": 5000,
+  "roles_finaux_bareme": {
+   "Amoureux (couple)": {
+    "parties": 10000,
+    "points": 25620,
+    "survie": 1544,
+    "victoires": 854
+   },
+   "Chasseur": {
+    "parties": 3767,
+    "points": 7843,
+    "survie": 1093,
+    "victoires": 1935
+   },
+   "Cupidon": {
+    "parties": 3787,
+    "points": 7763,
+    "survie": 1151,
+    "victoires": 1925
+   },
+   "Loup-Garou": {
+    "parties": 7412,
+    "points": 6488,
+    "survie": 2279,
+    "victoires": 3475
+   },
+   "Sorcière": {
+    "parties": 3741,
+    "points": 7755,
+    "survie": 1321,
+    "victoires": 1916
+   },
+   "Villageois": {
+    "parties": 7522,
+    "points": 19064,
+    "survie": 2329,
+    "victoires": 3798
+   },
+   "Voyante": {
+    "parties": 3771,
+    "points": 7881,
+    "survie": 1165,
+    "victoires": 1942
+   }
+  },
+  "roles_initial": {
+   "Chasseur": {
+    "parties": 5000,
+    "points": 11293,
+    "survie": 1327,
+    "victoires": 2050
+   },
+   "Cupidon": {
+    "parties": 5000,
+    "points": 9863,
+    "survie": 1354,
+    "victoires": 1995
+   },
+   "Loup-Garou": {
+    "parties": 10000,
+    "points": 18698,
+    "survie": 2595,
+    "victoires": 3882
+   },
+   "Sorcière": {
+    "parties": 5000,
+    "points": 10125,
+    "survie": 1544,
+    "victoires": 1995
+   },
+   "Villageois": {
+    "parties": 10000,
+    "points": 22394,
+    "survie": 2709,
+    "victoires": 3909
+   },
+   "Voyante": {
+    "parties": 5000,
+    "points": 10041,
+    "survie": 1353,
+    "victoires": 2014
+   }
+  },
+  "roles_initial_par_bareme": {
+   "Chasseur": {
+    "Amoureux (couple)": {
+     "parties": 1233,
+     "victoires": 115
+    },
+    "Chasseur": {
+     "parties": 3767,
+     "victoires": 1935
+    }
+   },
+   "Cupidon": {
+    "Amoureux (couple)": {
+     "parties": 1213,
+     "victoires": 70
+    },
+    "Cupidon": {
+     "parties": 3787,
+     "victoires": 1925
+    }
+   },
+   "Loup-Garou": {
+    "Amoureux (couple)": {
+     "parties": 2588,
+     "victoires": 407
+    },
+    "Loup-Garou": {
+     "parties": 7412,
+     "victoires": 3475
+    }
+   },
+   "Sorcière": {
+    "Amoureux (couple)": {
+     "parties": 1259,
+     "victoires": 79
+    },
+    "Sorcière": {
+     "parties": 3741,
+     "victoires": 1916
+    }
+   },
+   "Villageois": {
+    "Amoureux (couple)": {
+     "parties": 2478,
+     "victoires": 111
+    },
+    "Villageois": {
+     "parties": 7522,
+     "victoires": 3798
+    }
+   },
+   "Voyante": {
+    "Amoureux (couple)": {
+     "parties": 1229,
+     "victoires": 72
+    },
+    "Voyante": {
+     "parties": 3771,
+     "victoires": 1942
+    }
+   }
+  },
+  "transitions": {},
+  "victoires": {
+   "Amoureux": 427,
+   "Loups-Garous": 2072,
+   "Village": 2501
+  }
+ }
+}

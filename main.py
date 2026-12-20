@@ -31,7 +31,9 @@ from game import (Game, GameError, BASE_ROLES, UNIQUE_ROLES, WOLF_ROLES, WOLF_TE
                   SOLO_ROLES)
 from storage import (save_group, delete_group, save_current_game,
                      load_current_game, clear_current_game)
-from statistics import ROLE_POINTS, COUPLE_POINTS, points_for, camp_won
+from statistics import (ROLE_POINTS, COUPLE_POINTS, TRANSFORMED_WOLF_LABEL,
+                        TRANSFORMED_WOLF_POINTS, ANGE_CONVERTED_WIN_POINTS, points_for,
+                        camp_won)
 from narration import Narrator
 from audio import AudioManager
 import profiles
@@ -72,37 +74,37 @@ ROLE_INFO = {
     "Voyante": {"camp": "Village", "picto": "eye",
         "description": "Chaque nuit, elle découvre le rôle secret d'un joueur de son choix."},
     "Sorcière": {"camp": "Village", "picto": "flask",
-        "description": "Elle possède une potion de vie et une potion de mort, une fois chacune."},
+        "description": "Elle possède une potion de vie et une potion de mort, une fois chacune : elle peut les utiliser la même nuit."},
     "Chasseur": {"camp": "Village", "picto": "bow",
-        "description": "S'il meurt, il emporte un joueur de son choix avec un dernier tir."},
+        "description": "Quand il meurt, quelle qu'en soit la cause, il tire et élimine immédiatement un autre joueur de son choix."},
     "Cupidon": {"camp": "Village", "picto": "heart",
-        "description": "La première nuit, il désigne deux amoureux liés jusqu'à la mort."},
-    "Voleur": {"camp": "Village", "picto": "mask",
-        "description": "La première nuit, il échange sa carte avec l'une des deux cartes centrales."},
+        "description": "La première nuit, il désigne deux amoureux : si l'un meurt, l'autre meurt de chagrin."},
+    "Voleur": {"camp": "Ambigus", "picto": "mask",
+        "description": "La première nuit, il regarde les deux cartes centrales et peut échanger sa carte contre l'une d'elles. Si les deux sont des Loups-Garous, il doit en prendre une."},
     "Petite Fille": {"camp": "Village", "picto": "child",
-        "description": "Elle espionne les Loups-Garous en entrouvrant les yeux pendant leur tour."},
+        "description": "Elle peut espionner les Loups-Garous en entrouvrant les yeux pendant leur tour. Si un loup la surprend, les loups peuvent la dévorer à la place de leur victime."},
     "Salvateur": {"camp": "Village", "picto": "shield",
-        "description": "Chaque nuit, il protège un joueur de la mort des Loups-Garous, jamais deux nuits de suite."},
+        "description": "Chaque nuit, il protège un joueur de la mort des Loups-Garous, jamais deux nuits de suite. Il peut se protéger lui-même."},
     "Joueur de flûte": {"camp": "Solitaire", "picto": "flute",
-        "description": "Chaque nuit, il charme deux joueurs. Il gagne seul quand tous les survivants sont charmés."},
+        "description": "Chaque nuit, il charme deux nouveaux joueurs. Il gagne seul dès que tous les autres joueurs en jeu sont charmés."},
     "Ancien": {"camp": "Village", "picto": "elder",
-        "description": "Il survit à sa première morsure des Loups-Garous. Si le village l'élimine, tous les pouvoirs du village sont perdus."},
+        "description": "Il survit à sa première morsure des Loups-Garous. Éliminé par le vote, la potion de la Sorcière ou le tir du Chasseur, il fait perdre au village tous ses pouvoirs."},
     "Idiot du Village": {"camp": "Village", "picto": "jester",
-        "description": "Éliminé par le vote du village, il retourne sa carte et survit. Il ne peut être gracié qu'une seule fois."},
+        "description": "S'il est désigné par le vote, il retourne sa carte : il est gracié, perd son droit de vote et il n'y a pas de nouveau vote ce jour-là. Une seconde désignation l'élimine."},
     "Renard": {"camp": "Village", "picto": "fox",
-        "description": "Chaque nuit, il flaire trois joueurs voisins. Si aucun loup n'y est, il perd son pouvoir."},
+        "description": "Chaque nuit, il peut flairer un groupe de trois joueurs voisins. Si aucun loup n'y est, il perd son pouvoir pour toujours."},
     "Loup-Garou Blanc": {"camp": "Solitaire", "picto": "white_wolf",
         "description": "Il dévore avec les loups. Une nuit sur deux, il élimine un autre loup. Il gagne seul, dernier survivant."},
     "Ange": {"camp": "Solitaire", "picto": "angel",
-        "description": "S'il est éliminé au premier tour, il gagne seul. Sinon, il devient simple Villageois."},
+        "description": "S'il est éliminé au premier tour (nuit 1 ou vote du jour 1), il gagne seul. Sinon, il devient simple Villageois."},
     "Grand Méchant Loup": {"camp": "Loups-Garous", "picto": "big_wolf",
-        "description": "Il dévore avec les loups. Tant qu'aucun loup n'est mort, il dévore une seconde victime chaque nuit."},
+        "description": "Il dévore avec les loups. Tant qu'aucun Loup-Garou, Enfant Sauvage ou Chien-Loup n'est éliminé, il dévore une seconde victime chaque nuit."},
     "Infect Père des Loups": {"camp": "Loups-Garous", "picto": "infect",
         "description": "Une fois par partie, il infecte la victime des loups au lieu de la dévorer : elle devient Loup-Garou et garde son éventuel pouvoir nocturne."},
     "Chien-Loup": {"camp": "Ambigus", "picto": "dog_wolf",
         "description": "La première nuit, il choisit définitivement d'être Villageois ou Loup-Garou."},
     "Enfant Sauvage": {"camp": "Ambigus", "picto": "wild_child",
-        "description": "La première nuit, il choisit un modèle. Si ce modèle meurt, il devient Loup-Garou."},
+        "description": "La première nuit, il choisit un modèle. Si ce modèle est éliminé, il devient Loup-Garou et dévore avec les loups dès la nuit suivante."},
 }
 CAMP_COLORS = {
     "Village": (0.13, 0.47, 0.31, 1),
@@ -587,7 +589,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
         box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
-        box.add_widget(make_label("Version 1.0.0.7", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.6", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -1291,12 +1293,20 @@ class NightScreen(BaseScreen):
         if self.role == "Voleur":
             p = next((p for p in g.players if p.alive and p.role == "Voleur"), None)
             if p:
-                root.add_widget(make_label("Choisis l'un des deux rôles disponibles :", 14, dp(34),
+                root.add_widget(make_label("Choisis l'un des deux rôles disponibles :", 14, dp(30),
                                            color=ui.THEME["muted"], halign="left"))
                 for i, role_name in enumerate(g.center_cards):
                     color = CAMP_COLORS.get(role_camp(role_name), ui.THEME["accent"])
                     root.add_widget(make_button(role_name, lambda x=i, pl=p: self.thief_pick(pl, x),
                                                 color, dp(56), 17))
+                if g.thief_must_swap():
+                    root.add_widget(make_paragraph("Les deux cartes centrales sont des Loups-Garous : tu dois en prendre une.",
+                                                   size=12.5, color=ui.THEME["muted"]))
+                else:
+                    root.add_widget(make_paragraph("Tu peux aussi garder ta carte de Voleur : tu n'auras alors plus de pouvoir.",
+                                                   size=12.5, color=ui.THEME["muted"]))
+                    root.add_widget(soft_button("Garder mon rôle de Voleur",
+                                                lambda pl=p: self.thief_pick(pl, None), "neutral", dp(42), 14))
                 root.add_widget(Widget())
         elif self.role == "Cupidon":
             root.add_widget(make_label("Sélectionne deux joueurs à unir.", 14, dp(34),
@@ -1408,7 +1418,7 @@ class NightScreen(BaseScreen):
         elif self.role == "Grand Méchant Loup":
             root.add_widget(make_label("Dévore une seconde victime cette nuit.", 14, dp(34),
                                        color=ui.THEME["muted"], halign="left"))
-            root.add_widget(make_paragraph("Tu ne peux pas dévorer un Loup-Garou ni la victime des loups.",
+            root.add_widget(make_paragraph("Tu ne peux pas dévorer un Loup-Garou ni la victime des loups. Si un Loup-Garou, un Enfant Sauvage ou un Chien-Loup est éliminé, tu perds ce pouvoir.",
                                            size=12.5, color=ui.THEME["muted"]))
             scroll, box = ui.make_scroll(spacing=dp(8))
             scroll.size_hint_y = 1
@@ -1603,8 +1613,13 @@ class NightScreen(BaseScreen):
         try:
             new = self.manager.game.thief_choose(p.pseudo, i)
             self.manager.game.action_log[-1]["automatic"] = bool(automatic)
-            self.show_action_result(f"Ton nouveau rôle est :\n{new}" +
-                                    ("\nChoix aléatoire (temps écoulé)." if automatic else ""))
+            if new == "Voleur":
+                message = ("Tu gardes ta carte de Voleur.\nTu n'as plus de pouvoir pour le reste de la partie."
+                           + ("\nChoix aléatoire (temps écoulé)." if automatic else ""))
+            else:
+                message = (f"Ton nouveau rôle est :\n{new}" +
+                           ("\nChoix aléatoire (temps écoulé)." if automatic else ""))
+            self.show_action_result(message)
         except GameError as e:
             self.manager.alert(str(e))
 
@@ -1888,14 +1903,13 @@ class DayScreen(BaseScreen):
     title = "Le village se réveille"
 
     def on_pre_enter(self, *args):
-        self.build_day(revote=False)
+        self.build_day()
 
-    def build_day(self, revote=False):
+    def build_day(self):
         self.clear_widgets()
         g = self.manager.game
-        if not revote:
-            self.manager.audio.play_music("day")
-            self.manager.narrator.village_wakes()
+        self.manager.audio.play_music("day")
+        self.manager.narrator.village_wakes()
         deaths = self.manager.morning_deaths
         pause = ui.PauseIconButton(callback=self.pause_game, fill_color=ui.THEME["soft"],
                                    icon_color=ui.THEME["text"])
@@ -1925,9 +1939,7 @@ class DayScreen(BaseScreen):
             return
         self.manager.narrator.vote_start()
         root.add_widget(make_label("Vote du village", 17, dp(26), bold=True, halign="left"))
-        subtitle = ("L'Idiot gracié : nouveau vote." if revote
-                    else "Un seul joueur peut être éliminé.")
-        root.add_widget(make_label(subtitle, 13.5, dp(22),
+        root.add_widget(make_label("Un seul joueur peut être éliminé.", 13.5, dp(22),
                                    color=ui.THEME["muted"], halign="left"))
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
@@ -1973,8 +1985,11 @@ class DayScreen(BaseScreen):
             eliminated = []
             spared = g.vote(n) is False
             if spared:
+                # Règle officielle du Pacte : l'Idiot gracié perd son droit de
+                # vote et il n'y a pas de nouveau vote ce jour-là.
                 message = (f"Vote terminé.\n{n} — Idiot du Village\n"
-                           "Le village le gracie : il survit et perd son droit de vote.")
+                           "Le village le gracie : il survit, perd son droit de vote "
+                           "et il n'y a pas de nouveau vote aujourd'hui.")
             else:
                 eliminated = [n]
                 if g.lovers and n in g.lovers:
@@ -1993,11 +2008,7 @@ class DayScreen(BaseScreen):
                 self.manager.morning_deaths = eliminated
 
             def continue_after_reveal():
-                if spared:
-                    # L'Idiot du Village est gracié : le village vote à nouveau
-                    # le même jour.
-                    self.build_day(revote=True)
-                elif g.pending_hunters:
+                if g.pending_hunters:
                     self.manager.hunter_return = "after_vote"
                     self.manager.current = "hunter"
                 elif g.winner:
@@ -2031,10 +2042,14 @@ class DayScreen(BaseScreen):
             profiles.configure()
             archived = []
             lovers = set(game.lovers or ())
+            infectes = {e.get("target") for e in (game.action_log or [])
+                        if e.get("action") == "Infect Père des Loups"
+                        and e.get("result") == "infecté, devient Loup-Garou"}
             for p in game.players:
                 camp = player_camp(p, lovers)
                 won = camp_won(camp, game.winner, p.role)
-                points = points_for(p.role, won, p.pseudo in lovers, game.winner)
+                points = points_for(p.role, won, p.pseudo in lovers, game.winner, p.initial_role,
+                                    p.pseudo in infectes)
                 archived.append({"id": p.id, "role": p.role, "won": won, "points": points,
                                  "journal": game.action_log})
             profiles.save_match(getattr(self.manager, "active_group_id", None), game.winner, archived,
@@ -2074,6 +2089,10 @@ class VictoryScreen(BaseScreen):
             bg = (0.16, 0.11, 0.03, 1)
             accent = (1.0, 0.84, 0.48, 1)
             image_path = os.path.join(os.path.dirname(__file__), "assets", "victory_angel.png")
+        elif winner == "Aucun":
+            bg = (0.10, 0.10, 0.12, 1)
+            accent = (0.82, 0.82, 0.86, 1)
+            image_path = ""
         else:
             bg = (0.03, 0.14, 0.09, 1)
             accent = (0.64, 0.92, 0.66, 1)
@@ -2098,7 +2117,8 @@ class VictoryScreen(BaseScreen):
         content.add_widget(make_label("VICTOIRE", 12.5, dp(22), color=(1, 0.88, 0.60, 1), bold=True))
         titles = {"Loups-Garous": "LES LOUPS-GAROUS", "Village": "LE VILLAGE",
                   "Amoureux": "LES AMOUREUX", "Joueur de flûte": "LE JOUEUR DE FLÛTE",
-                  "Loup-Garou Blanc": "LE LOUP-GAROU BLANC", "Ange": "L'ANGE"}
+                  "Loup-Garou Blanc": "LE LOUP-GAROU BLANC", "Ange": "L'ANGE",
+                  "Aucun": "AUCUNE VICTOIRE"}
         title_text = titles.get(winner, winner.upper())
         title_size = 27 if len(title_text) <= 16 else (23 if len(title_text) <= 19 else 20)
         content.add_widget(make_label(title_text, title_size, dp(42),
@@ -2226,7 +2246,8 @@ class StatsScreen(BaseScreen):
             self._cell("Défaite", dp(64), "right", 10.5, True, ui.THEME["muted"]),
         ], height=dp(24)))
         scale.add_widget(ui.Divider())
-        lines = list(ROLE_POINTS.items()) + [(None, COUPLE_POINTS)]
+        lines = list(ROLE_POINTS.items()) + [(TRANSFORMED_WOLF_LABEL, TRANSFORMED_WOLF_POINTS),
+                                             (None, COUPLE_POINTS)]
         for index, (role, values) in enumerate(lines):
             win, loss = values
             name = role if role is not None else "Amoureux (couple)"
@@ -2238,6 +2259,15 @@ class StatsScreen(BaseScreen):
             if index < len(lines) - 1:
                 scale.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
         box.add_widget(scale)
+        box.add_widget(make_paragraph(
+            "Un joueur amoureux suit le barème du couple. Un joueur devenu Loup-Garou en cours de "
+            "partie (Chien-Loup, Enfant Sauvage, Voleur, infecté) suit le barème Loup-Garou "
+            "(transformé). Le Chien-Loup resté villageois suit sa ligne. L'Ange gagne "
+            f"+{ROLE_POINTS['Ange'][0]} s'il réussit son objectif ; s'il devient Villageois : "
+            f"+{ANGE_CONVERTED_WIN_POINTS} en cas de victoire, {ROLE_POINTS['Ange'][1]} en cas "
+            "de défaite. Tous les points archivés sont recalculés avec ce barème. Un rôle final "
+            "inconnu utilise +5 / -3.",
+            size=12.5, color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 

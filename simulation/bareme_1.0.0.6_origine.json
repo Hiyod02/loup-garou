@@ -1,0 +1,91 @@
+{
+  "commentaire": "Sauvegarde du barème d'origine de la version 1.0.0.6 avant le rééquilibrage (référence pour comparer).",
+  "version": "1.0.0.6",
+  "defaut": [
+    5,
+    -3
+  ],
+  "couple": [
+    10,
+    -2
+  ],
+  "roles": {
+    "Villageois": [
+      5,
+      -3
+    ],
+    "Voyante": [
+      5,
+      -3
+    ],
+    "Sorcière": [
+      5,
+      -3
+    ],
+    "Chasseur": [
+      5,
+      -3
+    ],
+    "Cupidon": [
+      5,
+      -3
+    ],
+    "Petite Fille": [
+      5,
+      -3
+    ],
+    "Voleur": [
+      5,
+      -3
+    ],
+    "Salvateur": [
+      5,
+      -3
+    ],
+    "Ancien": [
+      5,
+      -3
+    ],
+    "Idiot du Village": [
+      5,
+      -3
+    ],
+    "Renard": [
+      5,
+      -3
+    ],
+    "Chien-Loup": [
+      5,
+      -3
+    ],
+    "Enfant Sauvage": [
+      5,
+      -3
+    ],
+    "Loup-Garou": [
+      5,
+      -3
+    ],
+    "Grand Méchant Loup": [
+      5,
+      -3
+    ],
+    "Infect Père des Loups": [
+      5,
+      -3
+    ],
+    "Joueur de flûte": [
+      15,
+      -2
+    ],
+    "Loup-Garou Blanc": [
+      12,
+      -2
+    ],
+    "Ange": [
+      10,
+      -2
+    ]
+  },
+  "variante": "origine"
+}

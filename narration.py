@@ -241,5 +241,6 @@ class Narrator:
             "Joueur de flûte": "Le joueur de flûte a charmé tout le village. Il gagne seul !",
             "Loup-Garou Blanc": "Le loup-garou blanc est le dernier survivant. Il gagne seul !",
             "Ange": "L'ange a été éliminé au premier tour. Il gagne seul !",
+            "Aucun": "Il n'y a aucun survivant. Aucun camp ne remporte la victoire.",
         }
         return self.say(phrases.get(winner, f"Victoire du camp {winner}."))

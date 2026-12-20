@@ -1,0 +1,691 @@
+{
+ "counts": {
+  "Ancien": 1,
+  "Ange": 1,
+  "Chasseur": 1,
+  "Chien-Loup": 1,
+  "Cupidon": 1,
+  "Enfant Sauvage": 1,
+  "Grand Méchant Loup": 1,
+  "Idiot du Village": 1,
+  "Infect Père des Loups": 1,
+  "Joueur de flûte": 1,
+  "Loup-Garou": 5,
+  "Loup-Garou Blanc": 1,
+  "Petite Fille": 1,
+  "Renard": 1,
+  "Salvateur": 1,
+  "Sorcière": 1,
+  "Villageois": 10,
+  "Voleur": 1,
+  "Voyante": 1
+ },
+ "description": "Les 19 rôles, 5 loups et 10 villageois",
+ "famille": "pacte",
+ "graines": {
+  "debut": 23870210,
+  "fin": 23875209,
+  "nb": 5000,
+  "pas": 1
+ },
+ "id": "pacte_30",
+ "joueurs": 30,
+ "mode": "calibrage",
+ "parties": 5000,
+ "politique_voleur": "garde",
+ "resultats": {
+  "amoureux_types": {
+   "camps opposés": {
+    "gains_plus_30": 10,
+    "parties": 2822,
+    "points": 300,
+    "victoires": 10,
+    "victoires_objectif_solitaire": 0
+   },
+   "même camp": {
+    "gains_plus_30": 2,
+    "parties": 4836,
+    "points": 60,
+    "victoires": 2,
+    "victoires_objectif_solitaire": 0
+   },
+   "solitaire": {
+    "gains_plus_30": 30,
+    "parties": 1692,
+    "points": 1756,
+    "victoires": 122,
+    "victoires_objectif_solitaire": 92
+   }
+  },
+  "camps": {
+   "Couple": {
+    "parties": 9350,
+    "points": 2116,
+    "survie": 1310,
+    "victoires": 134
+   },
+   "Loups-Garous": {
+    "parties": 39380,
+    "points": 17478,
+    "survie": 11579,
+    "victoires": 12224
+   },
+   "Solitaire": {
+    "parties": 9082,
+    "points": 14126,
+    "survie": 3472,
+    "victoires": 2366
+   },
+   "Village": {
+    "parties": 92188,
+    "points": 29080,
+    "survie": 21795,
+    "victoires": 19119
+   }
+  },
+  "evenements": {
+   "ancien_pouvoirs_perdus": 2298,
+   "chien_loup_loup": 2322,
+   "chien_loup_village": 2338,
+   "defaites_amoureux": 4654,
+   "flute_charme": 50369,
+   "infect_ancien_resiste": 219,
+   "infect_reussie": 4530,
+   "parties_avec_amoureux": 4675,
+   "renard_flaire_un_loup": 4944,
+   "renard_perd_son_pouvoir": 3144,
+   "salvateur_protege": 24219,
+   "solitaire_amoureux_gagne_Ange": 58,
+   "solitaire_amoureux_gagne_Joueur de flûte": 34,
+   "sorciere_empoisonne": 4678,
+   "sorciere_sauve": 3683,
+   "victoires_amoureux": 21,
+   "voleur_choisit_Grand Méchant Loup": 43,
+   "voleur_choisit_Infect Père des Loups": 35,
+   "voleur_choisit_Loup-Garou": 181,
+   "voleur_choisit_Loup-Garou Blanc": 38,
+   "voleur_echange_oblige": 297,
+   "voleur_garde_sa_carte": 4703
+  },
+  "nuits_total": 49723,
+  "parties": 5000,
+  "roles_finaux_bareme": {
+   "Amoureux (couple)": {
+    "parties": 9258,
+    "points": 1260,
+    "survie": 1276,
+    "victoires": 42
+   },
+   "Ancien": {
+    "parties": 4394,
+    "points": 1829,
+    "survie": 1495,
+    "victoires": 889
+   },
+   "Ange": {
+    "parties": 462,
+    "points": 6006,
+    "survie": 0,
+    "victoires": 462
+   },
+   "Ange (objectif manqué)": {
+    "parties": 3983,
+    "points": -6952,
+    "survie": 734,
+    "victoires": 898
+   },
+   "Chasseur": {
+    "parties": 4226,
+    "points": 1042,
+    "survie": 1003,
+    "victoires": 878
+   },
+   "Chien-Loup": {
+    "parties": 2110,
+    "points": 1858,
+    "survie": 531,
+    "victoires": 496
+   },
+   "Cupidon": {
+    "parties": 4176,
+    "points": 966,
+    "survie": 1011,
+    "victoires": 857
+   },
+   "Enfant Sauvage": {
+    "parties": 2250,
+    "points": 1944,
+    "survie": 555,
+    "victoires": 466
+   },
+   "Grand Méchant Loup": {
+    "parties": 4412,
+    "points": 1008,
+    "survie": 1260,
+    "victoires": 1355
+   },
+   "Idiot du Village": {
+    "parties": 4192,
+    "points": 1856,
+    "survie": 1222,
+    "victoires": 864
+   },
+   "Infect Père des Loups": {
+    "parties": 4460,
+    "points": 984,
+    "survie": 1313,
+    "victoires": 1361
+   },
+   "Joueur de flûte": {
+    "parties": 4284,
+    "points": 4494,
+    "survie": 1923,
+    "victoires": 1498
+   },
+   "Loup-Garou": {
+    "parties": 22058,
+    "points": 4774,
+    "survie": 6293,
+    "victoires": 6708
+   },
+   "Loup-Garou (transformé)": {
+    "parties": 8245,
+    "points": 10942,
+    "survie": 2668,
+    "victoires": 2741
+   },
+   "Loup-Garou Blanc": {
+    "parties": 4428,
+    "points": 4482,
+    "survie": 1583,
+    "victoires": 498
+   },
+   "Petite Fille": {
+    "parties": 4225,
+    "points": 1774,
+    "survie": 991,
+    "victoires": 857
+   },
+   "Renard": {
+    "parties": 4167,
+    "points": 1916,
+    "survie": 884,
+    "victoires": 869
+   },
+   "Salvateur": {
+    "parties": 4155,
+    "points": 1011,
+    "survie": 1004,
+    "victoires": 861
+   },
+   "Sorcière": {
+    "parties": 4199,
+    "points": 1009,
+    "survie": 1021,
+    "victoires": 868
+   },
+   "Villageois": {
+    "parties": 41982,
+    "points": 18659,
+    "survie": 9952,
+    "victoires": 8663
+   },
+   "Voleur": {
+    "parties": 4198,
+    "points": 938,
+    "survie": 964,
+    "victoires": 856
+   },
+   "Voyante": {
+    "parties": 4136,
+    "points": 1000,
+    "survie": 473,
+    "victoires": 856
+   }
+  },
+  "roles_initial": {
+   "Ancien": {
+    "parties": 4670,
+    "points": 1859,
+    "survie": 1535,
+    "victoires": 890
+   },
+   "Ange": {
+    "parties": 4692,
+    "points": -886,
+    "survie": 750,
+    "victoires": 1362
+   },
+   "Chasseur": {
+    "parties": 4673,
+    "points": 1277,
+    "survie": 1090,
+    "victoires": 935
+   },
+   "Chien-Loup": {
+    "parties": 4660,
+    "points": 4935,
+    "survie": 1305,
+    "victoires": 1258
+   },
+   "Cupidon": {
+    "parties": 4675,
+    "points": 1177,
+    "survie": 1104,
+    "victoires": 911
+   },
+   "Enfant Sauvage": {
+    "parties": 4697,
+    "points": 5367,
+    "survie": 1390,
+    "victoires": 1262
+   },
+   "Grand Méchant Loup": {
+    "parties": 4647,
+    "points": 1039,
+    "survie": 1302,
+    "victoires": 1346
+   },
+   "Idiot du Village": {
+    "parties": 4688,
+    "points": 2240,
+    "survie": 1335,
+    "victoires": 933
+   },
+   "Infect Père des Loups": {
+    "parties": 4714,
+    "points": 982,
+    "survie": 1337,
+    "victoires": 1352
+   },
+   "Joueur de flûte": {
+    "parties": 4717,
+    "points": 4979,
+    "survie": 1986,
+    "victoires": 1593
+   },
+   "Loup-Garou": {
+    "parties": 23347,
+    "points": 4871,
+    "survie": 6446,
+    "victoires": 6664
+   },
+   "Loup-Garou Blanc": {
+    "parties": 4683,
+    "points": 4905,
+    "survie": 1632,
+    "victoires": 510
+   },
+   "Petite Fille": {
+    "parties": 4692,
+    "points": 1994,
+    "survie": 1070,
+    "victoires": 911
+   },
+   "Renard": {
+    "parties": 4656,
+    "points": 2183,
+    "survie": 990,
+    "victoires": 930
+   },
+   "Salvateur": {
+    "parties": 4658,
+    "points": 1220,
+    "survie": 1120,
+    "victoires": 915
+   },
+   "Sorcière": {
+    "parties": 4678,
+    "points": 1179,
+    "survie": 1119,
+    "victoires": 918
+   },
+   "Villageois": {
+    "parties": 46784,
+    "points": 21001,
+    "survie": 10926,
+    "victoires": 9246
+   },
+   "Voleur": {
+    "parties": 5000,
+    "points": 1224,
+    "survie": 1167,
+    "victoires": 989
+   },
+   "Voyante": {
+    "parties": 4669,
+    "points": 1254,
+    "survie": 552,
+    "victoires": 918
+   }
+  },
+  "roles_initial_par_bareme": {
+   "Ancien": {
+    "Amoureux (couple)": {
+     "parties": 276,
+     "victoires": 1
+    },
+    "Ancien": {
+     "parties": 4394,
+     "victoires": 889
+    }
+   },
+   "Ange": {
+    "Amoureux (couple)": {
+     "parties": 247,
+     "victoires": 2
+    },
+    "Ange": {
+     "parties": 462,
+     "victoires": 462
+    },
+    "Ange (objectif manqué)": {
+     "parties": 3983,
+     "victoires": 898
+    }
+   },
+   "Chasseur": {
+    "Amoureux (couple)": {
+     "parties": 260,
+     "victoires": 1
+    },
+    "Chasseur": {
+     "parties": 4226,
+     "victoires": 878
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 187,
+     "victoires": 56
+    }
+   },
+   "Chien-Loup": {
+    "Amoureux (couple)": {
+     "parties": 270,
+     "victoires": 1
+    },
+    "Chien-Loup": {
+     "parties": 2110,
+     "victoires": 496
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 2280,
+     "victoires": 761
+    }
+   },
+   "Cupidon": {
+    "Amoureux (couple)": {
+     "parties": 309,
+     "victoires": 1
+    },
+    "Cupidon": {
+     "parties": 4176,
+     "victoires": 857
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 190,
+     "victoires": 53
+    }
+   },
+   "Enfant Sauvage": {
+    "Amoureux (couple)": {
+     "parties": 298,
+     "victoires": 0
+    },
+    "Enfant Sauvage": {
+     "parties": 2250,
+     "victoires": 466
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 2149,
+     "victoires": 796
+    }
+   },
+   "Grand Méchant Loup": {
+    "Amoureux (couple)": {
+     "parties": 276,
+     "victoires": 1
+    },
+    "Grand Méchant Loup": {
+     "parties": 4371,
+     "victoires": 1345
+    }
+   },
+   "Idiot du Village": {
+    "Amoureux (couple)": {
+     "parties": 305,
+     "victoires": 4
+    },
+    "Idiot du Village": {
+     "parties": 4192,
+     "victoires": 864
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 191,
+     "victoires": 65
+    }
+   },
+   "Infect Père des Loups": {
+    "Amoureux (couple)": {
+     "parties": 288,
+     "victoires": 0
+    },
+    "Infect Père des Loups": {
+     "parties": 4426,
+     "victoires": 1352
+    }
+   },
+   "Joueur de flûte": {
+    "Amoureux (couple)": {
+     "parties": 253,
+     "victoires": 0
+    },
+    "Joueur de flûte": {
+     "parties": 4284,
+     "victoires": 1498
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 180,
+     "victoires": 95
+    }
+   },
+   "Loup-Garou": {
+    "Amoureux (couple)": {
+     "parties": 1458,
+     "victoires": 4
+    },
+    "Loup-Garou": {
+     "parties": 21889,
+     "victoires": 6660
+    }
+   },
+   "Loup-Garou Blanc": {
+    "Amoureux (couple)": {
+     "parties": 291,
+     "victoires": 15
+    },
+    "Loup-Garou Blanc": {
+     "parties": 4392,
+     "victoires": 495
+    }
+   },
+   "Petite Fille": {
+    "Amoureux (couple)": {
+     "parties": 286,
+     "victoires": 1
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 181,
+     "victoires": 53
+    },
+    "Petite Fille": {
+     "parties": 4225,
+     "victoires": 857
+    }
+   },
+   "Renard": {
+    "Amoureux (couple)": {
+     "parties": 283,
+     "victoires": 2
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 206,
+     "victoires": 59
+    },
+    "Renard": {
+     "parties": 4167,
+     "victoires": 869
+    }
+   },
+   "Salvateur": {
+    "Amoureux (couple)": {
+     "parties": 311,
+     "victoires": 1
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 192,
+     "victoires": 53
+    },
+    "Salvateur": {
+     "parties": 4155,
+     "victoires": 861
+    }
+   },
+   "Sorcière": {
+    "Amoureux (couple)": {
+     "parties": 299,
+     "victoires": 0
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 180,
+     "victoires": 50
+    },
+    "Sorcière": {
+     "parties": 4199,
+     "victoires": 868
+    }
+   },
+   "Villageois": {
+    "Amoureux (couple)": {
+     "parties": 2902,
+     "victoires": 7
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 1900,
+     "victoires": 576
+    },
+    "Villageois": {
+     "parties": 41982,
+     "victoires": 8663
+    }
+   },
+   "Voleur": {
+    "Amoureux (couple)": {
+     "parties": 316,
+     "victoires": 0
+    },
+    "Grand Méchant Loup": {
+     "parties": 41,
+     "victoires": 10
+    },
+    "Infect Père des Loups": {
+     "parties": 34,
+     "victoires": 9
+    },
+    "Loup-Garou": {
+     "parties": 169,
+     "victoires": 48
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 206,
+     "victoires": 63
+    },
+    "Loup-Garou Blanc": {
+     "parties": 36,
+     "victoires": 3
+    },
+    "Voleur": {
+     "parties": 4198,
+     "victoires": 856
+    }
+   },
+   "Voyante": {
+    "Amoureux (couple)": {
+     "parties": 330,
+     "victoires": 1
+    },
+    "Loup-Garou (transformé)": {
+     "parties": 203,
+     "victoires": 61
+    },
+    "Voyante": {
+     "parties": 4136,
+     "victoires": 856
+    }
+   }
+  },
+  "transitions": {
+   "Chien-Loup → Loup-Garou": {
+    "parties": 2414,
+    "points": 3077,
+    "survie": 748,
+    "victoires": 762
+   },
+   "Chien-Loup → Villageois": {
+    "parties": 2246,
+    "points": 1858,
+    "survie": 557,
+    "victoires": 496
+   },
+   "Enfant Sauvage → Loup-Garou": {
+    "parties": 2259,
+    "points": 3423,
+    "survie": 811,
+    "victoires": 796
+   },
+   "Enfant Sauvage → reste Enfant Sauvage": {
+    "parties": 2438,
+    "points": 1944,
+    "survie": 579,
+    "victoires": 466
+   },
+   "Voleur → Grand Méchant Loup": {
+    "parties": 43,
+    "points": -1,
+    "survie": 17,
+    "victoires": 10
+   },
+   "Voleur → Infect Père des Loups": {
+    "parties": 35,
+    "points": 2,
+    "survie": 8,
+    "victoires": 9
+   },
+   "Voleur → Loup-Garou": {
+    "parties": 181,
+    "points": 23,
+    "survie": 58,
+    "victoires": 48
+   },
+   "Voleur → Loup-Garou Blanc": {
+    "parties": 38,
+    "points": 27,
+    "survie": 15,
+    "victoires": 3
+   },
+   "Voleur → garde sa carte": {
+    "parties": 4703,
+    "points": 1173,
+    "survie": 1069,
+    "victoires": 919
+   }
+  },
+  "victoires": {
+   "Amoureux": 21,
+   "Ange": 462,
+   "Joueur de flûte": 1498,
+   "Loup-Garou Blanc": 498,
+   "Loups-Garous": 1500,
+   "Village": 1021
+  }
+ }
+}
