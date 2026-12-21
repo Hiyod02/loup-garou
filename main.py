@@ -39,6 +39,7 @@ from statistics import (ROLE_POINTS, COUPLE_POINTS, TRANSFORMED_WOLF_LABEL,
                         camp_won)
 from narration import Narrator
 from audio import AudioManager
+import android_keyboard
 import profiles
 import platform_tools
 import ui
@@ -593,7 +594,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
         box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
-        box.add_widget(make_label("Version 1.0.0.7", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.8", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -3378,6 +3379,7 @@ class LoupGarouApp(App):
             Window.softinput_mode = "pan"
         except Exception:
             pass
+        android_keyboard.setup()
         manager = LGManager()
         platform_tools.set_keep_screen_on(bool(profiles.get_setting("keep_screen_on", True)))
         return manager

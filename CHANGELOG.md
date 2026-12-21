@@ -1,14 +1,33 @@
 # Journal des versions
 
-Version officielle du jeu : 1.0.0.7. Un correctif, un équilibrage, une
+Version officielle du jeu : 1.0.0.8. Un correctif, un équilibrage, une
 simulation ou une fonctionnalité en cours de développement ne change pas ce
 numéro de version.
 
+## 1.0.0.8
+
+### Correctif : clavier Android natif
+- Les champs de saisie (`RoundedInput`) utilisent un champ Android caché
+  (`EditText`) pour ouvrir le clavier du système. Le texte saisi est recopié
+  dans le champ Kivy.
+- Le clavier s'ouvre avec `requestFocus`, `InputMethodManager.showSoftInput`
+  et, sur Android 11+, `WindowInsetsController.show(ime())`. Une seconde
+  tentative a lieu après 0,3 s si le clavier n'est pas encore ouvert.
+- Un appui sur un champ déjà actif relance le clavier, par exemple après
+  l'avoir fermé avec le bouton Retour d'Android.
+- Le changement de champ ne referme plus le clavier qui vient de s'ouvrir.
+- Le clavier SDL de Kivy est désactivé quand le clavier natif est prêt. En cas
+  d'échec, l'application revient au clavier SDL habituel et écrit un message
+  clair dans le journal Android (`AndroidKeyboard: ...`).
+- Le champ actif reste visible au-dessus du clavier : la fenêtre Kivy est
+  réduite au-dessus du clavier (Android 15+) et la liste défile jusqu'au champ
+  si nécessaire.
+- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.8
+  (`android.numeric_version = 102410008`). Aucun rôle ni barème modifié.
+
 ## 1.0.0.7
 
-### En cours de développement (version officielle : 1.0.0.7)
-
-#### Nouvelles fonctions demandées
+### Nouvelles fonctions
 - Compositions automatiques : boutons « Modèle Classique » et « Modèle
   Pacte » dans l'écran des rôles, valides de 4 à 30 joueurs (le Voleur ajoute
   deux cartes centrales).
@@ -38,8 +57,7 @@ numéro de version.
   confirmations et les révélations (permission Android VIBRATE ajoutée), écran
   maintenu allumé pendant une partie.
 
-Aucun rôle ni barème modifié. La version reste 1.0.0.7 (fonctions en cours de
-développement).
+Aucun rôle ni barème modifié.
 
 ### Correctif : clavier Android sur les champs de saisie
 - Les champs de saisie (`RoundedInput`) demandent le clavier de type `text`.

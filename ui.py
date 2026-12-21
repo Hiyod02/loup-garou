@@ -19,6 +19,7 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
 from kivy.uix.modalview import ModalView
 
+import android_keyboard
 import profiles
 import platform_tools
 
@@ -610,7 +611,29 @@ class RoundedInput(TextInput):
         for instruction in (self._bg_color, self._bg, self._outline_color, self._outline):
             background.add(instruction)
         self.canvas.before.insert(0, background)
+        self._clavier_natif = False
         self.bind(pos=self._sync, size=self._sync, focus=self._on_focus)
+
+    def _bind_keyboard(self):
+        super()._bind_keyboard()
+        if self.focus and android_keyboard.is_active():
+            self._clavier_natif = android_keyboard.show(self)
+
+    def _unbind_keyboard(self):
+        if self._clavier_natif:
+            android_keyboard.hide(self)
+            self._clavier_natif = False
+        super()._unbind_keyboard()
+
+    def on_touch_down(self, touch):
+        already_focused = self.focus
+        handled = super().on_touch_down(touch)
+        # Un appui sur un champ déjà actif relance le clavier natif, par
+        # exemple après l'avoir fermé avec le bouton Retour d'Android.
+        if (already_focused and handled and self.collide_point(*touch.pos)
+                and android_keyboard.is_active()):
+            self._clavier_natif = android_keyboard.show(self)
+        return handled
 
     def _sync(self, *_):
         x, y = self.pos
