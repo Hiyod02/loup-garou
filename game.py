@@ -1,5 +1,6 @@
 import random
 from dataclasses import dataclass, field, asdict
+from functools import wraps
 from player import Player
 
 BASE_ROLES = (
@@ -47,6 +48,68 @@ UNIQUE_ROLES = ("Voyante", "Sorcière", "Voleur", "Chasseur", "Petite Fille",
 
 class GameError(Exception):
     pass
+
+
+# Modèles de composition automatiques, modifiables ensuite dans l'écran
+# de composition. Le Voleur ajoute deux cartes centrales : son total de
+# cartes vaut donc le nombre de joueurs + 2.
+CLASSIC_NON_WOLF = ("Voyante", "Sorcière", "Chasseur", "Cupidon", "Salvateur",
+                    "Petite Fille", "Voleur", "Joueur de flûte")
+PACTE_NON_WOLF = ("Voyante", "Sorcière", "Chasseur", "Cupidon", "Salvateur",
+                  "Renard", "Ancien", "Idiot du Village", "Petite Fille",
+                  "Chien-Loup", "Enfant Sauvage", "Joueur de flûte", "Voleur",
+                  "Ange")
+PACTE_WOLVES = (("Infect Père des Loups", 8), ("Grand Méchant Loup", 12),
+                ("Loup-Garou Blanc", 16))
+def preset_composition(player_count, model="classique"):
+    """Composition conseillée pour un nombre de joueurs (4 à 30).
+
+    Le modèle « Classique » utilise les rôles de base ; le modèle « Pacte »
+    ajoute les rôles du Pacte dès que le nombre de joueurs le permet. Le
+    résultat est un dictionnaire de compteurs valide pour Game.
+    """
+    n = int(player_count)
+    if not 4 <= n <= 30:
+        raise GameError("Il faut entre 4 et 30 joueurs.")
+    key = str(model or "classique").strip().lower()
+    if key not in ("classique", "pacte"):
+        raise GameError("Modèle de composition inconnu.")
+    counts = {role: 0 for role in BASE_ROLES}
+    wolf_total = max(1, n // 4)
+    named_wolves = []
+    if key == "pacte":
+        for role, threshold in PACTE_WOLVES:
+            if n >= threshold and len(named_wolves) < wolf_total - 1:
+                named_wolves.append(role)
+    counts["Loup-Garou"] = max(1, wolf_total - len(named_wolves))
+    for role in named_wolves:
+        counts[role] = 1
+    wolf_cards = sum(counts[role] for role in WOLF_TEAM)
+    remaining_players = n - wolf_cards
+    priority = PACTE_NON_WOLF if key == "pacte" else CLASSIC_NON_WOLF
+    # Garde au moins un Villageois simple pour ne pas transformer la partie
+    # en liste de pouvoirs uniques à petit effectif.
+    villagers_reserve = max(1, n // 6)
+    max_uniques = max(0, remaining_players - villagers_reserve)
+    for role in priority[:max_uniques]:
+        counts[role] = 1
+    extra = 2 if counts["Voleur"] else 0
+    counts["Villageois"] = n + extra - sum(counts.values())
+    return counts
+
+
+def _undoable(method):
+    """Enregistre l'état du jeu juste avant une action du meneur."""
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        snapshot = self._state_dict()
+        context = getattr(self, "_action_context", "night")
+        result = method(self, *args, **kwargs)
+        self.undo_stack.append({"state": snapshot, "context": context})
+        if len(self.undo_stack) > 25:
+            del self.undo_stack[:-25]
+        return result
+    return wrapper
 
 
 @dataclass
@@ -99,6 +162,9 @@ class Game:
     idiot_revealed: bool = False
     # Vrai dès qu'un joueur réellement loup a été éliminé.
     wolf_dead_ever: bool = False
+    # Historique d'annulation : chaque entrée contient l'état avant une
+    # action du meneur (pouvoir, élimination, vote, tir du Chasseur).
+    undo_stack: list[dict] = field(default_factory=list)
 
     def __post_init__(self):
         if not 4 <= len(self.names) <= 30:
@@ -252,6 +318,7 @@ class Game:
         """Vrai si les deux cartes centrales sont des Loups-Garous."""
         return len(self.center_cards) == 2 and all(r in WOLF_TEAM for r in self.center_cards)
 
+    @_undoable
     def thief_choose(self, player_name, center_index=None):
         """Le Voleur échange sa carte contre une carte centrale, ou la garde."""
         thief = self.player(player_name)
@@ -275,6 +342,7 @@ class Game:
         self.action_log.append({"night": self.night_number, "action": "Voleur", "player": player_name, "result": thief.role})
         return thief.role
 
+    @_undoable
     def cupid_choose(self, first, second):
         if self.night_number != 1 or self.cupid_done or first == second:
             raise GameError("Sélection des amoureux invalide.")
@@ -285,6 +353,7 @@ class Game:
         self.cupid_done = True
         self.action_log.append({"night": self.night_number, "action": "Cupidon", "couple": [first, second]})
 
+    @_undoable
     def seer_reveal(self, target):
         if self.seer_done:
             raise GameError("La Voyante a déjà utilisé son pouvoir cette nuit.")
@@ -295,6 +364,7 @@ class Game:
         self.action_log.append({"night": self.night_number, "action": "Voyante", "target": target, "result": p.role})
         return p.role
 
+    @_undoable
     def salvateur_protect(self, target):
         if self.salvateur_done:
             raise GameError("Le Salvateur a déjà protégé quelqu'un cette nuit.")
@@ -308,6 +378,7 @@ class Game:
         self.action_log.append({"night": self.night_number, "action": "Salvateur", "target": target})
         return target
 
+    @_undoable
     def wolves_choose(self, target):
         p = self.player(target)
         if not p.alive or p.role in WOLF_TEAM:
@@ -319,6 +390,7 @@ class Game:
             self.action_log.append({"night": self.night_number, "action": "Salvateur",
                                     "target": target, "result": "protégé"})
 
+    @_undoable
     def infect_act(self, infect=True):
         """L'Infect Père des Loups transforme (ou non) la victime des loups."""
         if self.infect_done:
@@ -350,6 +422,7 @@ class Game:
                                 "target": victim, "result": "infecté, devient Loup-Garou"})
         return f"{victim} est infecté : il devient Loup-Garou."
 
+    @_undoable
     def gm_choose(self, target):
         """Seconde victime du Grand Méchant Loup."""
         if self.gm_done:
@@ -368,6 +441,7 @@ class Game:
                                 "target": target})
         return target
 
+    @_undoable
     def white_wolf_choose(self, target):
         """Le Loup-Garou Blanc élimine un autre loup, une nuit sur deux."""
         if self.white_done:
@@ -386,6 +460,7 @@ class Game:
         self._check_winner()
         return target
 
+    @_undoable
     def renard_choose(self, center):
         """Le Renard flaire le joueur central et ses deux voisins vivants."""
         if self.renard_done:
@@ -411,6 +486,7 @@ class Game:
                                 "group": group, "result": "loup" if found else "aucun loup"})
         return group, found
 
+    @_undoable
     def chien_choose(self, choice):
         """Choix définitif du Chien-Loup la première nuit."""
         if self.night_number != 1 or self.chien_done:
@@ -427,6 +503,7 @@ class Game:
                                 "player": player.pseudo, "result": new_role})
         return new_role
 
+    @_undoable
     def enfant_choose(self, model):
         """L'Enfant Sauvage choisit son modèle la première nuit."""
         if self.night_number != 1 or self.enfant_done:
@@ -445,6 +522,7 @@ class Game:
                                 "player": child.pseudo, "target": model})
         return model
 
+    @_undoable
     def flute_choose(self, first, second=None):
         if self.flute_done:
             raise GameError("Le Joueur de flûte a déjà charmé cette nuit.")
@@ -468,6 +546,7 @@ class Game:
         self._check_winner()
         return picks
 
+    @_undoable
     def witch_act(self, save=False, poison_target=None):
         if self.witch_done:
             raise GameError("La Sorcière a déjà agi.")
@@ -548,6 +627,7 @@ class Game:
                 cascaded.append(lover.pseudo)
         return cascaded
 
+    @_undoable
     def resolve_hunter(self, hunter_name, target):
         if hunter_name not in self.pending_hunters:
             raise GameError("Ce Chasseur n'a pas de tir en attente.")
@@ -557,6 +637,13 @@ class Game:
         self.pending_hunters.remove(hunter_name)
         self._kill(target, "hunter")
         self._check_winner()
+
+    @_undoable
+    def hunter_decline(self, hunter_name):
+        """Le Chasseur choisit de ne pas tirer."""
+        if hunter_name not in self.pending_hunters:
+            raise GameError("Ce Chasseur n'a pas de tir en attente.")
+        self.pending_hunters.remove(hunter_name)
 
     def _night_wolf_kill(self, victim, cause):
         """Applique une mort causée par les loups la nuit."""
@@ -586,6 +673,7 @@ class Game:
         self._check_winner()
         return result
 
+    @_undoable
     def vote(self, target):
         """Vote du village. Renvoie False si l'Idiot du Village est gracié."""
         p = self.player(target)
@@ -660,11 +748,33 @@ class Game:
         self.phase = "night"
         return "Le village s'endort. Tout le monde ferme les yeux. La nuit commence."
 
-    def to_dict(self):
+    def _state_dict(self):
+        """État sérialisable, sans la pile d'annulation."""
         data = asdict(self)
+        data.pop("undo_stack", None)
         data["players"] = [p.to_dict() for p in self.players]
         data["lovers"] = list(self.lovers) if self.lovers else None
         return data
+
+    def to_dict(self):
+        data = self._state_dict()
+        data["undo_stack"] = list(self.undo_stack)
+        return data
+
+    def undo(self):
+        """Restaure l'état juste avant la dernière action du meneur.
+
+        Renvoie le contexte de l'écran d'origine ("night", "day", ou
+        "hunter:..."), ou None si aucune action n'est annulable.
+        """
+        if not self.undo_stack:
+            return None
+        entry = self.undo_stack.pop()
+        stack = self.undo_stack
+        restored = Game.from_dict(entry.get("state") or {})
+        self.__dict__.update(restored.__dict__)
+        self.undo_stack = stack
+        return entry.get("context") or "night"
 
     @classmethod
     def from_dict(cls, data):
@@ -681,12 +791,14 @@ class Game:
                     "renard_done": False, "renard_power": True, "chien_done": False,
                     "enfant_done": False, "ancien_resist": True,
                     "village_powers_lost": False, "idiot_revealed": False,
-                    "wolf_dead_ever": False}
+                    "wolf_dead_ever": False, "undo_stack": []}
         for key, value in defaults.items():
             if not hasattr(obj, key) or getattr(obj, key) is None:
                 setattr(obj, key, value if not isinstance(value, list) else list(value))
         if not isinstance(getattr(obj, "charmed", None), list):
             obj.charmed = []
+        if not isinstance(getattr(obj, "undo_stack", None), list):
+            obj.undo_stack = []
         obj.lovers = tuple(data["lovers"]) if data.get("lovers") else None
         obj.pending_hunters = data.get("pending_hunters", [])
         return obj

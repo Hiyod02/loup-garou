@@ -1,0 +1,227 @@
+"""Tests des fonctions ajoutées : compositions automatiques, annulation
+d'une action du meneur, composition des groupes, statistiques par camp et
+par rôle, restauration d'une sauvegarde en mémoire.
+
+Lancement : python3 -m unittest discover -s tests
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from collections import Counter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from game import (Game, GameError, BASE_ROLES, UNIQUE_ROLES,  # noqa: E402
+                  preset_composition)
+import profiles  # noqa: E402
+
+
+def make(roles, center=None):
+    center = list(center or [])
+    cards = dict(Counter(list(roles) + center))
+    names = [f"J{i + 1}" for i in range(len(roles))]
+    game = Game(names, cards)
+    for player, role in zip(game.players, roles):
+        player.role = role
+        player.initial_role = role
+    game.center_cards = center[:]
+    return game
+
+
+class CompositionAutomatiqueTest(unittest.TestCase):
+    def test_tous_les_effectifs_et_les_deux_modeles(self):
+        for model in ("classique", "pacte"):
+            for n in range(4, 31):
+                counts = preset_composition(n, model)
+                self.assertEqual(set(counts), set(BASE_ROLES))
+                self.assertGreaterEqual(counts["Loup-Garou"], 1)
+                for role in UNIQUE_ROLES:
+                    self.assertLessEqual(counts[role], 1, (model, n, role))
+                extra = 2 if counts["Voleur"] else 0
+                self.assertEqual(sum(counts.values()), n + extra, (model, n))
+                game = Game([f"Joueur {i + 1}" for i in range(n)], counts)
+                self.assertEqual(len(game.players), n)
+                self.assertEqual(len(game.center_cards), extra)
+
+    def test_classique_sans_roles_du_pacte(self):
+        pacte_only = ("Ancien", "Idiot du Village", "Renard", "Loup-Garou Blanc",
+                      "Ange", "Grand Méchant Loup", "Infect Père des Loups",
+                      "Chien-Loup", "Enfant Sauvage")
+        for n in range(4, 31):
+            counts = preset_composition(n, "classique")
+            for role in pacte_only:
+                self.assertEqual(counts.get(role, 0), 0, (n, role))
+
+    def test_pacte_ajoute_les_roles_du_pacte(self):
+        counts = preset_composition(30, "pacte")
+        for role in ("Infect Père des Loups", "Grand Méchant Loup",
+                     "Loup-Garou Blanc", "Ange", "Chien-Loup",
+                     "Enfant Sauvage", "Renard", "Ancien", "Idiot du Village"):
+            self.assertEqual(counts[role], 1, role)
+        self.assertTrue(counts["Voleur"])
+        self.assertGreater(counts["Villageois"], 0)
+
+    def test_effectif_invalide(self):
+        for n in (3, 31):
+            with self.assertRaises(GameError):
+                preset_composition(n, "classique")
+        with self.assertRaises(GameError):
+            preset_composition(8, "inconnu")
+
+
+class AnnulationTest(unittest.TestCase):
+    def test_annuler_un_vote(self):
+        game = make(["Loup-Garou", "Villageois", "Voyante", "Villageois", "Chasseur"])
+        game.start()
+        game.phase = "day"
+        game._action_context = "day"
+        self.assertTrue(game.vote("J2"))
+        self.assertFalse(game.player("J2").alive)
+        self.assertEqual(len(game.undo_stack), 1)
+        context = game.undo()
+        self.assertEqual(context, "day")
+        self.assertTrue(game.player("J2").alive)
+        self.assertEqual(game.phase, "day")
+        self.assertEqual(game.undo_stack, [])
+
+    def test_annuler_un_pouvoir_de_nuit(self):
+        game = make(["Loup-Garou", "Villageois", "Voyante", "Villageois",
+                     "Cupidon", "Chasseur", "Villageois", "Loup-Garou"])
+        game.start()
+        game._action_context = "night"
+        game.cupid_choose("J2", "J4")
+        self.assertEqual(game.lovers, ("J2", "J4"))
+        self.assertTrue(game.cupid_done)
+        self.assertEqual(game.undo(), "night")
+        self.assertIsNone(game.lovers)
+        self.assertFalse(game.cupid_done)
+        self.assertIsNone(game.player("J2").lover)
+
+    def test_annuler_un_tir_et_un_refus_du_chasseur(self):
+        game = make(["Loup-Garou", "Villageois", "Chasseur", "Voyante"])
+        game.start()
+        game._kill("J3", "wolves")
+        self.assertEqual(game.pending_hunters, ["J3"])
+        game._action_context = "hunter:day"
+        game.resolve_hunter("J3", "J1")
+        self.assertFalse(game.player("J1").alive)
+        self.assertEqual(game.undo(), "hunter:day")
+        self.assertTrue(game.player("J1").alive)
+        self.assertEqual(game.pending_hunters, ["J3"])
+        game._action_context = "hunter:day"
+        game.hunter_decline("J3")
+        self.assertEqual(game.pending_hunters, [])
+        self.assertEqual(game.undo(), "hunter:day")
+        self.assertEqual(game.pending_hunters, ["J3"])
+
+    def test_une_action_invalide_n_ajoute_rien(self):
+        game = make(["Loup-Garou", "Villageois", "Voyante", "Villageois"])
+        game.start()
+        with self.assertRaises(GameError):
+            game.cupid_choose("J1", "J1")  # Un joueur ne peut pas être son propre amoureux.
+        self.assertEqual(game.undo_stack, [])
+
+    def test_annulation_conservee_dans_la_sauvegarde(self):
+        game = make(["Loup-Garou", "Villageois", "Voyante", "Villageois",
+                     "Cupidon", "Chasseur", "Villageois", "Loup-Garou"])
+        game.start()
+        game._action_context = "night"
+        game.cupid_choose("J2", "J4")
+        game.seer_reveal("J1")
+        restored = Game.from_dict(json.loads(json.dumps(game.to_dict())))
+        self.assertEqual(len(restored.undo_stack), 2)
+        self.assertEqual(restored.undo(), "night")
+        self.assertTrue(restored.cupid_done)
+        self.assertFalse(restored.seer_done)
+        self.assertEqual(restored.player("J1").role, "Loup-Garou")
+        self.assertEqual(restored.undo(), "night")
+        self.assertFalse(restored.cupid_done)
+
+
+class ProfilsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self._old_db = profiles.DB_PATH
+        self._old_flag = profiles._POINTS_UPDATED
+        profiles.DB_PATH = None
+        profiles._POINTS_UPDATED = False
+        profiles.configure(os.path.join(self._tmp.name, "profiles.sqlite3"))
+
+    def tearDown(self):
+        profiles.DB_PATH = self._old_db
+        profiles._POINTS_UPDATED = self._old_flag
+        self._tmp.cleanup()
+
+    @staticmethod
+    def _fiche(pid, nom, role):
+        return {"id": pid, "pseudo": nom, "role": role, "initial_role": role}
+
+    def test_composition_enregistree_avec_le_groupe(self):
+        ids = [profiles.add_player(name) for name in ("Alice", "Bob", "Chloé", "David")]
+        gid = profiles.create_group("Veillée", ids)
+        group = next(g for g in profiles.groups() if g["id"] == gid)
+        self.assertIsNone(group["composition"])
+        composition = {"Loup-Garou": 1, "Villageois": 2, "Voyante": 1}
+        profiles.save_group_composition(gid, composition)
+        group = next(g for g in profiles.groups() if g["id"] == gid)
+        self.assertEqual(group["composition"], composition)
+
+    def test_statistiques_par_camp_et_par_role(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        gid = profiles.create_group("Veillée", [a, b])
+        profiles.save_match(gid, "Village", [
+            {"id": a, "role": "Voyante", "won": True, "points": 5},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Voyante"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+        profiles.save_match(None, "Loups-Garous", [
+            {"id": a, "role": "Villageois", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 3}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+        profiles.save_match(gid, "Amoureux", [
+            {"id": a, "role": "Villageois", "won": True, "points": 30},
+            {"id": b, "role": "Villageois", "won": True, "points": 30}],
+            {"lovers": [a, b], "players": [self._fiche(a, "Alice", "Villageois"),
+                                           self._fiche(b, "Bob", "Villageois")]})
+
+        group = profiles.statistics_by_camp_and_role(gid)
+        camps = {row["label"]: row for row in group["camps"]}
+        self.assertEqual((camps["Village"]["games"], camps["Village"]["wins"]), (1, 1))
+        self.assertEqual((camps["Loups-Garous"]["games"], camps["Loups-Garous"]["wins"]), (1, 0))
+        self.assertEqual((camps["Couple"]["games"], camps["Couple"]["wins"]), (2, 2))
+        roles = {row["label"]: row for row in group["roles"]}
+        self.assertEqual((roles["Voyante"]["games"], roles["Voyante"]["wins"]), (1, 1))
+        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (2, 2))
+
+        global_stats = profiles.statistics_by_camp_and_role()
+        camps = {row["label"]: row for row in global_stats["camps"]}
+        self.assertEqual((camps["Village"]["games"], camps["Village"]["wins"]), (2, 1))
+        self.assertEqual((camps["Loups-Garous"]["games"], camps["Loups-Garous"]["wins"]), (2, 1))
+        roles = {row["label"]: row for row in global_stats["roles"]}
+        self.assertEqual((roles["Loup-Garou"]["games"], roles["Loup-Garou"]["wins"]), (2, 1))
+        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (3, 2))
+
+    def test_restaurer_une_sauvegarde_en_memoire(self):
+        a = profiles.add_player("Alice")
+        profiles.save_match(None, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois")]})
+        backup_path = os.path.join(self._tmp.name, "backup.sqlite3")
+        profiles.backup(backup_path)
+        with open(backup_path, "rb") as handle:
+            data = handle.read()
+        profiles.reset_all_stats()
+        profiles.add_player("Intrus")
+        profiles.restore_backup_bytes(data)
+        self.assertEqual([p["name"] for p in profiles.players()], ["Alice"])
+        self.assertEqual(len(profiles.history()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

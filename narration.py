@@ -2,10 +2,11 @@
 Gère l'initialisation asynchrone du TextToSpeech Android en français
 avec fallback sur plyer pour PC.
 
-Réglage de voix (profiles.py) :
-- narrator_volume : 0 à 100 % (défaut 100, plus fort que la version 1.0.0.4)
+Réglages de voix (profiles.py) :
+- narrator_volume : 0 à 100 % (défaut 100)
+- narrator_speed : 0 à 100 % (défaut 50, vitesse normale ; 0 = 0,5×, 100 = 1,5×)
+- narrator_voice : nom de la voix Android choisie (vide = voix par défaut)
 L'ancienne clé voice_volume reste lue si narrator_volume est absente.
-La vitesse de lecture est fixe : elle n'est plus réglable.
 """
 import profiles
 from kivy.utils import platform
@@ -54,8 +55,6 @@ ROLE_SLEEP = {
     "Enfant Sauvage": "L'enfant sauvage se rendort.",
 }
 
-SPEECH_RATE = 1.0
-
 class Narrator:
     def __init__(self):
         self.available = False
@@ -79,11 +78,101 @@ class Narrator:
         except (TypeError, ValueError):
             return 1.0
 
+    def speech_rate(self):
+        """Vitesse de lecture : 50 % = 1.0, de 0.5× à 1.5×."""
+        try:
+            value = float(profiles.get_setting("narrator_speed", 50))
+        except (TypeError, ValueError):
+            value = 50.0
+        value = max(0.0, min(100.0, value))
+        return 0.5 + value / 100.0
+
+    def _apply_android_rate(self):
+        if not self.android_tts:
+            return
+        try:
+            self.android_tts.setSpeechRate(self.speech_rate())
+        except Exception:
+            pass
+
+    def _android_voices(self):
+        """Liste des voix du moteur Android (vide si indisponible)."""
+        if not self.android_tts:
+            return []
+        try:
+            voices = self.android_tts.getVoices()
+            if not voices:
+                return []
+            iterator = voices.iterator()
+            result = []
+            while iterator.hasNext():
+                result.append(iterator.next())
+            return result
+        except Exception:
+            return []
+
+    def _apply_android_settings(self):
+        """Applique la vitesse et la voix choisie une fois le moteur prêt."""
+        self._apply_android_rate()
+        wanted = profiles.get_setting("narrator_voice", "") or ""
+        if not wanted:
+            return
+        try:
+            for voice in self._android_voices():
+                if voice.getName() == wanted:
+                    self.android_tts.setVoice(voice)
+                    return
+        except Exception:
+            pass
+
+    def set_rate(self):
+        """Applique immédiatement la vitesse (réglage déjà enregistré)."""
+        self._apply_android_rate()
+
+    def set_voice(self, name):
+        """Enregistre et applique la voix choisie."""
+        profiles.set_setting("narrator_voice", name or "")
+        self._apply_android_settings()
+
+    def list_voices(self):
+        """Voix disponibles sur Android (françaises d'abord)."""
+        if platform != "android" or not self.is_android_ready:
+            return []
+        french, others, seen = [], [], set()
+        for voice in self._android_voices():
+            try:
+                name = voice.getName() or ""
+                if not name or name in seen:
+                    continue
+                seen.add(name)
+                label, lang = name, ""
+                try:
+                    locale = voice.getLocale()
+                    if locale is not None:
+                        lang = (locale.getLanguage() or "").lower()
+                        label = f"{locale.getDisplayName() or name} — {name}"
+                except Exception:
+                    pass
+                target = french if lang == "fr" else others
+                target.append({"name": name, "label": label})
+            except Exception:
+                continue
+        french.sort(key=lambda item: item["label"].lower())
+        others.sort(key=lambda item: item["label"].lower())
+        return french + others
+
+    def voice_label(self, name=None):
+        if not name:
+            return "Automatique"
+        for voice in self.list_voices():
+            if voice["name"] == name:
+                return voice["label"]
+        return name
+
     # ---------- initialisation ----------
     def _init_android_tts(self):
         try:
-            from jnius import autoclass, PythonJavaClass, java_method
-            from android import activity
+            from jnius import autoclass, PythonJavaClass, java_method, cast
 
             TextToSpeech = autoclass("android.speech.tts.TextToSpeech")
             Locale = autoclass("java.util.Locale")
@@ -106,12 +195,9 @@ class Narrator:
                                 self.outer.android_tts.setLanguage(Locale.getDefault())
                         except Exception:
                             pass
-                        try:
-                            self.outer.android_tts.setSpeechRate(SPEECH_RATE)
-                        except Exception:
-                            pass
                         self.outer.is_android_ready = True
                         self.outer.available = True
+                        self.outer._apply_android_settings()
 
                         # Prononce les messages demandés pendant l'initialisation
                         while self.outer.pending_queue:
@@ -119,7 +205,9 @@ class Narrator:
                             self.outer._speak_android(text)
 
             self.listener = TTSInitListener(self)
-            self.android_tts = TextToSpeech(activity, self.listener)
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            context = cast("android.content.Context", PythonActivity.mActivity)
+            self.android_tts = TextToSpeech(context, self.listener)
         except Exception:
             self._init_plyer_tts()
 

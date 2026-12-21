@@ -8,7 +8,7 @@ composants ; seul le jeu de couleurs change.
 import math
 
 from kivy.app import App
-from kivy.metrics import dp, sp
+from kivy.metrics import dp, sp, Metrics
 from kivy.graphics import (Color, RoundedRectangle, Rectangle, Ellipse, Line,
                            Triangle, InstructionGroup, PushMatrix, PopMatrix, Rotate)
 from kivy.uix.widget import Widget
@@ -20,11 +20,14 @@ from kivy.uix.textinput import TextInput
 from kivy.uix.modalview import ModalView
 
 import profiles
+import platform_tools
 
 # ---------------------------------------------------------------------------
 # Thème
 # ---------------------------------------------------------------------------
 DARK_MODE = False
+TEXT_SCALE = 1.0
+TEXT_SIZES = ((0.9, "Petit"), (1.0, "Normal"), (1.15, "Grand"))
 THEME = {}
 BG = (0.95, 0.96, 0.98, 1)
 TEXT = (0.08, 0.11, 0.16, 1)
@@ -80,6 +83,39 @@ def set_dark_mode(value):
     global DARK_MODE
     DARK_MODE = bool(value)
     apply_theme()
+
+
+def set_text_scale(value):
+    """Règle la taille du texte pour les écrans construits ensuite."""
+    global TEXT_SCALE
+    try:
+        TEXT_SCALE = max(0.85, min(1.25, float(value)))
+    except (TypeError, ValueError):
+        TEXT_SCALE = 1.0
+    try:
+        Metrics.fontscale = TEXT_SCALE
+    except Exception:
+        pass
+
+
+def text_scale_label(value):
+    try:
+        target = float(value)
+    except (TypeError, ValueError):
+        target = 1.0
+    for scale, label in TEXT_SIZES:
+        if abs(scale - target) < 0.02:
+            return label
+    return "Normal"
+
+
+def vibrate(duration_ms=35):
+    """Vibration courte si l'option est active (Android uniquement)."""
+    try:
+        if profiles.get_setting("vibration", True):
+            platform_tools.vibrate(duration_ms)
+    except Exception:
+        pass
 
 
 apply_theme()
@@ -909,6 +945,7 @@ def show_confirm(title, message, on_confirm, confirm_text="Confirmer", danger=Tr
     dialog.body.add_widget(scroll)
 
     def yes(*_):
+        vibrate(35)
         dialog.dismiss()
         on_confirm()
 

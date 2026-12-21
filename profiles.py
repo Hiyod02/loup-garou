@@ -40,6 +40,7 @@ def configure(path=None):
         CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, group_id TEXT, date TEXT NOT NULL, winner TEXT, details TEXT NOT NULL, FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE SET NULL);
         CREATE TABLE IF NOT EXISTS match_players(match_id TEXT NOT NULL, player_id TEXT NOT NULL, role TEXT, won INTEGER NOT NULL, points INTEGER NOT NULL, details TEXT, PRIMARY KEY(match_id,player_id), FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE, FOREIGN KEY(player_id) REFERENCES players(id));
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS group_compositions(group_id TEXT PRIMARY KEY, composition TEXT NOT NULL, FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE CASCADE);
         ''')
     _recalculate_points()
 
@@ -135,8 +136,25 @@ def groups():
     with connect() as c:
         out=[]
         for r in c.execute('SELECT g.*,COUNT(m.player_id) AS count FROM groups g LEFT JOIN memberships m ON m.group_id=g.id GROUP BY g.id ORDER BY g.name'):
-            d=dict(r); d['players']=[dict(x) for x in c.execute('SELECT p.* FROM players p JOIN memberships m ON m.player_id=p.id WHERE m.group_id=? ORDER BY p.name',(d['id'],))]; out.append(d)
+            d=dict(r); d['players']=[dict(x) for x in c.execute('SELECT p.* FROM players p JOIN memberships m ON m.player_id=p.id WHERE m.group_id=? ORDER BY p.name',(d['id'],))]
+            comp=c.execute('SELECT composition FROM group_compositions WHERE group_id=?',(d['id'],)).fetchone()
+            try:
+                d['composition']=json.loads(comp['composition']) if comp else None
+            except Exception:
+                d['composition']=None
+            if not isinstance(d.get('composition'),dict): d['composition']=None
+            out.append(d)
         return out
+
+def save_group_composition(gid, composition):
+    """Enregistre la composition de rôles associée à un groupe."""
+    if not gid: raise ValueError('Groupe introuvable.')
+    clean={str(role):int(count) for role,count in (composition or {}).items()}
+    with connect() as c:
+        row=c.execute('SELECT id FROM groups WHERE id=?',(gid,)).fetchone()
+        if not row: raise ValueError('Groupe introuvable.')
+        c.execute('INSERT INTO group_compositions VALUES(?,?) ON CONFLICT(group_id) DO UPDATE SET composition=excluded.composition',
+                  (gid,json.dumps(clean,ensure_ascii=False)))
 
 def add_to_group(gid,pid):
     with connect() as c: c.execute('INSERT OR IGNORE INTO memberships VALUES(?,?)',(gid,pid))
@@ -214,6 +232,41 @@ def global_leaderboard():
         FROM players p LEFT JOIN match_players mp ON mp.player_id=p.id GROUP BY p.id ORDER BY points DESC,wins DESC''')
         return [dict(r) for r in rows]
 
+def statistics_by_camp_and_role(group_id=None):
+    """Victoires par camp et par rôle, pour tous les joueurs ou un groupe."""
+    import statistics as bareme
+    query='''SELECT mp.player_id, mp.role, mp.won, m.id AS match_id, m.details
+             FROM match_players mp JOIN matches m ON m.id=mp.match_id'''
+    args=()
+    if group_id:
+        query+=' WHERE m.group_id=?'; args=(group_id,)
+    with connect() as c:
+        rows=list(c.execute(query,args))
+    lovers_cache={}
+    camps={}
+    roles={}
+    for r in rows:
+        mid=r['match_id']
+        if mid not in lovers_cache:
+            try: details=json.loads(r['details']) if r['details'] else {}
+            except Exception: details={}
+            lovers_cache[mid]={str(x) for x in ((details.get('lovers') if isinstance(details,dict) else None) or [])}
+        is_lover=str(r['player_id']) in lovers_cache[mid]
+        role=r['role'] or 'Inconnu'
+        camp=_camp(role, is_lover)
+        for bucket, key in ((camps, camp), (roles, role)):
+            entry=bucket.setdefault(key, {'label':key, 'games':0, 'wins':0})
+            entry['games']+=1
+            entry['wins']+=int(r['won'] or 0)
+    def finish(bucket, order):
+        entries=list(bucket.values())
+        entries.sort(key=lambda e: (order.index(e['label']) if e['label'] in order else len(order), e['label']))
+        return entries
+    camp_order=['Village','Loups-Garous','Solitaire','Couple']
+    role_order=list(bareme.ROLE_POINTS.keys())
+    return {'camps': finish(camps, camp_order),
+            'roles': finish(roles, role_order)}
+
 def restore_backup(source):
     global _POINTS_UPDATED
     import sqlite3, os
@@ -230,6 +283,20 @@ def restore_backup(source):
     # recalcule tout de suite avec le barème actuel.
     _POINTS_UPDATED = False
     _recalculate_points()
+
+def restore_backup_bytes(data):
+    """Restaure une sauvegarde reçue sous forme de bytes (Android)."""
+    import os, tempfile
+    if not data: raise ValueError('Sauvegarde vide.')
+    directory=os.path.dirname(DB_PATH)
+    os.makedirs(directory,exist_ok=True)
+    fd,tmp=tempfile.mkstemp(dir=directory,suffix='.sqlite3',prefix='restore_')
+    try:
+        with os.fdopen(fd,'wb') as f: f.write(data)
+        restore_backup(tmp)
+    finally:
+        try: os.remove(tmp)
+        except OSError: pass
 
 def couple_stats(pid):
     with connect() as c:

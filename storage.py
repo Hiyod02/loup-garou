@@ -37,12 +37,14 @@ def load_groups():
     if isinstance(data, dict): data = data.get("groups", [])
     return data if isinstance(data, list) else []
 
-def save_group(name, players):
+def save_group(name, players, composition=None):
     name = name.strip()
     if not name: raise ValueError("Le nom du groupe est obligatoire.")
     groups = load_groups()
     entry = {"name": name, "players": list(players), "count": len(players),
              "saved_at": datetime.now().isoformat(timespec="seconds")}
+    if composition is not None:
+        entry["composition"] = {str(k): int(v) for k, v in dict(composition).items()}
     groups = [g for g in groups if g.get("name", "").casefold() != name.casefold()]
     groups.append(entry); _write(GROUPS_FILE, groups)
     return entry

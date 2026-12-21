@@ -1,6 +1,6 @@
 """Audio multiplateforme Kivy (Windows et Android).
 
-Découverte automatique des fichiers .mp3 de assets/audio/ :
+Découverte automatique des fichiers .mp3, .wav et .ogg de assets/audio/ :
 - ambiance de nuit  : « nuit », « night », « loup », « suspense », « ambiance »
 - ambiance de jour  : « jour », « day », « village »
 - musique de victoire : « victoire », « victory », « win »
@@ -16,10 +16,12 @@ import profiles
 
 CLICK_NAMES = ("classic-click.mp3",)
 VICTORY_SFX_NAMES = ("Victoire.mp3", "victoire.mp3")
+SFX_FILE_NAMES = {"death": "mort.wav", "vote": "vote.wav", "bell": "cloche.wav"}
+SOUND_KEYWORDS = ("mort", "death", "vote", "cloche", "bell")
 NIGHT_KEYWORDS = ("nuit", "night", "loup", "suspense", "ambiance")
 DAY_KEYWORDS = ("jour", "day", "village")
 VICTORY_KEYWORDS = ("victoire", "victory", "win")
-AUDIO_EXTENSIONS = (".mp3",)
+AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg")
 
 class AudioManager:
     def __init__(self):
@@ -47,6 +49,9 @@ class AudioManager:
                 # Le clic reste un effet sonore : ce n'est pas une ambiance.
                 continue
             low = name.casefold()
+            if any(word in low for word in SOUND_KEYWORDS):
+                # Les effets sonores (mort, vote, cloche) ne sont pas des ambiances.
+                continue
             if any(word in low for word in VICTORY_KEYWORDS):
                 bucket = "victory"
             elif any(word in low for word in DAY_KEYWORDS):
@@ -173,6 +178,9 @@ class AudioManager:
                 return name
             victory = self.tracks.get("victory") or []
             return victory[0] if victory else None
+        if key in SFX_FILE_NAMES:
+            name = SFX_FILE_NAMES[key]
+            return name if os.path.isfile(self._path(name)) else None
         return None
 
     def sfx(self, key):

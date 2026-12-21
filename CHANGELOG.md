@@ -6,6 +6,41 @@ numéro de version.
 
 ## 1.0.0.7
 
+### En cours de développement (version officielle : 1.0.0.7)
+
+#### Nouvelles fonctions demandées
+- Compositions automatiques : boutons « Modèle Classique » et « Modèle
+  Pacte » dans l'écran des rôles, valides de 4 à 30 joueurs (le Voleur ajoute
+  deux cartes centrales).
+- Minuteur par rôle : réglage propre à chaque rôle dans Paramètres → Partie
+  (0 = pas de minuteur), avec retour aux durées par défaut.
+- Aide-mémoire des règles : bouton dans l'écran de pause (ordre de la nuit et
+  les 19 rôles).
+- Annulation de la dernière action du meneur : vote, pouvoir, tir du Chasseur
+  ou action de nuit, depuis la pause, le résultat d'une action ou l'écran de
+  victoire. L'historique d'annulation est conservé dans la sauvegarde.
+- Groupes : « Partir d'un groupe enregistré » depuis Nouvelle partie (noms
+  préremplis) et depuis Groupes. La composition est enregistrée avec le
+  groupe et rechargée automatiquement avec lui.
+- Fin de partie : bouton « Partager » (récapitulatif texte : vainqueur,
+  camps, rôles, groupe, date) et bouton « Rejouer » (mêmes joueurs et même
+  composition).
+- Sauvegarde : « Partager la sauvegarde » copie le fichier dans
+  Téléchargements/Loup-Garou (Android 10+) et ouvre le partage Android ;
+  « Restaurer une sauvegarde » ouvre le sélecteur de fichiers Android
+  (Téléchargements, Drive, etc.) ou un fichier local sur ordinateur.
+- Statistiques : filtre par groupe et tableaux « Victoires par camp » et
+  « Victoires par rôle ».
+- Sons : musique du jour, cloche à l'aube, effet de vote et effet de mort.
+- Voix du narrateur : vitesse réglable (50 = vitesse normale) et choix de la
+  voix parmi celles du moteur Android.
+- Confort : taille du texte (Petit, Normal, Grand), vibration sur les
+  confirmations et les révélations (permission Android VIBRATE ajoutée), écran
+  maintenu allumé pendant une partie.
+
+Aucun rôle ni barème modifié. La version reste 1.0.0.7 (fonctions en cours de
+développement).
+
 ### Correctif : clavier Android sur les champs de saisie
 - Les champs de saisie (`RoundedInput`) demandent le clavier de type `text`.
   Kivy utilise `null` par défaut depuis la 2.1, ce qui empêche le clavier de

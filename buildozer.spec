@@ -15,6 +15,7 @@ presplash.filename = assets/presplash.png
 android.api = 35
 android.minapi = 24
 android.archs = arm64-v8a
+android.permissions = VIBRATE
 android.extra_manifest_xml = android_queries.xml
 android.accept_sdk_license = True
 
