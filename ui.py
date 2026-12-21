@@ -11,7 +11,8 @@ import os
 from kivy.app import App
 from kivy.metrics import dp, sp, Metrics
 from kivy.graphics import (Color, RoundedRectangle, Rectangle, Ellipse, Line,
-                           Triangle, InstructionGroup, PushMatrix, PopMatrix, Rotate)
+                           Triangle, InstructionGroup, PushMatrix, PopMatrix, Rotate,
+                           BorderImage)
 from kivy.uix.widget import Widget
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -217,6 +218,19 @@ def play_click():
 # ---------------------------------------------------------------------------
 # Boutons
 # ---------------------------------------------------------------------------
+def strip_button_background(widget):
+    """Retire le fond rectangulaire par défaut de Kivy (BorderImage).
+
+    Les boutons arrondis dessinent eux-mêmes leur fond dans canvas.before.
+    Sans cette suppression, le fond par défaut de Button peut réapparaître
+    (état pressé ou désactivé, selon la version de Kivy) et former un
+    rectangle autour des coins arrondis.
+    """
+    for instruction in list(widget.canvas.children):
+        if isinstance(instruction, BorderImage):
+            widget.canvas.remove(instruction)
+
+
 class RoundedButton(Button):
     """Bouton plat aux coins arrondis, avec état pressé et couleur libre."""
 
@@ -228,7 +242,10 @@ class RoundedButton(Button):
         self.fill_color = tuple(fill_color) if fill_color is not None else THEME["accent"]
         self.background_normal = ""
         self.background_down = ""
+        self.background_disabled_normal = ""
+        self.background_disabled_down = ""
         self.background_color = (0, 0, 0, 0)
+        strip_button_background(self)
         self.font_size = sp(font_size)
         self.bold = bold
         self.color = tuple(text_color) if text_color is not None else contrast_text(self.fill_color)
@@ -290,7 +307,10 @@ class ChoiceButton(Button):
         super().__init__(text=text, height=height, **kwargs)
         self.background_normal = ""
         self.background_down = ""
+        self.background_disabled_normal = ""
+        self.background_disabled_down = ""
         self.background_color = (0, 0, 0, 0)
+        strip_button_background(self)
         self.font_size = sp(font_size)
         self.bold = True
         self._accent = tuple(accent) if accent is not None else THEME["accent"]
@@ -342,7 +362,10 @@ class MenuItem(Button):
         super().__init__(text="", height=height, **kwargs)
         self.background_normal = ""
         self.background_down = ""
+        self.background_disabled_normal = ""
+        self.background_disabled_down = ""
         self.background_color = (0, 0, 0, 0)
+        strip_button_background(self)
         self._accent = tuple(color) if color is not None else THEME["accent"]
         self._filled = filled
         self._radius = dp(18)
@@ -804,7 +827,10 @@ class ColorSwatch(Button):
         self.selected = False
         self.background_normal = ""
         self.background_down = ""
+        self.background_disabled_normal = ""
+        self.background_disabled_down = ""
         self.background_color = (0, 0, 0, 0)
+        strip_button_background(self)
         self._rgb = Avatar.rgb(hex_color)
         with self.canvas.before:
             self._ring_color = Color(*THEME["border"])
@@ -916,13 +942,20 @@ class HomeHero(BoxLayout):
                 Rectangle(pos=(hx_abs + dp(hw) * 0.36, hy + dp(hh) * 0.34),
                           size=(dp(4), dp(5)))
             # Voile progressif pour garder le sous-titre lisible sur le décor.
+            # Chaque bande est rentrée dans les coins arrondis du bas.
             scrim_h = dp(64)
             scrim_steps = 12
+            strip_h = scrim_h / float(scrim_steps)
             for index in range(scrim_steps):
                 t = index / float(scrim_steps - 1)
+                sy = y + strip_h * index
+                inset = 0.0
+                if sy < y + radius:
+                    delta = radius - max(0.0, sy - y)
+                    inset = radius - (max(0.0, radius * radius - delta * delta)) ** 0.5
                 Color(0.02, 0.04, 0.08, 0.50 * (1 - t))
-                Rectangle(pos=(x, y + scrim_h * t),
-                          size=(w, scrim_h / float(scrim_steps) + 1))
+                Rectangle(pos=(x + inset, sy),
+                          size=(max(0.0, w - 2 * inset), strip_h + 1))
 
 
 class NightEmblem(Widget):
@@ -986,6 +1019,12 @@ class Dialog(ModalView):
             Color(*THEME["surface"])
             self.panel._bg = RoundedRectangle(pos=self.panel.pos, size=self.panel.size,
                                               radius=[dp(24)])
+            self.panel._border_color = Color(*THEME["border"])
+            self.panel._border = Line(rounded_rectangle=(self.panel.x + dp(0.5),
+                                                         self.panel.y + dp(0.5),
+                                                         max(dp(1), self.panel.width - dp(1)),
+                                                         max(dp(1), self.panel.height - dp(1)),
+                                                         dp(24)), width=dp(1))
         self.panel.bind(pos=self._sync_panel, size=self._sync_panel)
         self.add_widget(self.panel)
         if title:
@@ -1003,6 +1042,10 @@ class Dialog(ModalView):
     def _sync_panel(self, *_):
         self.panel._bg.pos = self.panel.pos
         self.panel._bg.size = self.panel.size
+        self.panel._border.rounded_rectangle = (
+            self.panel.x + dp(0.5), self.panel.y + dp(0.5),
+            max(dp(1), self.panel.width - dp(1)), max(dp(1), self.panel.height - dp(1)),
+            dp(24))
 
 
 def _estimate_height(message, minimum, maximum, base, per_line):

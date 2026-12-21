@@ -18,6 +18,28 @@ numéro de version.
 - Version de l'application et `buildozer.spec` mises à jour : 1.0.0.10
   (`android.numeric_version = 102410010`).
 
+### Bilans consultables, détail des points, invités et records
+- Historique : un onglet « Bilans de soirée » liste les soirées terminées
+  avec leur vainqueur. « Voir le bilan » rouvre le classement et les titres,
+  sans annonce vocale, et le retour ramène à l'historique. La fiche d'une
+  partie archivée propose aussi « Voir le bilan de la soirée ».
+- Détail des points : le bouton « Voir le détail des points » (fin de partie
+  et fiche d'une partie archivée) explique, pour chaque joueur, la ligne de
+  barème appliquée, le résultat et les points gagnés ou perdus. Le barème
+  n'est pas modifié.
+- Invités de dernière minute : en mode soirée, le bouton « Ajouter un
+  joueur (soirée) » ajoute un joueur entre deux parties. Il commence avec
+  0 point, la composition suivante gagne un Villageois et le classement
+  affiche le nombre de parties jouées par chacun.
+- Records du groupe : chaque carte de groupe affiche le meilleur score,
+  la plus longue série de victoires, le rôle le plus souvent gagnant et
+  le nombre de parties jouées.
+- Interface : les boutons arrondis retirent le fond rectangulaire par défaut
+  de Kivy (y compris pressé et désactivé), les fenêtres ont une bordure fine,
+  les coins de la bannière d'accueil sont nets, l'écran de préparation
+  explique le rôle du téléphone et le bilan détaille les parties de chacun.
+- Numéro de version inchangé : 1.0.0.10.
+
 ## 1.0.0.9
 
 ### Le téléphone meneur automatique, encore plus complet

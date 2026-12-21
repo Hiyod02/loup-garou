@@ -15,8 +15,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+import points_detail  # noqa: E402
 import profiles  # noqa: E402
 import soiree_badges  # noqa: E402
+import statistics as bareme  # noqa: E402
 import tutorial  # noqa: E402
 
 
@@ -287,6 +289,106 @@ class AudioTest(BaseProfilesTest):
         self.assertEqual(manager._pick_theme("day"), night[1])
 
 
+class BilansPointsRecordsTest(BaseProfilesTest):
+    def _match(self, gid, winner, players, details):
+        rows = [{"id": pid, "role": role, "won": won, "points": points}
+                for pid, role, won, points in players]
+        return profiles.save_match(gid, winner, rows, details)
+
+    def test_soirees_liste_et_filtre_sans_partie(self):
+        ids = [profiles.add_player(name) for name in ("Alice", "Bob", "Chloé", "David")]
+        s1 = profiles.create_soiree("Soirée A")
+        s2 = profiles.create_soiree("Soirée B")
+        m1 = self._match(None, "Village", [(ids[0], "Villageois", True, 6),
+                                            (ids[1], "Loup-Garou", False, -1)], {})
+        m2 = self._match(None, "Village", [(ids[0], "Villageois", True, 6),
+                                            (ids[1], "Loup-Garou", False, -1)], {})
+        self.assertTrue(profiles.link_soiree_match(s1["id"], m1, 1))
+        self.assertTrue(profiles.link_soiree_match(s1["id"], m2, 2))
+        found = profiles.soirees()
+        self.assertEqual([(s["id"], s["matches"]) for s in found], [(s1["id"], 2)])
+        self.assertNotIn(s2["id"], [s["id"] for s in found])
+        self.assertTrue(found[0]["last_date"])
+        profiles.delete_match(m1)
+        self.assertEqual(profiles.soirees()[0]["matches"], 1)
+        profiles.delete_match(m2)
+        self.assertEqual(profiles.soirees(), [])
+
+    def test_records_groupe(self):
+        ids = [profiles.add_player(name) for name in ("Alice", "Bob", "Chloé", "David")]
+        gid = profiles.create_group("Veillée", ids)
+        empty = {"games": 0, "best_score": None, "longest_streak": None, "best_role": None}
+        self.assertEqual(profiles.group_records(gid), empty)
+        self.assertEqual(profiles.group_records(None), empty)
+        self._match(gid, "Village", [(ids[0], "Villageois", True, 6),
+                                      (ids[1], "Voyante", True, 5),
+                                      (ids[2], "Loup-Garou", False, -1),
+                                      (ids[3], "Loup-Garou", False, -1)],
+                    {"deaths": ["Chloé", "David"]})
+        self._match(gid, "Village", [(ids[0], "Villageois", True, 6),
+                                      (ids[1], "Loup-Garou", False, -1),
+                                      (ids[2], "Voyante", True, 5),
+                                      (ids[3], "Chasseur", True, 5)],
+                    {"deaths": ["Bob"]})
+        records = profiles.group_records(gid)
+        self.assertEqual(records["games"], 2)
+        self.assertEqual(records["best_score"]["player"], "Alice")
+        self.assertEqual(records["best_score"]["points"], 6)
+        self.assertEqual(records["longest_streak"], {"player": "Alice", "streak": 2})
+        self.assertEqual(records["best_role"], {"role": "Villageois", "games": 2, "wins": 2})
+
+    def test_detail_points_suit_le_bareme(self):
+        cases = [
+            ("Villageois", "Villageois", True, "Village", False, False),
+            ("Loup-Garou", "Loup-Garou", False, "Village", False, False),
+            ("Villageois", "Villageois", True, "Amoureux", True, False),
+            ("Voyante", "Voyante", False, "Village", True, False),
+            ("Ange", "Ange", True, "Ange", False, False),
+            ("Ange", "Ange", False, "Village", False, False),
+            ("Villageois", "Ange", True, "Village", False, False),
+            ("Loup-Garou", "Chien-Loup", True, "Loups-Garous", False, False),
+            ("Loup-Garou", "Voyante", False, "Village", False, True),
+            ("Loup-Garou", "Voleur", True, "Loups-Garous", False, False),
+            ("Villageois", "Chien-Loup", False, "Loups-Garous", False, False),
+            ("Joueur de flûte", "Joueur de flûte", True, "Joueur de flûte", False, False),
+            ("Loup-Garou Blanc", "Loup-Garou Blanc", False, "Village", False, False),
+        ]
+        for role, initial, won, winner, lover, infected in cases:
+            expected = bareme.points_for(role, won, lover, winner, initial, infected)
+            info = points_detail.explain_player(
+                role, won, expected, is_lover=lover, winner=winner,
+                initial_role=initial, infected=infected)
+            self.assertEqual(info["expected"], expected, (role, initial, won, winner, lover, infected))
+            self.assertEqual(info["points"], expected)
+            self.assertTrue(info["rule"] and info["outcome"] and info["note"])
+        couple = points_detail.explain_player("Villageois", True, 30, is_lover=True,
+                                              winner="Amoureux")
+        self.assertEqual(couple["rule"], bareme.COUPLE_LABEL)
+        self.assertEqual(couple["outcome"], "Victoire du couple")
+        self.assertIn("+30", couple["note"])
+        ange = points_detail.explain_player("Ange", True, 13, winner="Ange")
+        self.assertEqual(ange["outcome"], "Objectif réussi")
+        failed = points_detail.explain_player("Villageois", False, -4,
+                                              initial_role="Ange", winner="Loups-Garous")
+        self.assertEqual(failed["outcome"], "Objectif manqué")
+        self.assertEqual(failed["rule"], bareme.ANGE_FAILED_LABEL)
+        transformed = points_detail.explain_player("Loup-Garou", True, 6,
+                                                   initial_role="Chien-Loup", winner="Loups-Garous")
+        self.assertEqual(transformed["rule"], "Loup-Garou (transformé)")
+        self.assertIn("+6", transformed["note"])
+        thief = points_detail.explain_player("Loup-Garou", True, 3,
+                                             initial_role="Voleur", winner="Loups-Garous")
+        self.assertIn("Voleur", thief["rule"])
+        dog = points_detail.explain_player("Villageois", True, 6,
+                                           initial_role="Chien-Loup", winner="Village")
+        self.assertEqual(dog["rule"], "Chien-Loup resté villageois")
+        self.assertEqual(points_detail.explain_player("Inconnu", True, 5)["rule"],
+                         "Inconnu (rôle inconnu)")
+        self.assertEqual(points_detail.signed(5), "+5")
+        self.assertEqual(points_detail.signed(-1), "-1")
+        self.assertEqual(points_detail.signed(0), "0")
+
+
 class AccessibiliteEtVersionTest(unittest.TestCase):
     def _read(self, name):
         with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
@@ -309,8 +411,27 @@ class AccessibiliteEtVersionTest(unittest.TestCase):
                        "Police lisible (dyslexie)", "Contraste renforcé",
                        "camp_label", "play_victory", "role_sfx",
                        "Bilan de la soirée", "Classement final", "Titres de la soirée",
-                       "Partager le bilan", "soiree_summary", "show_soiree_summary"):
+                       "Partager le bilan", "soiree_summary", "show_soiree_summary",
+                       "Bilans de soirée", "Voir le bilan", "show_soiree_bilan",
+                       "Détail des points", "show_points_dialog", "points_detail",
+                       "Ajouter un joueur (soirée)", "add_late_player",
+                       "RECORDS DU GROUPE", "group_records", "Meilleur score",
+                       "Plus longue série", "Rôle le plus gagnant", "Parties jouées",
+                       "Retour à l'historique", "Le total additionne les points"):
             self.assertIn(marker, main, marker)
+
+    def test_boutons_arrondis_sans_fond_rectangulaire(self):
+        ui = self._read("ui.py")
+        self.assertIn("def strip_button_background", ui)
+        self.assertIn("isinstance(instruction, BorderImage)", ui)
+        self.assertIn("widget.canvas.remove(instruction)", ui)
+        self.assertIn('background_disabled_normal = ""', ui)
+        self.assertIn('background_disabled_down = ""', ui)
+        # Chaque bouton personnalisé retire le fond par défaut de Kivy.
+        for cls in ("class RoundedButton", "class ChoiceButton", "class MenuItem",
+                    "class ColorSwatch"):
+            self.assertIn(cls, ui)
+        self.assertEqual(ui.count("strip_button_background(self)"), 4)
 
     def test_narration_consignes(self):
         narration = self._read("narration.py")

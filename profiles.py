@@ -277,6 +277,17 @@ def soiree_info(soiree_id):
                          FROM soirees s WHERE s.id=?''',(soiree_id,)).fetchone()
     return dict(row) if row else None
 
+def soirees(limit=100):
+    """Soirées qui ont au moins une partie archivée, de la plus récente à la plus ancienne."""
+    with connect() as c:
+        rows=list(c.execute('''SELECT s.id, s.name, s.created_at,
+                                      COUNT(sm.match_id) AS matches,
+                                      MAX(m.date) AS last_date
+                               FROM soirees s JOIN soiree_matches sm ON sm.soiree_id=s.id
+                               JOIN matches m ON m.id=sm.match_id
+                               GROUP BY s.id ORDER BY last_date DESC, s.created_at DESC LIMIT ?''',(int(limit),)))
+    return [dict(r) for r in rows]
+
 def soiree_match_details(soiree_id):
     """Parties archivées d'une soirée, dans l'ordre, avec détails et joueurs."""
     if not soiree_id:
@@ -338,6 +349,56 @@ def match_replay_data(item):
             counts[extra]=counts.get(extra,0)+1
         composition=counts
     return {'names':names,'ids':ids,'composition':composition,'group_id':item.get('group_id')}
+
+def group_records(gid):
+    """Records d'un groupe : score, série, rôle le plus gagnant et parties."""
+    empty={'games':0,'best_score':None,'longest_streak':None,'best_role':None}
+    if not gid:
+        return empty
+    with connect() as c:
+        games=int(c.execute('SELECT COUNT(*) FROM matches WHERE group_id=?',(gid,)).fetchone()[0] or 0)
+        rows=list(c.execute('''SELECT m.id AS match_id, m.date AS date,
+                                      mp.player_id AS player_id, p.name AS name,
+                                      mp.role AS role, mp.won AS won, mp.points AS points
+                               FROM matches m JOIN match_players mp ON mp.match_id=m.id
+                               JOIN players p ON p.id=mp.player_id
+                               WHERE m.group_id=? ORDER BY m.date, m.id''',(gid,)))
+    if games <= 0 or not rows:
+        return empty
+    best=min(rows, key=lambda r: (-int(r['points'] or 0), -int(r['won'] or 0),
+                                  str(r['name']).casefold(), r['date'] or ''))
+    best_score={'player':best['name'],'points':int(best['points'] or 0),'date':best['date']}
+    by_match={}
+    for row in rows:
+        by_match.setdefault(row['match_id'], []).append(row)
+    streak_now={}; streak_best={}; names={}
+    for mid in sorted(by_match, key=lambda k: (by_match[k][0]['date'] or '', k)):
+        for row in by_match[mid]:
+            pid=row['player_id']; names[pid]=row['name']
+            if int(row['won'] or 0):
+                streak_now[pid]=streak_now.get(pid,0)+1
+                if streak_now[pid] > streak_best.get(pid,0):
+                    streak_best[pid]=streak_now[pid]
+            else:
+                streak_now[pid]=0
+    longest_streak=None
+    if streak_best:
+        pid=min(streak_best, key=lambda x: (-streak_best[x], str(names[x]).casefold()))
+        if streak_best[pid] > 0:
+            longest_streak={'player':names[pid],'streak':streak_best[pid]}
+    roles={}
+    for row in rows:
+        role=row['role'] or 'Inconnu'
+        entry=roles.setdefault(role, {'role':role,'games':0,'wins':0})
+        entry['games']+=1
+        entry['wins']+=int(row['won'] or 0)
+    winner_roles=[entry for entry in roles.values() if entry['wins'] > 0]
+    best_role=None
+    if winner_roles:
+        best_role=min(winner_roles, key=lambda e: (-e['wins'], -(e['wins']/float(e['games'])),
+                                                   -e['games'], e['role'].casefold()))
+    return {'games':games,'best_score':best_score,'longest_streak':longest_streak,
+            'best_role':best_role}
 
 def group_leaderboard(gid):
     with connect() as c:
