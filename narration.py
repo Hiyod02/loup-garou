@@ -33,6 +33,24 @@ ROLE_WAKE = {
     "Enfant Sauvage": "L'enfant sauvage se réveille.",
 }
 
+ROLE_PROMPTS = {
+    "Voleur": "Regarde les deux cartes centrales et choisis.",
+    "Cupidon": "Désigne deux joueurs à unir.",
+    "Salvateur": "Choisis un joueur à protéger.",
+    "Voyante": "Choisis un joueur à observer.",
+    "Loup-Garou": "Choisissez votre victime.",
+    "Sorcière": "Choisis si tu utilises une potion.",
+    "Chasseur": "Choisis un joueur à éliminer, ou ne tire pas.",
+    "Petite Fille": "Tu peux espionner les loups-garous.",
+    "Joueur de flûte": "Charme deux joueurs.",
+    "Chien-Loup": "Choisis ton camp pour toute la partie.",
+    "Enfant Sauvage": "Choisis ton modèle.",
+    "Renard": "Choisis le joueur central du groupe à flairer.",
+    "Loup-Garou Blanc": "Choisis un autre loup à éliminer.",
+    "Infect Père des Loups": "Choisis d'infecter la victime ou non.",
+    "Grand Méchant Loup": "Choisis une seconde victime.",
+}
+
 ROLE_SLEEP = {
     "Voleur": "Le voleur se rendort.",
     "Cupidon": "Cupidon se rendort.",
@@ -277,7 +295,11 @@ class Narrator:
         return self.say("La nuit tombe sur le village. Tout le monde ferme les yeux.")
 
     def wake(self, role):
-        return self.say(ROLE_WAKE.get(role, f"Le rôle {role} se réveille."))
+        text = ROLE_WAKE.get(role, f"Le rôle {role} se réveille.")
+        prompt = ROLE_PROMPTS.get(role)
+        if prompt:
+            text = f"{text} {prompt}"
+        return self.say(text)
 
     def sleep(self, role):
         return self.say(ROLE_SLEEP.get(role, f"Le rôle {role} se rendort."))

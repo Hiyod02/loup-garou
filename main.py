@@ -42,6 +42,7 @@ from audio import AudioManager
 import android_keyboard
 import profiles
 import platform_tools
+import tutorial
 import ui
 from ui import (THEME, make_label, make_paragraph, make_button, soft_button, eyebrow,
                 Card, ChoiceButton, MenuItem, RoundedButton, RoundedInput, Avatar,
@@ -146,6 +147,32 @@ def player_camp(player, lovers=()):
     return "Village"
 
 
+# Symbole de camp : le camp reste lisible sans distinguer les couleurs.
+CAMP_SYMBOLS = {"Village": "(V)", "Loups-Garous": "(L)", "Solitaire": "(S)",
+                "Couple": "(C)", "Ambigus": "(A)"}
+
+
+def camp_label(camp):
+    return f"{CAMP_SYMBOLS.get(camp, '(?)')} {camp}"
+
+
+def game_results(game):
+    """Calcule camp, victoire et points de chaque joueur d'une partie."""
+    lovers = set(game.lovers or ())
+    infectes = {e.get("target") for e in (game.action_log or [])
+                if isinstance(e, dict)
+                and e.get("action") == "Infect Père des Loups"
+                and e.get("result") == "infecté, devient Loup-Garou"}
+    rows = []
+    for p in game.players:
+        camp = player_camp(p, lovers)
+        won = camp_won(camp, game.winner, p.role)
+        points = points_for(p.role, won, p.pseudo in lovers, game.winner,
+                            p.initial_role, p.pseudo in infectes)
+        rows.append({"player": p, "camp": camp, "won": won, "points": points})
+    return rows
+
+
 def camp_text_color(camp):
     """Couleur lisible d'un camp sur les surfaces claires ou sombres."""
     if ui.DARK_MODE:
@@ -210,7 +237,7 @@ class RoleCard(Widget):
         self._picto_group = InstructionGroup()
         self.canvas.before.add(self._bg)
         self.canvas.after.add(self._picto_group)
-        self.badge = Label(text=self.camp.upper(), bold=True, color=(1, 1, 1, 1),
+        self.badge = Label(text=camp_label(self.camp).upper(), bold=True, color=(1, 1, 1, 1),
                            halign="center", valign="middle", size_hint=(None, None))
         self.name_label = Label(text=role, bold=True, color=(1, 1, 1, 1),
                                 halign="left" if compact else "center", valign="middle",
@@ -264,7 +291,7 @@ class RoleCard(Widget):
         label.texture_update()
 
     def _fit_badge(self, max_width, max_height):
-        self.badge.text = self.camp.upper()
+        self.badge.text = camp_label(self.camp).upper()
         max_width = max(dp(34), max_width)
         size = 13.0
         natural = 0.0
@@ -566,6 +593,7 @@ class HomeScreen(BaseScreen):
 
     def on_pre_enter(self, *_):
         self.clear_widgets()
+        self.manager.audio.play_music("lobby")
         root = BoxLayout(orientation="vertical", spacing=dp(8),
                          padding=[dp(16), dp(10), dp(16), dp(10)])
         with root.canvas.before:
@@ -581,8 +609,17 @@ class HomeScreen(BaseScreen):
 
         scroll, box = ui.make_scroll(spacing=dp(9))
         box.add_widget(ui.HomeHero(size_hint_y=None, height=dp(168)))
+        tutorial_tip(self, box, "home")
         box.add_widget(MenuItem("Nouvelle partie", "Créer une partie de 4 à 30 joueurs",
                                 self.new_game, color=ui.THEME["accent"], filled=True))
+        active = profiles.get_setting("active_soiree", None)
+        if isinstance(active, dict) and active.get("id"):
+            box.add_widget(MenuItem("Continuer la soirée",
+                                    f"{active.get('name', 'Soirée')} · partie {active.get('round', 1)}",
+                                    self.resume_soiree, color=ui.THEME["green"], filled=True))
+        else:
+            box.add_widget(MenuItem("Mode soirée", "Enchaîner les parties et cumuler les points",
+                                    self.new_soiree, color=(0.72, 0.42, 0.12, 1)))
         if load_current_game():
             box.add_widget(MenuItem("Reprendre la partie", "Retrouver la partie sauvegardée",
                                     self.resume, color=ui.THEME["green"], filled=True))
@@ -594,7 +631,9 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("history"), color=MENU_COLORS["history"]))
         box.add_widget(MenuItem("Statistiques & classement", "Classement et barème des points",
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
-        box.add_widget(make_label("Version 1.0.0.8", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(MenuItem("Tutoriel du meneur", "Le téléphone mène la partie, étape par étape",
+                                lambda: self.go("tutorial"), color=(0.26, 0.36, 0.58, 1)))
+        box.add_widget(make_label("Version 1.0.0.9", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -614,13 +653,28 @@ class HomeScreen(BaseScreen):
         self.manager.pending_cupid_selection = []
         self.manager.pending_flute_selection = []
         self.manager.pending_night_role = None
+        self.manager.pending_soiree = False
+        self.manager.soiree = None
         self.manager.current = "setup"
+
+    def new_soiree(self):
+        self.new_game()
+        self.manager.pending_soiree = True
+        self.manager.audio.sfx("soiree")
+
+    def resume_soiree(self):
+        self.manager.resume_soiree()
 
     def resume(self):
         try:
             data = load_current_game()
             self.manager.game = Game.from_dict(data)
             self.manager.game.paused = False
+            saved_soiree = data.get("_soiree")
+            self.manager.soiree = dict(saved_soiree) if isinstance(saved_soiree, dict) and saved_soiree.get("id") else None
+            if self.manager.soiree:
+                profiles.set_setting("active_soiree", dict(self.manager.soiree))
+            self.manager.pending_soiree = False
             stage = data.get("_stage", "night")
             self.manager.reveal_index = int(data.get("_reveal_index", len(self.manager.game.players)))
             self.manager.lover_index = int(data.get("_lover_index", 0))
@@ -644,7 +698,10 @@ class SetupScreen(BaseScreen):
     def on_pre_enter(self, *args):
         profiles.configure()
         self.clear_widgets()
-        root = self.make_root(back="home")
+        soiree_mode = bool(getattr(self.manager, "pending_soiree", False))
+        self.title = "Nouvelle soirée" if soiree_mode else "Nouvelle partie"
+        root = self.make_root(subtitle=("Mode soirée · enchaîne les parties" if soiree_mode else None), back="home")
+        tutorial_tip(self, root, "setup")
         self.count = 8
         card = Card(padding=dp(18), spacing=dp(12))
         card.add_widget(make_label("Nombre de joueurs", 15, dp(28),
@@ -713,6 +770,7 @@ class NamesScreen(BaseScreen):
     def on_pre_enter(self, *args):
         self.clear_widgets()
         root = self.make_root(back="setup")
+        tutorial_tip(self, root, "names")
         names = self.manager.player_names or []
         root.add_widget(make_label("Entre le prénom ou le pseudo de chaque joueur.", 14, dp(32),
                                    color=ui.THEME["muted"], halign="left"))
@@ -741,6 +799,8 @@ class NamesScreen(BaseScreen):
         known = {p["name"].casefold(): p["id"] for p in profiles.players()}
         for name in names:
             self.manager.player_ids.append(known.get(name.casefold()) or profiles.add_player(name))
+        if getattr(self.manager, "pending_soiree", False):
+            self.manager.begin_soiree_from_players()
         self.manager.current = "roles"
 
 
@@ -893,7 +953,11 @@ class RolesScreen(BaseScreen):
 
     def on_pre_enter(self, *_):
         self.clear_widgets()
-        root = self.make_root(subtitle="Répartis les rôles entre les joueurs", back="names")
+        soiree = getattr(self.manager, "soiree", None)
+        subtitle = "Répartis les rôles entre les joueurs"
+        if soiree:
+            subtitle = f"{soiree.get('name', 'Soirée')} · partie {soiree.get('round', 1)}"
+        root = self.make_root(subtitle=subtitle, back="names")
         self.counts = {role: 0 for role in BASE_ROLES}
         pending = getattr(self.manager, "pending_composition", None)
         if pending and self.valid_composition(pending):
@@ -929,6 +993,7 @@ class RolesScreen(BaseScreen):
         root.add_widget(summary)
 
         scroll, box = ui.make_scroll(spacing=dp(10))
+        tutorial_tip(self, box, "roles")
         card_h = compact_card_height()
         for role in BASE_ROLES:
             card = Card(padding=dp(6), spacing=dp(6))
@@ -1068,8 +1133,16 @@ class RolesScreen(BaseScreen):
                 except (ValueError, IndexError):
                     pass
             self.manager.game.start()
+            if getattr(self.manager, "soiree", None):
+                self.manager.soiree.update({
+                    "player_names": list(self.manager.player_names),
+                    "player_ids": list(self.manager.player_ids),
+                    "group_id": getattr(self.manager, "active_group_id", None),
+                    "composition": dict(self.counts),
+                })
+                self.manager.save_soiree_state()
             self.manager.reveal_index = 0
-            save_current_game(self.manager.game, 0, "reveal")
+            self.manager.save_game(self.manager.game, 0, "reveal")
             ui.vibrate(45)
             self.manager.current = "reveal"
         except GameError as e:
@@ -1100,6 +1173,7 @@ class RevealScreen(BaseScreen):
             p = g.players[index]
             root.add_widget(make_label(f"Joueur {index + 1} sur {total}", 13, dp(26),
                                        color=ui.THEME["muted"], bold=True))
+            tutorial_tip(self, root, "reveal")
             root.add_widget(Widget())
             card = Card(padding=dp(20), spacing=dp(8))
             card.add_widget(make_label("Passe le téléphone à", 14, dp(26), color=ui.THEME["muted"]))
@@ -1112,12 +1186,14 @@ class RevealScreen(BaseScreen):
         self.add_widget(root)
 
     def pause_game(self):
-        save_current_game(self.manager.game, self.manager.reveal_index, "reveal")
+        self.manager.save_game(self.manager.game, self.manager.reveal_index, "reveal")
         self.manager.pause_return = "reveal"
         self.manager.current = "pause"
 
     def show(self, p):
         ui.vibrate(30)
+        tutorial.mark_seen("reveal")
+        self.manager.audio.sfx("gift")
         self.clear_widgets()
         root = self.make_root()
         root.add_widget(Widget())
@@ -1131,14 +1207,15 @@ class RevealScreen(BaseScreen):
 
     def next(self):
         self.manager.reveal_index += 1
-        save_current_game(self.manager.game, self.manager.reveal_index, "reveal")
+        self.manager.save_game(self.manager.game, self.manager.reveal_index, "reveal")
         self.on_pre_enter()
 
     def begin(self):
-        save_current_game(self.manager.game, len(self.manager.game.players), "night")
+        self.manager.save_game(self.manager.game, len(self.manager.game.players), "night")
         self.manager.night_intro_pending = True
         self.manager.narrator.night_start()
-        self.manager.audio.play_music("night")
+        self.manager.audio.play_music("night", fresh=True)
+        self.manager.audio.sfx("nightfall")
         self.manager.current = "night"
 
 
@@ -1190,7 +1267,7 @@ class LoversScreen(BaseScreen):
         self.add_widget(root)
 
     def pause_game(self):
-        save_current_game(self.manager.game, len(self.manager.game.players), "lovers",
+        self.manager.save_game(self.manager.game, len(self.manager.game.players), "lovers",
                           self.manager.lover_index)
         self.manager.pause_return = "lovers"
         self.manager.current = "pause"
@@ -1220,13 +1297,13 @@ class LoversScreen(BaseScreen):
 
     def next(self):
         self.manager.lover_index += 1
-        save_current_game(self.manager.game, len(self.manager.game.players), "lovers",
+        self.manager.save_game(self.manager.game, len(self.manager.game.players), "lovers",
                           self.manager.lover_index)
         self.on_pre_enter()
 
     def finish_lovers(self):
         # Seul un appui explicite du meneur lance la suite de la nuit.
-        save_current_game(self.manager.game, len(self.manager.game.players), "lovers")
+        self.manager.save_game(self.manager.game, len(self.manager.game.players), "lovers")
         self.manager.pending_cupid_selection = []
         self.manager.pending_flute_selection = []
         self.manager.after_lovers()
@@ -1300,6 +1377,37 @@ def role_heading_color(role):
     return base
 
 
+def tutorial_tip(screen, parent, step_key):
+    """Ajoute un conseil court du meneur, une seule fois, sans bloquer l'écran."""
+    if not tutorial.should_show(step_key):
+        return None
+    step = tutorial.step_for(step_key)
+    if not step:
+        return None
+    card = Card(padding=[dp(12), dp(8)], spacing=dp(8), orientation="horizontal",
+                fill=ui.THEME["accent_soft"], radius=dp(14))
+    text_box = BoxLayout(orientation="vertical", spacing=dp(2), size_hint_y=None)
+    text_box.bind(minimum_height=text_box.setter("height"))
+    text_box.add_widget(make_label(f"CONSEIL DU MENEUR {step['number']}/{step['total']}",
+                                   10.5, dp(16), bold=True, color=ui.THEME["accent"],
+                                   halign="left"))
+    text_box.add_widget(make_paragraph(step["text"], size=12.5))
+    card.add_widget(text_box)
+
+    def close(*_):
+        tutorial.mark_seen(step_key)
+        if card.parent is not None:
+            card.parent.remove_widget(card)
+
+    button = soft_button("Compris", close, "accent", dp(36), 11.5)
+    button.size_hint_x = None
+    button.width = dp(72)
+    button.size_hint_y = None
+    card.add_widget(button)
+    parent.add_widget(card)
+    return card
+
+
 def show_rules_dialog():
     """Aide-mémoire : ordre de nuit et résumé des 19 rôles."""
     dialog = ui.Dialog("Aide-mémoire des règles", size_hint=(0.94, None),
@@ -1351,8 +1459,7 @@ class NightScreen(BaseScreen):
             self.manager.current = "hunter"
             return
         if g.winner:
-            self.manager.audio.stop_music()
-            self.manager.audio.sfx("victory")
+            self.manager.audio.play_victory()
             self.manager.current = "victory"
             return
         if self.manager.night_intro_pending:
@@ -1367,11 +1474,13 @@ class NightScreen(BaseScreen):
             root.add_widget(make_label("La nuit tombe sur le village...", 20, dp(44), bold=True))
             root.add_widget(Widget())
             self.add_widget(root)
-            Clock.schedule_once(lambda *_: self.on_pre_enter(), 5)
+            if getattr(self, "_intro_event", None):
+                self._intro_event.cancel()
+            self._intro_event = Clock.schedule_once(self._resume_intro, 5)
             return
         self.role = g.next_night_role()
         if not self.role:
-            self.morning_event = Clock.schedule_once(lambda *_: self.morning(), 5)
+            self.morning_event = Clock.schedule_once(self._resume_morning, 5)
             root = self.make_root(subtitle=f"Nuit {g.night_number}")
             root.add_widget(Widget())
             root.add_widget(make_label("Le village se réveille...", 19, dp(44),
@@ -1380,10 +1489,12 @@ class NightScreen(BaseScreen):
             self.add_widget(root)
             return
         self.manager.narrator.wake(self.role)
+        self.manager.audio.role_sfx(self.role)
         self.manager.audio.play_music("night")
         pause = ui.PauseIconButton(callback=self.pause_game, fill_color=ui.THEME["soft"],
                                    icon_color=ui.THEME["text"])
         root = self.make_root(subtitle=f"Nuit {g.night_number}", actions=[pause])
+        tutorial_tip(self, root, "night")
         role_color = role_heading_color(self.role)
         banner = Card(padding=[dp(14), dp(10)], spacing=dp(8), orientation="horizontal",
                       auto_height=False, height=dp(64))
@@ -1409,6 +1520,29 @@ class NightScreen(BaseScreen):
             self.update_timer()
         self.add_widget(root)
 
+    def _resume_intro(self, *_):
+        self._intro_event = None
+        if self.manager.current != "night" or self.manager.game is None:
+            return
+        self.on_pre_enter()
+
+    def _resume_morning(self, *_):
+        self.morning_event = None
+        if self.manager.current != "night" or self.manager.game is None:
+            return
+        self.morning()
+
+    def on_leave(self, *_):
+        self.stop_timer()
+        for attr in ("_intro_event", "morning_event"):
+            event = getattr(self, attr, None)
+            if event:
+                try:
+                    event.cancel()
+                except Exception:
+                    pass
+                setattr(self, attr, None)
+
     def pause_game(self):
         self.stop_timer()
         self.manager.game.paused = True
@@ -1421,7 +1555,7 @@ class NightScreen(BaseScreen):
         night_state = {"role": role,
                        "cupid_selection": list(getattr(self, "selected", [])) if role == "Cupidon" else [],
                        "flute_selection": list(getattr(self, "flute_selected", [])) if role == "Joueur de flûte" else []}
-        save_current_game(self.manager.game, self.manager.reveal_index, "night", night_state=night_state)
+        self.manager.save_game(self.manager.game, self.manager.reveal_index, "night", night_state=night_state)
         self.manager.pending_cupid_selection = night_state["cupid_selection"]
         self.manager.pending_flute_selection = night_state["flute_selection"]
         self.manager.pending_night_role = night_state["role"]
@@ -1645,8 +1779,11 @@ class NightScreen(BaseScreen):
     def tick(self, dt):
         self.seconds -= 1
         self.update_timer()
+        if self.seconds > 0 and self.seconds <= 5:
+            self.manager.audio.sfx("tick")
         if self.seconds <= 0:
             self.stop_timer()
+            self.manager.audio.sfx("timeout")
             self.manager.narrator.say(f"Le temps du rôle {self.role} est écoulé.")
             if self.role == "Voleur":
                 import random
@@ -1724,18 +1861,19 @@ class NightScreen(BaseScreen):
         if flag:
             setattr(g, flag, True)
         self.manager.narrator.sleep(self.role)
+        self.manager.audio.sfx("sleep")
         if self.role == "Cupidon" and g.lovers:
             self.manager.lover_index = 0
-            save_current_game(g, len(g.players), "lovers", 0)
+            self.manager.save_game(g, len(g.players), "lovers", 0)
             self.manager.transition_callback = lambda: setattr(self.manager, "current", "lovers")
         else:
-            save_current_game(g, len(g.players), "night")
+            self.manager.save_game(g, len(g.players), "night")
             self.manager.transition_callback = self.manager.next_night_phase
         self.manager.current = "transition"
 
     def show_action_result(self, message):
         self.stop_timer()
-        save_current_game(self.manager.game, len(self.manager.game.players), "night")
+        self.manager.save_game(self.manager.game, len(self.manager.game.players), "night")
         self.clear_widgets()
         root = self.make_root(subtitle=f"Nuit {self.manager.game.night_number}")
         root.add_widget(Widget())
@@ -1758,6 +1896,7 @@ class NightScreen(BaseScreen):
         try:
             new = self.manager.game.thief_choose(p.pseudo, i)
             self.manager.game.action_log[-1]["automatic"] = bool(automatic)
+            self.manager.audio.sfx("gift")
             if new == "Voleur":
                 message = ("Tu gardes ta carte de Voleur.\nTu n'as plus de pouvoir pour le reste de la partie."
                            + ("\nChoix aléatoire (temps écoulé)." if automatic else ""))
@@ -1780,7 +1919,7 @@ class NightScreen(BaseScreen):
                                       else ui.THEME["muted"])
         self.manager.pending_cupid_selection = list(self.selected)
         self.manager.pending_night_role = "Cupidon"
-        save_current_game(self.manager.game, self.manager.reveal_index, "night",
+        self.manager.save_game(self.manager.game, self.manager.reveal_index, "night",
                           night_state={"role": "Cupidon", "cupid_selection": list(self.selected)})
 
     def cupid_validate(self, automatic=False):
@@ -1789,6 +1928,7 @@ class NightScreen(BaseScreen):
         try:
             self.manager.game.cupid_choose(*self.selected)
             self.manager.game.action_log[-1]["automatic"] = bool(automatic)
+            self.manager.audio.sfx("love")
             self.manager.pending_cupid_selection = []
             self.manager.pending_night_role = None
             suffix = "\nCouple choisi au hasard (temps écoulé)." if automatic else ""
@@ -1799,6 +1939,7 @@ class NightScreen(BaseScreen):
     def salvateur_pick(self, n):
         try:
             self.manager.game.salvateur_protect(n)
+            self.manager.audio.sfx("wake")
             self.show_action_result(f"{n} est protégé cette nuit.\nLes Loups-Garous ne peuvent pas le tuer.")
         except GameError as e:
             self.manager.alert(str(e))
@@ -1806,6 +1947,7 @@ class NightScreen(BaseScreen):
     def chien_pick(self, choice):
         try:
             new_role = self.manager.game.chien_choose(choice)
+            self.manager.audio.sfx("wolf" if new_role != "Villageois" else "wake")
             text = ("Tu restes Villageois pour toute la partie." if new_role == "Villageois"
                     else "Tu rejoins les Loups-Garous : tu dévoreras avec eux chaque nuit.")
             self.show_action_result(text)
@@ -1815,6 +1957,7 @@ class NightScreen(BaseScreen):
     def enfant_pick(self, name):
         try:
             model = self.manager.game.enfant_choose(name)
+            self.manager.audio.sfx("wake")
             self.show_action_result(f"Ton modèle est {model}.\nS'il meurt, tu deviendras Loup-Garou.")
         except GameError as e:
             self.manager.alert(str(e))
@@ -1822,6 +1965,7 @@ class NightScreen(BaseScreen):
     def renard_pick(self, name):
         try:
             group, found = self.manager.game.renard_choose(name)
+            self.manager.audio.sfx("seer")
             names = ", ".join(group)
             if found:
                 message = f"Groupe flairé : {names}.\nOUI, au moins un loup s'y cache."
@@ -1835,6 +1979,7 @@ class NightScreen(BaseScreen):
     def infect_pick(self, infect):
         try:
             message = self.manager.game.infect_act(infect)
+            self.manager.audio.sfx("wolf")
             if message:
                 self.show_action_result(message)
             else:
@@ -1848,6 +1993,7 @@ class NightScreen(BaseScreen):
     def gm_confirm(self, name):
         try:
             self.manager.game.gm_choose(name)
+            self.manager.audio.sfx("wolf")
             self.complete()
         except GameError as e:
             self.manager.alert(str(e))
@@ -1859,6 +2005,7 @@ class NightScreen(BaseScreen):
     def white_wolf_confirm(self, name):
         try:
             self.manager.game.white_wolf_choose(name)
+            self.manager.audio.sfx("wolf")
             self.manager.audio.sfx("death")
             self.show_action_result(f"{name} est éliminé par le Loup-Garou Blanc.")
         except GameError as e:
@@ -1876,7 +2023,7 @@ class NightScreen(BaseScreen):
                                   else ui.THEME["muted"])
         self.manager.pending_flute_selection = list(self.flute_selected)
         self.manager.pending_night_role = "Joueur de flûte"
-        save_current_game(self.manager.game, self.manager.reveal_index, "night",
+        self.manager.save_game(self.manager.game, self.manager.reveal_index, "night",
                           night_state={"role": "Joueur de flûte", "flute_selection": list(self.flute_selected)})
 
     def flute_validate(self, automatic=False):
@@ -1888,6 +2035,7 @@ class NightScreen(BaseScreen):
             picks = list(self.flute_selected)
             charmed = self.manager.game.flute_choose(picks[0], picks[1] if len(picks) > 1 else None)
             self.manager.game.action_log[-1]["automatic"] = bool(automatic)
+            self.manager.audio.sfx("flute")
             self.manager.pending_flute_selection = []
             self.manager.pending_night_role = None
             suffix = "\nChoix aléatoire (temps écoulé)." if automatic else ""
@@ -1898,6 +2046,7 @@ class NightScreen(BaseScreen):
     def seer_pick(self, n):
         try:
             role = self.manager.game.seer_reveal(n)
+            self.manager.audio.sfx("seer")
             self.manager.alert(f"Rôle de {n} :\n{role}", self.complete)
         except GameError as e:
             self.manager.alert(str(e))
@@ -1908,6 +2057,7 @@ class NightScreen(BaseScreen):
     def wolf_confirm(self, n):
         try:
             self.manager.game.wolves_choose(n)
+            self.manager.audio.sfx("wolf")
             self.complete()
         except GameError as e:
             self.manager.alert(str(e))
@@ -1954,6 +2104,7 @@ class NightScreen(BaseScreen):
     def witch_action(self, save=False, poison=None):
         try:
             self.manager.game.witch_act(save, poison)
+            self.manager.audio.sfx("potion")
             self.complete()
         except GameError as e:
             self.manager.alert(str(e))
@@ -1968,13 +2119,12 @@ class NightScreen(BaseScreen):
             self.manager.audio.sfx("death")
         self.manager.morning_deaths = deaths
         self.manager.narrator.morning(deaths, self.manager.game)
-        save_current_game(self.manager.game)
+        self.manager.save_game(self.manager.game)
         if self.manager.game.pending_hunters:
             self.manager.hunter_return = "day"
             self.manager.current = "hunter"
         elif self.manager.game.winner:
-            self.manager.audio.stop_music()
-            self.manager.audio.sfx("victory")
+            self.manager.audio.play_victory()
             self.manager.current = "victory"
         else:
             self.manager.current = "day"
@@ -2005,6 +2155,7 @@ class HunterScreen(BaseScreen):
         if getattr(self.manager, "hunter_return", "day") == "night":
             self.manager.narrator.say("Le village se réveille.")
         root = self.make_root(subtitle=f"{self.hunter} était Chasseur", actions=[pause])
+        tutorial_tip(self, root, "night")
         self.manager.narrator.hunter_prompt()
         root.add_widget(make_label("Choisis un joueur vivant à éliminer.", 14, dp(34),
                                    color=ui.THEME["muted"], halign="left"))
@@ -2019,7 +2170,7 @@ class HunterScreen(BaseScreen):
         self.add_widget(root)
 
     def pause_game(self):
-        save_current_game(self.manager.game, stage="hunter")
+        self.manager.save_game(self.manager.game, stage="hunter")
         self.manager.pause_return = "hunter"
         self.manager.current = "pause"
 
@@ -2032,9 +2183,10 @@ class HunterScreen(BaseScreen):
             g._action_context = "hunter:" + str(getattr(self.manager, "hunter_return", "day"))
             before = set(g.deaths)
             g.resolve_hunter(self.hunter, n)
+            self.manager.audio.sfx("shot")
             self.manager.audio.sfx("death")
             self.manager.narrator.hunter_done()
-            save_current_game(g)
+            self.manager.save_game(g)
             newly_dead = [p.pseudo for p in g.players if p.pseudo in g.deaths and p.pseudo not in before]
             if self.manager.hunter_return == "day":
                 self.manager.morning_deaths = list(dict.fromkeys(g.deaths))
@@ -2051,7 +2203,7 @@ class HunterScreen(BaseScreen):
             g.hunter_decline(self.hunter)
         except GameError as e:
             return self.manager.alert(str(e))
-        save_current_game(g)
+        self.manager.save_game(g)
         self.on_pre_enter()
 
 
@@ -2060,18 +2212,20 @@ class DayScreen(BaseScreen):
 
     def on_pre_enter(self, *args):
         self.manager.audio.sfx("bell")
+        self.manager.audio.sfx("dawn")
         self.build_day()
 
     def build_day(self):
         self.clear_widgets()
         g = self.manager.game
         g._action_context = "day"
-        self.manager.audio.play_music("day")
+        self.manager.audio.play_music("day", fresh=True)
         self.manager.narrator.village_wakes()
         deaths = self.manager.morning_deaths
         pause = ui.PauseIconButton(callback=self.pause_game, fill_color=ui.THEME["soft"],
                                    icon_color=ui.THEME["text"])
         root = self.make_root(subtitle=f"Jour {g.night_number}", actions=[pause])
+        tutorial_tip(self, root, "day")
         card = Card(padding=[dp(14), dp(12)], spacing=dp(4))
         card.add_widget(eyebrow("Éliminations de la nuit", ui.THEME["red"]))
         if deaths:
@@ -2079,7 +2233,7 @@ class DayScreen(BaseScreen):
                 dead_player = g.player(name)
                 camp = player_camp(dead_player, g.lovers)
                 color = team_color(dead_player.role, dead_player.pseudo in (g.lovers or ()))
-                card.add_widget(make_paragraph(f"{name} — {dead_player.role} ({camp})",
+                card.add_widget(make_paragraph(f"{name} — {dead_player.role} ({camp_label(camp)})",
                                                size=15, bold=True, color=color))
         else:
             card.add_widget(make_label("Aucun mort cette nuit", 16, dp(28), bold=True, halign="left"))
@@ -2091,8 +2245,7 @@ class DayScreen(BaseScreen):
         root.add_widget(card)
         if g.winner:
             self.manager.narrator.announce_winner(g.winner)
-            self.manager.audio.stop_music()
-            self.manager.audio.sfx("victory")
+            self.manager.audio.play_victory()
             self.manager.current = "victory"
             return
         self.manager.narrator.vote_start()
@@ -2111,7 +2264,7 @@ class DayScreen(BaseScreen):
 
     def pause_game(self):
         self.manager.game.paused = True
-        save_current_game(self.manager.game, stage="day")
+        self.manager.save_game(self.manager.game, stage="day")
         self.manager.pause_return = "day"
         self.manager.current = "pause"
 
@@ -2126,7 +2279,7 @@ class DayScreen(BaseScreen):
         for player in dead:
             camp = player_camp(player, self.manager.game.lovers)
             color = team_color(player.role, player.pseudo in (self.manager.game.lovers or ()))
-            box.add_widget(make_paragraph(f"{player.pseudo} — {player.role} ({camp})",
+            box.add_widget(make_paragraph(f"{player.pseudo} — {player.role} ({camp_label(camp)})",
                                            size=15, bold=True, color=color))
             box.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
         dialog.body.add_widget(scroll)
@@ -2147,6 +2300,7 @@ class DayScreen(BaseScreen):
             if not spared:
                 self.manager.audio.sfx("death")
             if spared:
+                self.manager.audio.sfx("gift")
                 # Règle officielle du Pacte : l'Idiot gracié perd son droit de
                 # vote et il n'y a pas de nouveau vote ce jour-là.
                 message = (f"Vote terminé.\n{n} — Idiot du Village\n"
@@ -2165,7 +2319,7 @@ class DayScreen(BaseScreen):
             self.manager.narrator.vote_end()
             for dead_name in dict.fromkeys(eliminated):
                 self.manager.narrator.announce_role(dead_name, g.player(dead_name).role)
-            save_current_game(g)
+            self.manager.save_game(g)
             if g.winner:
                 self.manager.morning_deaths = eliminated
 
@@ -2174,8 +2328,7 @@ class DayScreen(BaseScreen):
                     self.manager.hunter_return = "after_vote"
                     self.manager.current = "hunter"
                 elif g.winner:
-                    self.manager.audio.stop_music()
-                    self.manager.audio.sfx("victory")
+                    self.manager.audio.play_victory()
                     self.manager.current = "victory"
                 else:
                     self.start_next_night()
@@ -2186,36 +2339,38 @@ class DayScreen(BaseScreen):
 
     def start_next_night(self):
         self.manager.game.next_day()
-        save_current_game(self.manager.game)
+        self.manager.save_game(self.manager.game)
         self.manager.morning_deaths = []
         self.manager.night_intro_pending = True
         self.manager.narrator.night_start()
-        self.manager.audio.play_music("night")
+        self.manager.audio.play_music("night", fresh=True)
         self.manager.current = "night"
 
     def finish(self, replay=False):
         game = self.manager.game
+        soiree = getattr(self.manager, "soiree", None)
         if not getattr(game, "_statistics_recorded", False):
             game._statistics_recorded = True
             try:
                 profiles.configure()
                 archived = []
-                lovers = set(game.lovers or ())
-                infectes = {e.get("target") for e in (game.action_log or [])
-                            if e.get("action") == "Infect Père des Loups"
-                            and e.get("result") == "infecté, devient Loup-Garou"}
-                for p in game.players:
-                    camp = player_camp(p, lovers)
-                    won = camp_won(camp, game.winner, p.role)
-                    points = points_for(p.role, won, p.pseudo in lovers, game.winner, p.initial_role,
-                                        p.pseudo in infectes)
-                    archived.append({"id": p.id, "role": p.role, "won": won, "points": points,
-                                     "journal": game.action_log})
-                profiles.save_match(getattr(self.manager, "active_group_id", None),
-                                    game.winner, archived,
-                    {"players": [p.to_dict() for p in game.players],
-                     "lovers": [p.id for p in game.players if p.pseudo in lovers],
-                     "deaths": game.deaths, "journal": game.action_log})
+                for row in game_results(game):
+                    p = row["player"]
+                    archived.append({"id": p.id, "role": p.role, "won": row["won"],
+                                     "points": row["points"], "journal": game.action_log})
+                details = {
+                    "players": [p.to_dict() for p in game.players],
+                    "lovers": [p.id for p in game.players if p.pseudo in set(game.lovers or ())],
+                    "deaths": game.deaths, "journal": game.action_log,
+                    "role_counts": dict(game.role_counts),
+                }
+                if soiree:
+                    details["soiree"] = {"id": soiree.get("id"), "name": soiree.get("name"),
+                                         "round": soiree.get("round", 1)}
+                match_id = profiles.save_match(getattr(self.manager, "active_group_id", None),
+                                               game.winner, archived, details)
+                if match_id and soiree:
+                    self.manager.record_soiree_match(match_id, game)
             except Exception as e:
                 print("Archive joueurs non enregistrée:", e)
         clear_current_game()
@@ -2228,10 +2383,14 @@ class DayScreen(BaseScreen):
             self.manager.pending_night_role = None
             self.manager.morning_deaths = []
             self.manager.night_intro_pending = False
+            self.manager.pending_soiree = False
+            if soiree:
+                self.manager.soiree = dict(soiree)
             self.manager.game = None
             ui.vibrate(35)
             self.manager.current = "roles"
         else:
+            self.manager.pending_soiree = False
             self.manager.current = "home"
 
 
@@ -2297,6 +2456,7 @@ class VictoryScreen(BaseScreen):
         title_size = 27 if len(title_text) <= 16 else (23 if len(title_text) <= 19 else 20)
         content.add_widget(make_label(title_text, title_size, dp(42),
                                       color=(1, 1, 1, 1), bold=True))
+        tutorial_tip(self, content, "victory")
         lovers = set(g.lovers or ())
         winners, losers = [], []
         for player in g.players:
@@ -2316,9 +2476,9 @@ class VictoryScreen(BaseScreen):
         if winners:
             for player in winners:
                 camp = player_camp(player, lovers)
-                win_card.add_widget(make_paragraph(f"{player.pseudo} — {role_text(player)}",
-                                                   size=15.5, bold=True,
-                                                   color=bright.get(camp, accent)))
+                win_card.add_widget(make_paragraph(
+                    f"{CAMP_SYMBOLS.get(camp, '(?)')} {player.pseudo} — {role_text(player)}",
+                    size=15.5, bold=True, color=bright.get(camp, accent)))
         else:
             win_card.add_widget(make_paragraph("Aucun gagnant.", size=14, color=(1, 1, 1, 0.75)))
         content.add_widget(win_card)
@@ -2331,25 +2491,74 @@ class VictoryScreen(BaseScreen):
             camp_players = [p for p in losers if player_camp(p, lovers) == camp_name]
             if not camp_players:
                 continue
-            lose_card.add_widget(make_label(camp_name.upper(), 10.5, dp(20), bold=True,
+            lose_card.add_widget(make_label(camp_label(camp_name).upper(), 10.5, dp(20), bold=True,
                                             halign="left", color=bright.get(camp_name, accent)))
             for player in camp_players:
-                lose_card.add_widget(make_paragraph(f"{player.pseudo} — {role_text(player)}",
-                                                    size=14.5, color=(1, 1, 1, 0.92)))
+                lose_card.add_widget(make_paragraph(
+                    f"{CAMP_SYMBOLS.get(camp_name, '(?)')} {player.pseudo} — {role_text(player)}",
+                    size=14.5, color=(1, 1, 1, 0.92)))
         content.add_widget(lose_card)
+        soiree = getattr(self.manager, "soiree", None)
+        if soiree:
+            content.add_widget(self._soiree_card(g, soiree))
         scroll.add_widget(content)
         root.add_widget(scroll)
         root.add_widget(make_button("Partager le récapitulatif", self.share,
                                     (1, 1, 1, 0.16), dp(46), 14.5,
                                     text_color=(1, 1, 1, 1)))
-        root.add_widget(make_button("Rejouer avec les mêmes joueurs", self.replay,
-                                    (1, 1, 1, 0.22), dp(48), 15,
-                                    text_color=(1, 1, 1, 1)))
+        if soiree:
+            root.add_widget(make_button("Partie suivante (soirée)", self.replay,
+                                        (1, 1, 1, 0.22), dp(48), 15,
+                                        text_color=(1, 1, 1, 1)))
+            root.add_widget(soft_button("Terminer la soirée", self.finish_soiree,
+                                        "neutral", dp(40), 13.5))
+        else:
+            root.add_widget(make_button("Rejouer avec les mêmes joueurs", self.replay,
+                                        (1, 1, 1, 0.22), dp(48), 15,
+                                        text_color=(1, 1, 1, 1)))
         if getattr(g, "undo_stack", None):
             root.add_widget(soft_button("Annuler la dernière action", self.undo,
                                         "neutral", dp(40), 13.5))
-        root.add_widget(make_button("Terminer et enregistrer la partie", self.finish, accent, dp(52), 16))
+        root.add_widget(make_button("Terminer et enregistrer la partie", self.finish, accent, dp(48), 15))
         self.add_widget(root)
+
+    def soiree_standings(self, soiree):
+        """Classement cumulé de la soirée, partie en cours incluse."""
+        profiles.configure()
+        rows = {row["id"]: dict(row) for row in profiles.soiree_leaderboard(soiree["id"])}
+        g = self.manager.game
+        if g is not None and not getattr(g, "_statistics_recorded", False):
+            for row in game_results(g):
+                p = row["player"]
+                entry = rows.setdefault(p.id, {"id": p.id, "name": p.pseudo,
+                                               "points": 0, "games": 0, "wins": 0})
+                entry["name"] = p.pseudo
+                entry["points"] = int(entry["points"]) + int(row["points"])
+                entry["games"] = int(entry["games"]) + 1
+                entry["wins"] = int(entry["wins"]) + int(bool(row["won"]))
+        return sorted(rows.values(), key=lambda r: (-int(r["points"]), -int(r["wins"]),
+                                                     str(r["name"]).casefold()))
+
+    def _soiree_card(self, g, soiree):
+        recorded = getattr(g, "_statistics_recorded", False)
+        round_no = max(1, int(soiree.get("round", 1)) - (1 if recorded else 0))
+        card = Card(padding=[dp(14), dp(12)], spacing=dp(6), fill=(1, 1, 1, 0.10), radius=dp(18))
+        card.add_widget(eyebrow(f"MODE SOIRÉE · {soiree.get('name', 'Soirée')}",
+                                (1, 0.88, 0.60, 1)))
+        card.add_widget(make_label(f"Classement après la partie {round_no}", 15, dp(26),
+                                   bold=True, color=(1, 1, 1, 1), halign="left"))
+        for index, row in enumerate(self.soiree_standings(soiree), 1):
+            line = BoxLayout(size_hint_y=None, height=dp(26), spacing=dp(6))
+            line.add_widget(make_label(f"{index}.", 13.5, dp(26), bold=index <= 3,
+                                       color=((1, 0.88, 0.60, 1) if index <= 3 else (1, 1, 1, 0.92)),
+                                       width=dp(26), halign="left"))
+            line.add_widget(make_label(row["name"], 14, dp(26), bold=index <= 3,
+                                       color=(1, 1, 1, 1), halign="left"))
+            line.add_widget(make_label(f"{int(row['points'])} pts · {int(row['wins'])}/{int(row['games'])}",
+                                       12.5, dp(26), color=(1, 1, 1, 0.88),
+                                       halign="right", width=dp(120)))
+            card.add_widget(line)
+        return card
 
     def recap_text(self):
         g = self.manager.game
@@ -2365,6 +2574,9 @@ class VictoryScreen(BaseScreen):
             group_name = ""
         if group_name:
             lines.append("Groupe : " + group_name)
+        soiree = getattr(self.manager, "soiree", None)
+        if soiree:
+            lines.append(f"Soirée : {soiree.get('name', 'Soirée')} — partie {soiree.get('round', 1)}")
         winners, losers = [], []
         for player in g.players:
             camp = player_camp(player, lovers)
@@ -2387,6 +2599,27 @@ class VictoryScreen(BaseScreen):
 
     def replay(self):
         self.manager.get_screen("day").finish(replay=True)
+
+    def finish_soiree(self):
+        soiree = getattr(self.manager, "soiree", None)
+        if not soiree:
+            return self.finish()
+
+        def confirm():
+            sid = soiree.get("id")
+            name = soiree.get("name", "Soirée")
+            self.manager.get_screen("day").finish()
+            try:
+                rows = profiles.soiree_leaderboard(sid)
+            except Exception:
+                rows = []
+            profiles.set_setting("active_soiree", None)
+            self.manager.soiree = None
+            self.manager.show_soiree_standings(name, rows)
+
+        ui.show_confirm("Terminer la soirée",
+                        "Afficher le classement final et revenir à l'accueil ?",
+                        confirm, confirm_text="Terminer la soirée", danger=False)
 
     def undo(self):
         self.manager.request_undo()
@@ -2470,13 +2703,35 @@ class StatsScreen(BaseScreen):
         else:
             muted = ui.THEME["muted"]
             table.add_widget(self._row([
-                self._cell("#", dp(22), "center", 10.5, True, muted),
-                self._cell("Joueur", None, "left", 10.5, True, muted),
-                self._cell("Points", dp(46), "right", 10.5, True, muted),
-                self._cell("V/D", dp(52), "center", 10.5, True, muted),
-                self._cell("Réussite", dp(58), "right", 10.5, True, muted),
+                self._cell("#", dp(20), "center", 10, True, muted),
+                self._cell("Joueur / rôle préféré", None, "left", 10, True, muted),
+                self._cell("Parties", dp(38), "right", 10, True, muted),
+                self._cell("Points", dp(36), "right", 10, True, muted),
+                self._cell("V/D", dp(40), "center", 10, True, muted),
+                self._cell("Réussite", dp(46), "right", 10, True, muted),
             ], height=dp(24)))
             table.add_widget(ui.Divider())
+
+            def player_cell(row, accent, bold):
+                cell = BoxLayout(orientation="vertical", spacing=0)
+                try:
+                    fav = profiles.favorite_role(row.get("id"), group_id)
+                except Exception:
+                    fav = ""
+                name_label = Label(text=row["name"], bold=bold, halign="left", valign="middle",
+                                   font_size=sp(13), color=accent, shorten=True, max_lines=1,
+                                   size_hint_y=None, height=dp(21))
+                role_label = Label(text=("Rôle préféré : " + fav) if fav else "Rôle préféré : —",
+                                   halign="left", valign="middle", font_size=sp(10.5),
+                                   color=muted, shorten=True, max_lines=1,
+                                   size_hint_y=None, height=dp(16))
+                for label in (name_label, role_label):
+                    label.bind(width=lambda w, v: setattr(
+                        w, "text_size", (max(dp(1), v - dp(4)), w.height)))
+                cell.add_widget(name_label)
+                cell.add_widget(role_label)
+                return cell
+
             for index, row in enumerate(rows, 1):
                 games = int(row.get("games") or 0)
                 wins = int(row.get("wins") or 0)
@@ -2484,12 +2739,13 @@ class StatsScreen(BaseScreen):
                 rate = f"{round(100.0 * wins / games)} %" if games else "—"
                 accent = ui.THEME["accent"] if index <= 3 else ui.THEME["text"]
                 table.add_widget(self._row([
-                    self._cell(str(index), dp(22), "center", 13, index <= 3, accent),
-                    self._cell(row["name"], None, "left", 13.5, index <= 3, shorten=True),
-                    self._cell(str(points), dp(46), "right", 13.5, True),
-                    self._cell(f"{wins} / {games - wins}", dp(52), "center", 13, False, muted),
-                    self._cell(rate, dp(58), "right", 13, False, muted),
-                ]))
+                    self._cell(str(index), dp(20), "center", 13, index <= 3, accent),
+                    player_cell(row, accent, index <= 3),
+                    self._cell(str(games), dp(38), "right", 13, False, muted),
+                    self._cell(str(points), dp(36), "right", 13.5, True),
+                    self._cell(f"{wins}/{games - wins}", dp(40), "center", 12, False, muted),
+                    self._cell(rate, dp(46), "right", 12.5, False, muted),
+                ], height=dp(42)))
                 if index < len(rows):
                     table.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
         box.add_widget(table)
@@ -2514,8 +2770,10 @@ class StatsScreen(BaseScreen):
                     games = int(entry.get("games") or 0)
                     wins = int(entry.get("wins") or 0)
                     rate = f"{round(100.0 * wins / games)} %" if games else "—"
+                    display_label = (camp_label(entry["label"])
+                                     if entry["label"] in CAMP_SYMBOLS else entry["label"])
                     card.add_widget(self._row([
-                        self._cell(entry["label"], None, "left", 13, True, shorten=True),
+                        self._cell(display_label, None, "left", 13, True, shorten=True),
                         self._cell(str(games), width_games, "right", 13, False, muted),
                         self._cell(str(wins), width_wins, "right", 13, False, muted),
                         self._cell(rate, width_rate, "right", 13, True),
@@ -2767,6 +3025,12 @@ class HistoryScreen(BaseScreen):
                 date_text = item.get("date", "")[:10]
             group_id = item.get("group_id")
             subtitle = date_text + (f" · {group_names[group_id]}" if group_id in group_names else "")
+            item_details = item.get("details") if isinstance(item.get("details"), dict) else {}
+            soiree_meta = item_details.get("soiree") if isinstance(item_details.get("soiree"), dict) else {}
+            if soiree_meta.get("name"):
+                subtitle += f" · {soiree_meta['name']}"
+                if soiree_meta.get("round"):
+                    subtitle += f" (partie {soiree_meta['round']})"
             row = BoxLayout(size_hint_y=None, height=dp(66), spacing=dp(8))
             row.add_widget(MenuItem(item["winner"], subtitle,
                                     lambda x=item: self.show_match(x),
@@ -2822,11 +3086,22 @@ class HistoryScreen(BaseScreen):
                       radius=dp(14))
         header.add_widget(make_label(f"Victoire : {item.get('winner')}", 17, dp(28), bold=True,
                                      halign="left"))
+        try:
+            match_date = datetime.fromisoformat(item.get("date", "")).strftime("%d/%m/%Y à %H:%M")
+        except Exception:
+            match_date = str(item.get("date", ""))[:10]
+        meta_parts = [match_date] if match_date else []
+        soiree_meta = details.get("soiree") if isinstance(details.get("soiree"), dict) else {}
+        if soiree_meta.get("name"):
+            meta_parts.append(f"Soirée : {soiree_meta['name']}"
+                              + (f" (partie {soiree_meta['round']})" if soiree_meta.get("round") else ""))
         group_name = next((g["name"] for g in profiles.groups()
                            if g["id"] == item.get("group_id")), "")
         if group_name:
-            header.add_widget(make_label(group_name, 12.5, dp(20),
-                                         color=ui.THEME["muted"], halign="left"))
+            meta_parts.append(group_name)
+        if meta_parts:
+            header.add_widget(make_paragraph(" · ".join(meta_parts), size=12.5,
+                                             color=ui.THEME["muted"]))
         box.add_widget(header)
         for title, body in (("Rôles", roles), ("Couple", couple),
                             ("Éliminations", deaths), ("Journal", journal)):
@@ -2835,8 +3110,26 @@ class HistoryScreen(BaseScreen):
             card.add_widget(make_paragraph(body or "—", size=14))
             box.add_widget(card)
         dialog.body.add_widget(scroll)
+        dialog.body.add_widget(make_button("Rejouer cette composition",
+                                           lambda: self.replay(item, dialog),
+                                           ui.THEME["green"], dp(46), 15))
         dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
         dialog.open()
+
+    def replay(self, item, dialog=None):
+        try:
+            data = profiles.match_replay_data(item)
+        except Exception as e:
+            if dialog:
+                dialog.dismiss()
+            return self.manager.alert("Rejeu impossible : " + str(e))
+        if len(data["names"]) < 4:
+            if dialog:
+                dialog.dismiss()
+            return self.manager.alert("Cette partie n'a pas assez de joueurs pour être rejouée.")
+        if dialog:
+            dialog.dismiss()
+        self.manager.prepare_replay(data)
 
 
 class SettingsScreen(BaseScreen):
@@ -2864,7 +3157,7 @@ class SettingsScreen(BaseScreen):
         audio.add_widget(self._slider_block("Volume musique",
                                             float(profiles.get_setting("music_volume", 0.35)) * 100,
                                             lambda v: self.manager.audio.set_music_volume(v / 100.0)))
-        theme_value = profiles.get_setting("music_theme", "") or "Automatique"
+        theme_value = profiles.get_setting("music_theme", "") or "Automatique (mélange)"
         audio.add_widget(soft_button(f"Thème musical : {theme_value}", self.choose_theme,
                                      "neutral", dp(40), 13.5))
         audio.add_widget(ui.Divider())
@@ -2903,10 +3196,27 @@ class SettingsScreen(BaseScreen):
         scale = float(profiles.get_setting("text_scale", 1.0))
         comfort.add_widget(soft_button(f"Taille du texte : {ui.text_scale_label(scale)}",
                                        self.choose_text_size, "neutral", dp(42), 13.5))
+        dys_on = bool(profiles.get_setting("dyslexic_font", False))
+        comfort.add_widget(self._toggle_row("Police lisible (dyslexie)", dys_on,
+                                            self.toggle_dyslexic))
+        contrast_on = bool(profiles.get_setting("high_contrast", False))
+        comfort.add_widget(self._toggle_row("Contraste renforcé", contrast_on,
+                                            self.toggle_contrast))
         vibration_on = bool(profiles.get_setting("vibration", True))
         comfort.add_widget(self._toggle_row("Vibration aux actions importantes", vibration_on,
                                             self.toggle_vibration))
         box.add_widget(comfort)
+
+        help_card = Card(padding=[dp(14), dp(12)], spacing=dp(8))
+        help_card.add_widget(eyebrow("Tutoriel du meneur", ui.THEME["accent"]))
+        tips_on = tutorial.enabled()
+        help_card.add_widget(self._toggle_row("Conseils au premier passage", tips_on,
+                                              self.toggle_tutorial))
+        help_card.add_widget(soft_button("Ouvrir le tutoriel du meneur", self.open_tutorial,
+                                         "accent", dp(42), 14))
+        help_card.add_widget(soft_button("Revoir les conseils", self.reset_tutorial,
+                                         "neutral", dp(42), 14))
+        box.add_widget(help_card)
 
         data = Card(padding=[dp(14), dp(12)], spacing=dp(8))
         data.add_widget(eyebrow("Sauvegarde et données", ui.THEME["accent"]))
@@ -2957,7 +3267,7 @@ class SettingsScreen(BaseScreen):
         themes = self.manager.audio.list_themes()
         current = profiles.get_setting("music_theme", "")
         dialog = ui.Dialog("Thème musical", size_hint=(0.92, None),
-                           height=min(dp(360), Window.height - dp(30)))
+                           height=min(dp(520), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
 
@@ -2966,7 +3276,7 @@ class SettingsScreen(BaseScreen):
             dialog.dismiss()
             self.on_pre_enter()
 
-        auto = ChoiceButton("Automatique", accent=ui.THEME["accent"])
+        auto = ChoiceButton("Automatique (mélange)", accent=ui.THEME["accent"])
         auto.set_selected(not current)
         auto.bind(on_release=lambda *_: pick(""))
         box.add_widget(auto)
@@ -2990,6 +3300,33 @@ class SettingsScreen(BaseScreen):
         ui.set_dark_mode(new_dark)
         Window.clearcolor = ui.THEME["bg"]
         self.on_pre_enter()
+
+    def toggle_dyslexic(self):
+        enabled = not bool(profiles.get_setting("dyslexic_font", False))
+        profiles.set_setting("dyslexic_font", enabled)
+        ui.set_dyslexic_font(enabled)
+        self.on_pre_enter()
+
+    def toggle_contrast(self):
+        enabled = not bool(profiles.get_setting("high_contrast", False))
+        profiles.set_setting("high_contrast", enabled)
+        ui.set_high_contrast(enabled)
+        Window.clearcolor = ui.THEME["bg"]
+        self.on_pre_enter()
+
+    def toggle_tutorial(self):
+        tutorial.set_enabled(not tutorial.enabled())
+        self.on_pre_enter()
+
+    def open_tutorial(self):
+        self.manager.tutorial_return = "settings"
+        self.manager.current = "tutorial"
+
+    def reset_tutorial(self):
+        tutorial.reset()
+        tutorial.set_enabled(True)
+        self.on_pre_enter()
+        self.manager.alert("Les conseils du meneur s'afficheront de nouveau.")
 
     def toggle_voice(self):
         profiles.set_setting("voice", not profiles.get_setting("voice", True))
@@ -3192,6 +3529,38 @@ class SettingsScreen(BaseScreen):
         self.manager.alert("Sauvegarde restaurée.")
 
 
+class TutorialScreen(BaseScreen):
+    title = "Tutoriel du meneur"
+
+    def on_pre_enter(self, *_):
+        self.clear_widgets()
+        back_dest = getattr(self.manager, "tutorial_return", "home") or "home"
+        root = self.make_root(subtitle="Le téléphone mène la partie", back=back_dest)
+        scroll, box = ui.make_scroll(spacing=dp(10))
+        intro = Card(padding=[dp(14), dp(12)], spacing=dp(6), fill=ui.THEME["accent_soft"],
+                     radius=dp(16))
+        intro.add_widget(eyebrow("PRINCIPE", ui.THEME["accent"]))
+        intro.add_widget(make_paragraph(
+            "Le téléphone est le meneur automatique : il appelle les rôles dans l'ordre, "
+            "gère les minuteurs, annonce les morts, distribue les rôles en secret et "
+            "calcule les points. Les joueurs n'ont qu'à suivre l'écran.",
+            size=13.5))
+        box.add_widget(intro)
+        for index, step in enumerate(tutorial.STEPS, 1):
+            card = Card(padding=[dp(14), dp(12)], spacing=dp(4))
+            head = BoxLayout(size_hint_y=None, height=dp(24), spacing=dp(8))
+            head.add_widget(make_label(f"{index}/{tutorial.count()}", 11.5, dp(24), bold=True,
+                                       color=ui.THEME["accent"], width=dp(32), halign="left"))
+            head.add_widget(make_label(step["title"], 15, dp(24), bold=True, halign="left"))
+            card.add_widget(head)
+            card.add_widget(make_paragraph(step["text"], size=13.5))
+            box.add_widget(card)
+        root.add_widget(scroll)
+        root.add_widget(soft_button("Fermer le tutoriel", lambda: self.back(back_dest),
+                                    "neutral", dp(44), 14.5))
+        self.add_widget(root)
+
+
 class PauseScreen(BaseScreen):
     title = "Partie en pause"
 
@@ -3208,6 +3577,12 @@ class PauseScreen(BaseScreen):
         box.add_widget(card)
         box.add_widget(make_button("Reprendre la partie", self.resume, ui.THEME["green"], dp(54)))
         box.add_widget(soft_button("Aide-mémoire des règles", show_rules_dialog, "accent", dp(46), 14.5))
+
+        def open_tutorial():
+            self.manager.tutorial_return = "pause"
+            self.manager.current = "tutorial"
+
+        box.add_widget(soft_button("Tutoriel du meneur", open_tutorial, "accent", dp(46), 14.5))
         game = getattr(self.manager, "game", None)
         if game and getattr(game, "undo_stack", None):
             box.add_widget(soft_button("Annuler la dernière action", self.undo, "neutral", dp(46), 14.5))
@@ -3242,15 +3617,10 @@ class LGManager(ScreenManager):
         self.pending_night_role = None
         self.pending_composition = None
         self.active_group_id = None
-        screens = [("home", HomeScreen), ("setup", SetupScreen), ("names", NamesScreen),
-                   ("groups", GroupsScreen), ("roles", RolesScreen), ("reveal", RevealScreen),
-                   ("lovers", LoversScreen), ("night", NightScreen),
-                   ("transition", NightTransitionScreen), ("hunter", HunterScreen),
-                   ("day", DayScreen), ("victory", VictoryScreen), ("stats", StatsScreen),
-                   ("players", PlayersScreen), ("history", HistoryScreen),
-                   ("settings", SettingsScreen), ("pause", PauseScreen)]
-        for name, cls in screens:
-            self.add_widget(cls(name=name))
+        self.soiree = None
+        self.pending_soiree = False
+        self.tutorial_return = "home"
+        # Audio et narration prêts avant le premier écran (l'accueil lance la musique).
         self.audio = AudioManager()
         self.narrator = Narrator()
         self.player_names = []
@@ -3261,6 +3631,16 @@ class LGManager(ScreenManager):
         self.night_intro_pending = False
         self.hunter_return = "day"
         self.transition_callback = None
+        screens = [("home", HomeScreen), ("setup", SetupScreen), ("names", NamesScreen),
+                   ("groups", GroupsScreen), ("roles", RolesScreen), ("reveal", RevealScreen),
+                   ("lovers", LoversScreen), ("night", NightScreen),
+                   ("transition", NightTransitionScreen), ("hunter", HunterScreen),
+                   ("day", DayScreen), ("victory", VictoryScreen), ("stats", StatsScreen),
+                   ("players", PlayersScreen), ("history", HistoryScreen),
+                   ("settings", SettingsScreen), ("pause", PauseScreen),
+                   ("tutorial", TutorialScreen)]
+        for name, cls in screens:
+            self.add_widget(cls(name=name))
 
     def show_screen(self, name):
         """Affiche un écran et le reconstruit s'il est déjà affiché."""
@@ -3268,6 +3648,85 @@ class LGManager(ScreenManager):
             Clock.schedule_once(lambda *_: self.get_screen(name).on_pre_enter(), 0)
         else:
             self.current = name
+
+    def save_game(self, *args, **kwargs):
+        """Sauvegarde la partie en cours, avec la soirée éventuelle."""
+        kwargs["soiree"] = getattr(self, "soiree", None)
+        return save_current_game(*args, **kwargs)
+
+    def save_soiree_state(self):
+        if getattr(self, "soiree", None):
+            profiles.set_setting("active_soiree", dict(self.soiree))
+
+    def begin_soiree_from_players(self):
+        if not getattr(self, "pending_soiree", False):
+            return
+        self.soiree = profiles.create_soiree()
+        self.soiree.update({"player_names": list(self.player_names),
+                            "player_ids": list(self.player_ids),
+                            "group_id": self.active_group_id, "composition": None})
+        self.pending_soiree = False
+        self.save_soiree_state()
+        self.audio.sfx("soiree")
+
+    def resume_soiree(self):
+        active = profiles.get_setting("active_soiree", None)
+        if not isinstance(active, dict) or not active.get("id"):
+            self.soiree = None
+            return self.alert("Aucune soirée en cours.")
+        self.soiree = dict(active)
+        self.pending_soiree = False
+        self.current = "setup"
+
+    def record_soiree_match(self, match_id, game=None):
+        if not self.soiree or not match_id:
+            return False
+        round_no = int(self.soiree.get("round", 1))
+        if not profiles.link_soiree_match(self.soiree.get("id"), match_id, round_no):
+            return False
+        self.soiree["round"] = round_no + 1
+        self.save_soiree_state()
+        return True
+
+    def show_soiree_standings(self, name, rows):
+        dialog = ui.Dialog(f"Classement final · {name}", size_hint=(0.92, None),
+                           height=min(dp(480), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        if not rows:
+            box.add_widget(make_label("Aucune partie enregistrée.", 14, dp(40),
+                                      color=ui.THEME["muted"]))
+        for index, row in enumerate(rows, 1):
+            line = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(8))
+            line.add_widget(make_label(f"{index}.", 14, dp(38), bold=True,
+                                       color=(ui.THEME["accent"] if index <= 3 else ui.THEME["text"]),
+                                       width=dp(26), halign="left"))
+            line.add_widget(make_label(row["name"], 14.5, dp(38), bold=index <= 3, halign="left"))
+            line.add_widget(make_label(
+                f"{int(row.get('points') or 0)} pts · {int(row.get('wins') or 0)}/{int(row.get('games') or 0)}",
+                12.5, dp(38), color=ui.THEME["muted"], halign="right", width=dp(120)))
+            box.add_widget(line)
+            box.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+        dialog.body.add_widget(scroll)
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
+        dialog.open()
+
+    def prepare_replay(self, data):
+        """Relance une composition archivée (historique)."""
+        self.player_names = list(data.get("names") or [])
+        self.player_ids = list(data.get("ids") or [])
+        composition = data.get("composition") or {}
+        self.pending_composition = dict(composition) if composition else None
+        self.active_group_id = data.get("group_id")
+        self.pending_cupid_selection = []
+        self.pending_flute_selection = []
+        self.pending_night_role = None
+        self.pending_soiree = False
+        self.soiree = None
+        self.morning_deaths = []
+        self.night_intro_pending = False
+        self.game = None
+        self.current = "roles"
 
     def load_group(self, group, destination="roles"):
         """Charge un groupe : joueurs, composition enregistrée et groupe actif."""
@@ -3350,8 +3809,7 @@ class LGManager(ScreenManager):
         elif self.game.winner:
             # Un rôle peut faire gagner la partie en pleine nuit
             # (Ange empoisonné, Loup-Garou Blanc dernier survivant).
-            self.audio.stop_music()
-            self.audio.sfx("victory")
+            self.audio.play_victory()
             self.current = "victory"
         else:
             self.show_screen("night")
@@ -3371,6 +3829,8 @@ class LoupGarouApp(App):
         profiles.configure(db_path)
         ui.set_dark_mode(bool(profiles.get_setting("dark_mode", False)))
         ui.set_text_scale(profiles.get_setting("text_scale", 1.0))
+        ui.set_dyslexic_font(bool(profiles.get_setting("dyslexic_font", False)))
+        ui.set_high_contrast(bool(profiles.get_setting("high_contrast", False)))
         Window.clearcolor = ui.THEME["bg"]
         try:
             # 'pan' laisse le système déplacer la fenêtre au-dessus du clavier.

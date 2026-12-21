@@ -52,9 +52,11 @@ def save_group(name, players, composition=None):
 def delete_group(name):
     _write(GROUPS_FILE, [g for g in load_groups() if g.get("name") != name])
 
-def save_current_game(game, reveal_index=None, stage=None, lover_index=None, night_state=None):
+def save_current_game(game, reveal_index=None, stage=None, lover_index=None, night_state=None, soiree=None):
     previous = _read(GAME_FILE, {}) or {}
     data = game.to_dict()
+    if soiree:
+        data["_soiree"] = dict(soiree)
     if night_state is None and isinstance(previous, dict) and "_night_state" in previous:
         data["_night_state"] = previous["_night_state"]
     elif night_state is not None:

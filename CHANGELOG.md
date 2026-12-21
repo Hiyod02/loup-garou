@@ -1,8 +1,34 @@
 # Journal des versions
 
-Version officielle du jeu : 1.0.0.8. Un correctif, un équilibrage, une
+Version officielle du jeu : 1.0.0.9. Un correctif, un équilibrage, une
 simulation ou une fonctionnalité en cours de développement ne change pas ce
 numéro de version.
+
+## 1.0.0.9
+
+### Le téléphone meneur automatique, encore plus complet
+- Mode soirée : enchaîne plusieurs parties avec les mêmes joueurs, cumule
+  les points par partie et affiche le classement général final. La soirée
+  en cours se reprend depuis l'accueil.
+- Historique rejouable : chaque partie archivée garde la date, la soirée
+  éventuelle et sa composition ; le bouton « Rejouer cette composition »
+  relance les mêmes joueurs avec les mêmes rôles. Les anciennes archives
+  restent lisibles.
+- Classement des joueurs enrichi : rôle préféré (filtré par groupe), nombre
+  de parties et réussite.
+- Tutoriel du meneur : 8 étapes courtes, conseils non bloquants au premier
+  passage sur chaque écran, écran dédié et réinitialisation dans Paramètres.
+- Accessibilité : police OpenDyslexic optionnelle, contraste renforcé
+  (clair et sombre) et symboles de camp (V), (L), (S), (C), (A) en plus
+  des couleurs.
+- Audio : 6 ambiances de nuit, 4 de jour, 2 de soirée et 4 musiques de
+  victoire ; en mode automatique, les morceaux tournent d'une partie à
+  l'autre. 16 effets sonores dédiés aux rôles et aux moments clés
+  (réveil, endormissement, loup, chouette, potion, tir, flûte, aube,
+  minuteur, temps écoulé, fanfare...).
+- Narration : chaque rôle entend une consigne courte en plus de son appel.
+- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.9
+  (`android.numeric_version = 102410009`). Aucun rôle ni barème modifié.
 
 ## 1.0.0.8
 

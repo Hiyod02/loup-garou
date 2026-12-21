@@ -543,14 +543,14 @@ class ClavierAndroidTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ANDROID KEYBOARD ALL OK", result.stdout)
 
-    def test_version_1_0_0_8(self):
+    def test_version_1_0_0_9(self):
         with open(os.path.join(ROOT, "buildozer.spec"), encoding="utf-8") as handle:
             spec = handle.read()
-        self.assertIn("version = 1.0.0.8", spec)
-        self.assertIn("android.numeric_version = 102410008", spec)
+        self.assertIn("version = 1.0.0.9", spec)
+        self.assertIn("android.numeric_version = 102410009", spec)
         with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
             main = handle.read()
-        self.assertIn("Version 1.0.0.8", main)
+        self.assertIn("Version 1.0.0.9", main)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ fenêtres de dialogue. Le thème clair et le thème sombre partagent les mêmes
 composants ; seul le jeu de couleurs change.
 """
 import math
+import os
 
 from kivy.app import App
 from kivy.metrics import dp, sp, Metrics
@@ -27,6 +28,8 @@ import platform_tools
 # Thème
 # ---------------------------------------------------------------------------
 DARK_MODE = False
+HIGH_CONTRAST = False
+DYSLEXIC_FONT = False
 TEXT_SCALE = 1.0
 TEXT_SIZES = ((0.9, "Petit"), (1.0, "Normal"), (1.15, "Grand"))
 THEME = {}
@@ -67,6 +70,40 @@ _DARK_THEME = {
     "gold": (0.906, 0.737, 0.400, 1),
 }
 
+_HIGH_CONTRAST_LIGHT = {
+    "bg": (1.0, 1.0, 1.0, 1),
+    "surface": (1.0, 1.0, 1.0, 1),
+    "surface_alt": (0.93, 0.93, 0.93, 1),
+    "border": (0.10, 0.10, 0.10, 1),
+    "text": (0.0, 0.0, 0.0, 1),
+    "muted": (0.18, 0.18, 0.18, 1),
+    "accent": (0.0, 0.16, 0.55, 1),
+    "accent_soft": (0.84, 0.90, 1.0, 1),
+    "soft": (0.87, 0.87, 0.87, 1),
+    "green": (0.0, 0.34, 0.15, 1),
+    "green_soft": (0.83, 1.0, 0.87, 1),
+    "red": (0.62, 0.0, 0.0, 1),
+    "red_soft": (1.0, 0.85, 0.85, 1),
+    "gold": (0.52, 0.32, 0.0, 1),
+}
+
+_HIGH_CONTRAST_DARK = {
+    "bg": (0.0, 0.0, 0.0, 1),
+    "surface": (0.04, 0.04, 0.04, 1),
+    "surface_alt": (0.13, 0.13, 0.13, 1),
+    "border": (0.85, 0.85, 0.85, 1),
+    "text": (1.0, 1.0, 1.0, 1),
+    "muted": (0.86, 0.86, 0.86, 1),
+    "accent": (1.0, 0.86, 0.12, 1),
+    "accent_soft": (0.20, 0.18, 0.05, 1),
+    "soft": (0.18, 0.18, 0.18, 1),
+    "green": (0.30, 0.95, 0.48, 1),
+    "green_soft": (0.05, 0.20, 0.08, 1),
+    "red": (1.0, 0.38, 0.38, 1),
+    "red_soft": (0.25, 0.05, 0.05, 1),
+    "gold": (1.0, 0.86, 0.20, 1),
+}
+
 WHITE = (1, 1, 1, 1)
 INK = (0.078, 0.110, 0.161, 1)
 
@@ -76,6 +113,8 @@ def apply_theme():
     global BG, TEXT
     THEME.clear()
     THEME.update(_DARK_THEME if DARK_MODE else _LIGHT_THEME)
+    if HIGH_CONTRAST:
+        THEME.update(_HIGH_CONTRAST_DARK if DARK_MODE else _HIGH_CONTRAST_LIGHT)
     BG = THEME["bg"]
     TEXT = THEME["text"]
 
@@ -84,6 +123,41 @@ def set_dark_mode(value):
     global DARK_MODE
     DARK_MODE = bool(value)
     apply_theme()
+
+
+def set_high_contrast(value):
+    """Active ou coupe le contraste renforcé (texte et bordures plus nets)."""
+    global HIGH_CONTRAST
+    HIGH_CONTRAST = bool(value)
+    apply_theme()
+
+
+def set_dyslexic_font(value):
+    """Remplace la police par OpenDyslexic, ou remet la police Kivy par défaut."""
+    global DYSLEXIC_FONT
+    DYSLEXIC_FONT = bool(value)
+    try:
+        from kivy.core.text import LabelBase
+        if DYSLEXIC_FONT:
+            folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "fonts")
+            regular = os.path.join(folder, "OpenDyslexic-Regular.otf")
+            bold = os.path.join(folder, "OpenDyslexic-Bold.otf")
+            if not (os.path.isfile(regular) and os.path.isfile(bold)):
+                DYSLEXIC_FONT = False
+                return
+            LabelBase.register(name="Roboto", fn_regular=regular, fn_italic=regular,
+                               fn_bold=bold, fn_bolditalic=bold)
+        else:
+            import kivy
+            fonts = os.path.join(os.path.dirname(kivy.__file__), "data", "fonts")
+            LabelBase.register(
+                name="Roboto",
+                fn_regular=os.path.join(fonts, "Roboto-Regular.ttf"),
+                fn_italic=os.path.join(fonts, "Roboto-Italic.ttf"),
+                fn_bold=os.path.join(fonts, "Roboto-Bold.ttf"),
+                fn_bolditalic=os.path.join(fonts, "Roboto-BoldItalic.ttf"))
+    except Exception:
+        pass
 
 
 def set_text_scale(value):

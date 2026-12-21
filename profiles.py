@@ -31,7 +31,12 @@ def configure(path=None):
         DB_PATH = os.path.join(data_dir, 'profiles.sqlite3')
 
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    _ensure_schema()
+    _recalculate_points()
 
+
+def _ensure_schema():
+    """Crée les tables manquantes (y compris dans une sauvegarde restaurée)."""
     with connect() as c:
         c.executescript('''
         CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT DEFAULT 'initial', color TEXT DEFAULT '#355D82', created_at TEXT NOT NULL);
@@ -41,8 +46,9 @@ def configure(path=None):
         CREATE TABLE IF NOT EXISTS match_players(match_id TEXT NOT NULL, player_id TEXT NOT NULL, role TEXT, won INTEGER NOT NULL, points INTEGER NOT NULL, details TEXT, PRIMARY KEY(match_id,player_id), FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE, FOREIGN KEY(player_id) REFERENCES players(id));
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS group_compositions(group_id TEXT PRIMARY KEY, composition TEXT NOT NULL, FOREIGN KEY(group_id) REFERENCES groups(id) ON DELETE CASCADE);
+        CREATE TABLE IF NOT EXISTS soirees(id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS soiree_matches(soiree_id TEXT NOT NULL, match_id TEXT NOT NULL, round INTEGER NOT NULL, PRIMARY KEY(soiree_id, match_id), FOREIGN KEY(soiree_id) REFERENCES soirees(id) ON DELETE CASCADE, FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE);
         ''')
-    _recalculate_points()
 
 _POINTS_UPDATED = False
 
@@ -206,7 +212,9 @@ def reset_group_stats(gid):
     with connect() as c: c.execute('DELETE FROM matches WHERE group_id=?',(gid,))
 
 def reset_all_stats():
-    with connect() as c: c.execute('DELETE FROM matches')
+    with connect() as c:
+        c.execute('DELETE FROM matches')
+        c.execute("DELETE FROM settings WHERE key='active_soiree'")
 
 def player_stats(pid):
     with connect() as c:
@@ -218,7 +226,93 @@ def player_stats(pid):
         else: streak=0
     roles={}
     for r in rows: roles[r['role'] or 'Inconnu']=roles.get(r['role'] or 'Inconnu',0)+1
-    return {'games':games,'wins':wins,'losses':games-wins,'win_rate':round(100*wins/games,1) if games else 0,'points':points,'best_streak':best,'roles':roles,'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
+    favorite=sorted(roles.items(), key=lambda item: (-item[1], item[0]))[0][0] if roles else ''
+    return {'games':games,'wins':wins,'losses':games-wins,'win_rate':round(100*wins/games,1) if games else 0,'points':points,'best_streak':best,'roles':roles,'favorite_role':favorite,'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
+
+
+def favorite_role(pid, group_id=None):
+    """Rôle le plus joué par un joueur, pour tous les groupes ou un seul."""
+    query="""SELECT mp.role AS role FROM match_players mp JOIN matches m ON m.id=mp.match_id
+             WHERE mp.player_id=? AND mp.role IS NOT NULL AND mp.role<>''"""
+    args=[pid]
+    if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    query+=' GROUP BY mp.role ORDER BY COUNT(*) DESC, mp.role COLLATE NOCASE LIMIT 1'
+    with connect() as c: row=c.execute(query,args).fetchone()
+    return row['role'] if row else ''
+
+
+def create_soiree(name=None):
+    """Crée une soirée (suite de parties) et renvoie son identifiant."""
+    sid=str(uuid.uuid4())
+    clean=(name or '').strip() or 'Soirée du ' + datetime.now().strftime('%d/%m/%Y')
+    with connect() as c: c.execute('INSERT INTO soirees VALUES(?,?,?)',(sid,clean,datetime.now().isoformat(timespec='seconds')))
+    return {'id':sid,'name':clean,'round':1}
+
+
+def link_soiree_match(soiree_id, match_id, round_number):
+    """Rattache une partie terminée à une soirée avec son numéro de manche."""
+    if not soiree_id or not match_id: return False
+    with connect() as c:
+        row=c.execute('SELECT id FROM soirees WHERE id=?',(soiree_id,)).fetchone()
+        if not row: return False
+        c.execute('INSERT OR REPLACE INTO soiree_matches VALUES(?,?,?)',(soiree_id,match_id,int(round_number)))
+    return True
+
+
+def soiree_leaderboard(soiree_id):
+    """Classement cumulé d'une soirée, trié par points puis victoires."""
+    with connect() as c:
+        rows=list(c.execute('''SELECT p.id, p.name, COALESCE(SUM(mp.points),0) AS points,
+            COUNT(mp.match_id) AS games, COALESCE(SUM(mp.won),0) AS wins
+            FROM soiree_matches sm JOIN matches m ON m.id=sm.match_id
+            JOIN match_players mp ON mp.match_id=m.id JOIN players p ON p.id=mp.player_id
+            WHERE sm.soiree_id=? GROUP BY p.id
+            ORDER BY points DESC, wins DESC, p.name COLLATE NOCASE''',(soiree_id,)))
+    return [dict(r) for r in rows]
+
+
+def soiree_info(soiree_id):
+    with connect() as c:
+        row=c.execute('''SELECT s.*, (SELECT COUNT(*) FROM soiree_matches sm WHERE sm.soiree_id=s.id) AS matches
+                         FROM soirees s WHERE s.id=?''',(soiree_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def match_replay_data(item):
+    """Prépare joueurs et composition pour rejouer une partie archivée."""
+    details=item.get('details') if isinstance(item.get('details'),dict) else {}
+    source=details.get('players') or []
+    fallback=item.get('players') or []
+    existing={p['name'].casefold():p['id'] for p in players()}
+    valid_ids={p['id'] for p in players()}
+    names,ids,seen=[],[],set()
+    for p in list(source)+list(fallback):
+        if not isinstance(p,dict): continue
+        name=str(p.get('pseudo') or p.get('name') or '').strip()
+        if not name or name.casefold() in seen: continue
+        seen.add(name.casefold())
+        pid=p.get('id')
+        if pid not in valid_ids:
+            pid=existing.get(name.casefold()) or add_player(name)
+            existing[name.casefold()]=pid; valid_ids.add(pid)
+        names.append(name); ids.append(pid)
+    composition=details.get('role_counts')
+    if isinstance(composition,dict) and composition:
+        composition={str(k):int(v) for k,v in composition.items()}
+    else:
+        counts={}
+        for p in source or fallback:
+            if not isinstance(p,dict): continue
+            role=p.get('initial_role') or p.get('role')
+            if role: counts[role]=counts.get(role,0)+1
+        if counts.get('Voleur'):
+            # Ancienne archive : les deux cartes centrales n'étaient pas gardées.
+            wolves=('Loup-Garou','Grand Méchant Loup','Infect Père des Loups','Loup-Garou Blanc')
+            counts['Villageois']=counts.get('Villageois',0)+1
+            extra='Villageois' if any(r in counts for r in wolves) else 'Loup-Garou'
+            counts[extra]=counts.get(extra,0)+1
+        composition=counts
+    return {'names':names,'ids':ids,'composition':composition,'group_id':item.get('group_id')}
 
 def group_leaderboard(gid):
     with connect() as c:
@@ -279,8 +373,9 @@ def restore_backup(source):
     target=sqlite3.connect(DB_PATH); src=sqlite3.connect(source)
     try: src.backup(target)
     finally: src.close(); target.close()
-    # Une sauvegarde restaurée peut contenir d'anciens points : on les
-    # recalcule tout de suite avec le barème actuel.
+    # Une ancienne sauvegarde n'a pas les nouvelles tables : on les ajoute,
+    # puis on recalcule les points avec le barème actuel.
+    _ensure_schema()
     _POINTS_UPDATED = False
     _recalculate_points()
 
