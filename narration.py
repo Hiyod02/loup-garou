@@ -9,6 +9,7 @@ Réglages de voix (profiles.py) :
 L'ancienne clé voice_volume reste lue si narrator_volume est absente.
 """
 import profiles
+import soiree_badges
 from kivy.utils import platform
 
 ROLE_WAKE = {
@@ -342,6 +343,10 @@ class Narrator:
 
     def hunter_done(self):
         return self.say("Le pouvoir du chasseur a été utilisé.")
+
+    def soiree_summary(self, name, rows, badges):
+        """Annonce le classement final et les titres de la soirée."""
+        return self.say(soiree_badges.announcement_text(name, rows, badges))
 
     def announce_winner(self, winner):
         phrases = {

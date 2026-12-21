@@ -1,5 +1,6 @@
-"""Tests des fonctions 1.0.0.9 : mode soirée, historique rejouable, tutoriel,
-audio (découverte des musiques et sons), accessibilité et version.
+"""Tests des fonctions 1.0.0.9 et 1.0.0.10 : mode soirée, historique rejouable,
+tutoriel, audio (découverte des musiques et sons), accessibilité, bilan de
+soirée avec badges et version.
 
 Lancement : python3 -m unittest discover -s tests
 """
@@ -15,6 +16,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import profiles  # noqa: E402
+import soiree_badges  # noqa: E402
 import tutorial  # noqa: E402
 
 
@@ -76,6 +78,82 @@ class ModeSoireeTest(BaseProfilesTest):
         profiles.create_soiree("Autre")
         profiles.restore_backup(backup)
         self.assertEqual(profiles.soiree_info(soiree["id"])["matches"], 1)
+
+
+class BilanSoireeTest(BaseProfilesTest):
+    def _match(self, soiree, round_no, winner, players, journal, deaths):
+        rows = [{"id": pid, "role": role, "won": won, "points": points}
+                for pid, name, role, alive, won, points in players]
+        details = {
+            "players": [{"id": pid, "pseudo": name, "role": role,
+                         "initial_role": role, "alive": alive}
+                        for pid, name, role, alive, won, points in players],
+            "deaths": deaths, "journal": journal,
+        }
+        mid = profiles.save_match(None, winner, rows, details)
+        self.assertTrue(profiles.link_soiree_match(soiree["id"], mid, round_no))
+        return mid
+
+    def test_titres_survivant_detective_loup_discret(self):
+        ids = {name: profiles.add_player(name)
+               for name in ("Alice", "Bob", "Chloé", "David")}
+        soiree = profiles.create_soiree("Soirée des titres")
+        self._match(soiree, 1, "Village", [
+            (ids["Alice"], "Alice", "Voyante", True, True, 5),
+            (ids["Bob"], "Bob", "Loup-Garou", False, False, -1),
+            (ids["Chloé"], "Chloé", "Villageois", True, True, 6),
+            (ids["David"], "David", "Villageois", True, True, 6),
+        ], journal=[{"night": 1, "action": "Voyante", "target": "Bob",
+                     "result": "Loup-Garou"},
+                    {"night": 1, "action": "Vote", "target": "Bob"}],
+           deaths=["Bob"])
+        self._match(soiree, 2, "Loups-Garous", [
+            (ids["Alice"], "Alice", "Voyante", False, False, -1),
+            (ids["Bob"], "Bob", "Loup-Garou", True, True, 3),
+            (ids["Chloé"], "Chloé", "Villageois", False, False, -1),
+            (ids["David"], "David", "Loup-Garou", True, True, 3),
+        ], journal=[{"night": 1, "action": "Voyante", "target": "David",
+                     "result": "Loup-Garou"},
+                    {"night": 2, "action": "Voyante", "target": "Chloé",
+                     "result": "Villageois"}],
+           deaths=["Alice", "Chloé"])
+        matches = profiles.soiree_match_details(soiree["id"])
+        self.assertEqual([m["round"] for m in matches], [1, 2])
+        self.assertEqual(matches[0]["details"]["players"][0]["pseudo"], "Alice")
+        badges = {b["key"]: b for b in soiree_badges.compute_badges(matches)}
+        self.assertEqual(badges["survivant"]["player_name"], "David")
+        self.assertIn("2 parties sur 2", badges["survivant"]["detail"])
+        self.assertEqual(badges["detective"]["player_name"], "Alice")
+        self.assertIn("2 loups démasqués", badges["detective"]["detail"])
+        self.assertEqual(badges["loup_discret"]["player_name"], "Bob")
+        self.assertIn("1 partie sur 2", badges["loup_discret"]["detail"])
+        rows = profiles.soiree_leaderboard(soiree["id"])
+        spoken = soiree_badges.announcement_text(soiree["name"], rows,
+                                                 list(badges.values()))
+        self.assertIn("remporte le classement", spoken)
+        self.assertIn("Survivant", spoken)
+        self.assertIn("Meilleur détective", spoken)
+        self.assertIn("Loup le plus discret", spoken)
+        self.assertIn("David", spoken)
+        shared = soiree_badges.share_text(soiree["name"], rows, list(badges.values()))
+        self.assertIn("Classement :", shared)
+        self.assertIn("Titres :", shared)
+
+    def test_detective_sans_enquete_et_archive_ancienne(self):
+        ids = {name: profiles.add_player(name) for name in ("Alice", "Bob")}
+        soiree = profiles.create_soiree("Ancienne soirée")
+        rows = [{"id": ids["Alice"], "role": "Villageois", "won": True, "points": 6},
+                {"id": ids["Bob"], "role": "Loup-Garou", "won": False, "points": -1}]
+        mid = profiles.save_match(None, "Village", rows, {})
+        profiles.link_soiree_match(soiree["id"], mid, 1)
+        badges = {b["key"]: b for b in
+                  soiree_badges.compute_badges(profiles.soiree_match_details(soiree["id"]))}
+        self.assertEqual(badges["detective"]["player_name"], "Alice")
+        self.assertIn("victoire", badges["detective"]["detail"])
+        self.assertEqual(badges["loup_discret"]["player_name"], "Bob")
+        self.assertEqual(soiree_badges.compute_badges([]), [])
+        self.assertIn("Aucune partie enregistrée",
+                      soiree_badges.announcement_text("Vide", [], []))
 
 
 class HistoriqueRejouableTest(BaseProfilesTest):
@@ -229,20 +307,24 @@ class AccessibiliteEtVersionTest(unittest.TestCase):
                        "Partie suivante (soirée)", "Terminer la soirée",
                        "Rôle préféré :", "CONSEIL DU MENEUR", "Tutoriel du meneur",
                        "Police lisible (dyslexie)", "Contraste renforcé",
-                       "camp_label", "play_victory", "role_sfx"):
+                       "camp_label", "play_victory", "role_sfx",
+                       "Bilan de la soirée", "Classement final", "Titres de la soirée",
+                       "Partager le bilan", "soiree_summary", "show_soiree_summary"):
             self.assertIn(marker, main, marker)
 
     def test_narration_consignes(self):
         narration = self._read("narration.py")
         self.assertIn("ROLE_PROMPTS", narration)
         self.assertIn("ROLE_PROMPTS.get(role)", narration)
+        self.assertIn("def soiree_summary", narration)
+        self.assertIn("announcement_text", narration)
 
-    def test_version_1_0_0_9(self):
+    def test_version_1_0_0_10(self):
         spec = self._read("buildozer.spec")
-        self.assertIn("version = 1.0.0.9", spec)
-        self.assertIn("android.numeric_version = 102410009", spec)
+        self.assertIn("version = 1.0.0.10", spec)
+        self.assertIn("android.numeric_version = 102410010", spec)
         self.assertIn("otf", spec.split("source.include_exts", 1)[1].splitlines()[0])
-        self.assertIn("Version 1.0.0.9", self._read("main.py"))
+        self.assertIn("Version 1.0.0.10", self._read("main.py"))
 
 
 if __name__ == "__main__":

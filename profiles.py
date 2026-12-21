@@ -277,6 +277,31 @@ def soiree_info(soiree_id):
                          FROM soirees s WHERE s.id=?''',(soiree_id,)).fetchone()
     return dict(row) if row else None
 
+def soiree_match_details(soiree_id):
+    """Parties archivées d'une soirée, dans l'ordre, avec détails et joueurs."""
+    if not soiree_id:
+        return []
+    with connect() as c:
+        rows=list(c.execute('''SELECT sm.round AS round, m.id AS id, m.winner AS winner,
+                                      m.date AS date, m.details AS details
+                               FROM soiree_matches sm JOIN matches m ON m.id=sm.match_id
+                               WHERE sm.soiree_id=? ORDER BY sm.round, m.date''',(soiree_id,)))
+        result=[]
+        for row in rows:
+            item=dict(row)
+            try:
+                details=json.loads(item.get('details') or '{}')
+            except Exception:
+                details={}
+            item['details']=details if isinstance(details,dict) else {}
+            item['players']=[dict(x) for x in c.execute('''SELECT mp.player_id AS id, p.name AS name,
+                                                                  mp.role AS role, mp.won AS won,
+                                                                  mp.points AS points
+                                                           FROM match_players mp LEFT JOIN players p ON p.id=mp.player_id
+                                                           WHERE mp.match_id=?''',(item['id'],))]
+            result.append(item)
+        return result
+
 
 def match_replay_data(item):
     """Prépare joueurs et composition pour rejouer une partie archivée."""

@@ -1,8 +1,22 @@
 # Journal des versions
 
-Version officielle du jeu : 1.0.0.9. Un correctif, un équilibrage, une
+Version officielle du jeu : 1.0.0.10. Un correctif, un équilibrage, une
 simulation ou une fonctionnalité en cours de développement ne change pas ce
 numéro de version.
+
+## 1.0.0.10
+
+### Bilan de soirée avec badges
+- À la fin d'une soirée, le téléphone annonce à voix haute le classement
+  final, puis décerne trois titres : Survivant (le plus de parties terminées
+  en vie), Meilleur détective (loups démasqués grâce à la Voyante et au
+  Renard) et Loup le plus discret (le loup resté le plus souvent en vie).
+- Un écran « Bilan de la soirée » affiche le vainqueur, le classement complet
+  et les titres, avec un bouton « Partager le bilan ».
+- Les titres sont calculés uniquement à partir des parties archivées de la
+  soirée. Aucun rôle ni barème modifié.
+- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.10
+  (`android.numeric_version = 102410010`).
 
 ## 1.0.0.9
 

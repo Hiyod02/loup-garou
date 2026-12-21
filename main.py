@@ -42,6 +42,7 @@ from audio import AudioManager
 import android_keyboard
 import profiles
 import platform_tools
+import soiree_badges
 import tutorial
 import ui
 from ui import (THEME, make_label, make_paragraph, make_button, soft_button, eyebrow,
@@ -633,7 +634,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
         box.add_widget(MenuItem("Tutoriel du meneur", "Le téléphone mène la partie, étape par étape",
                                 lambda: self.go("tutorial"), color=(0.26, 0.36, 0.58, 1)))
-        box.add_widget(make_label("Version 1.0.0.9", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.10", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 
@@ -2609,16 +2610,17 @@ class VictoryScreen(BaseScreen):
             sid = soiree.get("id")
             name = soiree.get("name", "Soirée")
             self.manager.get_screen("day").finish()
-            try:
-                rows = profiles.soiree_leaderboard(sid)
-            except Exception:
-                rows = []
             profiles.set_setting("active_soiree", None)
             self.manager.soiree = None
-            self.manager.show_soiree_standings(name, rows)
+            try:
+                rows = profiles.soiree_leaderboard(sid)
+                badges = soiree_badges.compute_badges(profiles.soiree_match_details(sid))
+            except Exception:
+                rows, badges = [], []
+            self.manager.show_soiree_summary(name, rows, badges)
 
         ui.show_confirm("Terminer la soirée",
-                        "Afficher le classement final et revenir à l'accueil ?",
+                        "Afficher le classement final et les titres de la soirée ?",
                         confirm, confirm_text="Terminer la soirée", danger=False)
 
     def undo(self):
@@ -2626,6 +2628,107 @@ class VictoryScreen(BaseScreen):
 
     def finish(self):
         self.manager.get_screen("day").finish()
+
+
+class SoireeSummaryScreen(BaseScreen):
+    title = "Bilan de la soirée"
+
+    def on_pre_enter(self, *_):
+        self.clear_widgets()
+        data = getattr(self.manager, "soiree_summary", None) or {}
+        name = data.get("name") or "Soirée"
+        rows = list(data.get("rows") or [])
+        badges = list(data.get("badges") or [])
+        self.manager.audio.play_music("lobby")
+        ui.vibrate(60)
+        root = self.make_root(subtitle=name, back="home")
+        scroll, box = ui.make_scroll(spacing=dp(12))
+
+        hero = Card(padding=[dp(16), dp(14)], spacing=dp(4), fill=ui.THEME["surface_alt"],
+                    radius=dp(18))
+        hero.add_widget(eyebrow("SOIRÉE TERMINÉE", ui.THEME["accent"]))
+        if rows:
+            leader = rows[0]
+            hero.add_widget(make_label(leader.get("name", "?"), 24, dp(34), bold=True,
+                                       halign="left"))
+            points = int(leader.get("points") or 0)
+            hero.add_widget(make_paragraph(
+                f"Vainqueur de la soirée avec {points} point{'s' if points > 1 else ''}.",
+                size=14, color=ui.THEME["muted"]))
+        else:
+            hero.add_widget(make_label("Aucune partie enregistrée", 18, dp(30), bold=True,
+                                       halign="left"))
+        box.add_widget(hero)
+
+        box.add_widget(make_label("Classement final", 17, dp(26), bold=True, halign="left"))
+        table = Card(padding=[dp(14), dp(12)], spacing=dp(6))
+        if not rows:
+            table.add_widget(make_paragraph("Aucune partie enregistrée pour cette soirée.",
+                                            size=13.5, color=ui.THEME["muted"]))
+        for index, row in enumerate(rows, 1):
+            line = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(8))
+            line.add_widget(make_label(f"{index}.", 14.5, dp(34), bold=index <= 3,
+                                       color=(ui.THEME["accent"] if index <= 3
+                                              else ui.THEME["muted"]),
+                                       width=dp(28), halign="left"))
+            name_label = make_label(row.get("name", "?"), 15, dp(34), bold=index <= 3,
+                                    halign="left")
+            name_label.shorten = True
+            name_label.max_lines = 1
+            line.add_widget(name_label)
+            points = int(row.get("points") or 0)
+            wins = int(row.get("wins") or 0)
+            games = int(row.get("games") or 0)
+            line.add_widget(make_label(f"{points} pts · {wins}/{games}", 12.5, dp(34),
+                                       color=ui.THEME["muted"], halign="right",
+                                       width=dp(118)))
+            table.add_widget(line)
+            if index < len(rows):
+                table.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+        box.add_widget(table)
+
+        box.add_widget(make_label("Titres de la soirée", 17, dp(26), bold=True, halign="left"))
+        if not badges:
+            empty = Card(padding=[dp(14), dp(12)], spacing=dp(4))
+            empty.add_widget(make_paragraph("Aucun titre décerné pour cette soirée.",
+                                            size=13.5, color=ui.THEME["muted"]))
+            box.add_widget(empty)
+        for badge in badges:
+            card = Card(padding=[dp(14), dp(12)], spacing=dp(4))
+            card.add_widget(eyebrow(str(badge.get("title", "Titre")).upper(),
+                                    ui.THEME["accent"]))
+            card.add_widget(make_label(badge.get("player_name", ""), 18, dp(28), bold=True,
+                                       halign="left"))
+            card.add_widget(make_paragraph(badge.get("detail", ""), size=14))
+            description = badge.get("description", "")
+            if description:
+                card.add_widget(make_paragraph(description, size=12,
+                                               color=ui.THEME["muted"]))
+            box.add_widget(card)
+
+        root.add_widget(scroll)
+        root.add_widget(make_button("Partager le bilan", self.share, ui.THEME["accent"],
+                                    dp(48), 15))
+        root.add_widget(soft_button("Retour à l'accueil", self.go_home, "neutral",
+                                    dp(44), 14))
+        self.add_widget(root)
+        try:
+            self.manager.narrator.soiree_summary(name, rows, badges)
+        except Exception as exc:
+            print("Annonce du bilan impossible:", exc)
+
+    def share(self):
+        data = getattr(self.manager, "soiree_summary", None) or {}
+        text = soiree_badges.share_text(data.get("name") or "Soirée",
+                                        data.get("rows") or [], data.get("badges") or [])
+        result = platform_tools.share_text("Bilan de la soirée", text)
+        if result == "clipboard":
+            self.manager.alert("Bilan copié dans le presse-papiers.")
+        elif result == "none":
+            self.manager.alert("Partage indisponible sur cet appareil.")
+
+    def go_home(self):
+        self.manager.current = "home"
 
 
 class StatsScreen(BaseScreen):
@@ -3618,6 +3721,7 @@ class LGManager(ScreenManager):
         self.pending_composition = None
         self.active_group_id = None
         self.soiree = None
+        self.soiree_summary = None
         self.pending_soiree = False
         self.tutorial_return = "home"
         # Audio et narration prêts avant le premier écran (l'accueil lance la musique).
@@ -3635,7 +3739,8 @@ class LGManager(ScreenManager):
                    ("groups", GroupsScreen), ("roles", RolesScreen), ("reveal", RevealScreen),
                    ("lovers", LoversScreen), ("night", NightScreen),
                    ("transition", NightTransitionScreen), ("hunter", HunterScreen),
-                   ("day", DayScreen), ("victory", VictoryScreen), ("stats", StatsScreen),
+                   ("day", DayScreen), ("victory", VictoryScreen),
+                   ("soiree_summary", SoireeSummaryScreen), ("stats", StatsScreen),
                    ("players", PlayersScreen), ("history", HistoryScreen),
                    ("settings", SettingsScreen), ("pause", PauseScreen),
                    ("tutorial", TutorialScreen)]
@@ -3688,28 +3793,11 @@ class LGManager(ScreenManager):
         self.save_soiree_state()
         return True
 
-    def show_soiree_standings(self, name, rows):
-        dialog = ui.Dialog(f"Classement final · {name}", size_hint=(0.92, None),
-                           height=min(dp(480), Window.height - dp(30)))
-        scroll, box = ui.make_scroll(spacing=dp(8))
-        scroll.size_hint_y = 1
-        if not rows:
-            box.add_widget(make_label("Aucune partie enregistrée.", 14, dp(40),
-                                      color=ui.THEME["muted"]))
-        for index, row in enumerate(rows, 1):
-            line = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(8))
-            line.add_widget(make_label(f"{index}.", 14, dp(38), bold=True,
-                                       color=(ui.THEME["accent"] if index <= 3 else ui.THEME["text"]),
-                                       width=dp(26), halign="left"))
-            line.add_widget(make_label(row["name"], 14.5, dp(38), bold=index <= 3, halign="left"))
-            line.add_widget(make_label(
-                f"{int(row.get('points') or 0)} pts · {int(row.get('wins') or 0)}/{int(row.get('games') or 0)}",
-                12.5, dp(38), color=ui.THEME["muted"], halign="right", width=dp(120)))
-            box.add_widget(line)
-            box.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
-        dialog.body.add_widget(scroll)
-        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
-        dialog.open()
+    def show_soiree_summary(self, name, rows, badges=None):
+        """Prépare le bilan (classement + titres) et affiche son écran."""
+        self.soiree_summary = {"name": name or "Soirée", "rows": list(rows or []),
+                               "badges": list(badges or [])}
+        self.show_screen("soiree_summary")
 
     def prepare_replay(self, data):
         """Relance une composition archivée (historique)."""
