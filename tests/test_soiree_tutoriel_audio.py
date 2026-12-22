@@ -474,7 +474,14 @@ class AccessibiliteEtVersionTest(unittest.TestCase):
                        "Points moyens", "Série en cours", "Série de défaites",
                        "Victoires par rôle", "Aucune partie jouée pour le moment.",
                        "role_stats", "_summary_text", "best_loss_streak",
-                       "current_streak", "points_avg"):
+                       "current_streak", "points_avg",
+                       "Minuteur de débat", "discussion_seconds", "choose_discussion_dialog",
+                       "Débat ·", "Temps de débat terminé", "_tick_discussion",
+                       "_discussion_finished", "toggle_discussion",
+                       "Rôles de cette partie", "Joueur, rôle ou date",
+                       "match_matches_query", "match_search_blob", "_fill_matches",
+                       "Aucune partie trouvée", "clear_search", "normalize_search",
+                       "Une soirée interrompue retrouve ses joueurs"):
             self.assertIn(marker, main, marker)
 
     def test_boutons_arrondis_sans_fond_rectangulaire(self):

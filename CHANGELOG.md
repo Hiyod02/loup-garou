@@ -50,6 +50,21 @@ numéro de version.
   sans ouvrir la fiche.
 - Numéro de version inchangé : 1.0.0.10.
 
+### Reprise de soirée, aide-mémoire, recherche et minuteur de débat
+- Reprise de soirée : « Continuer la soirée » retrouve les joueurs et la
+  dernière composition enregistrée, puis ouvre directement l'écran de
+  composition, même après la fermeture de l'application.
+- Aide-mémoire des règles : la fenêtre ouverte depuis la pause affiche
+  d'abord les rôles présents dans la partie en cours, avec leur nombre.
+- Historique : une barre de recherche filtre les parties par joueur, rôle,
+  date, vainqueur, groupe ou soirée. Le nombre de parties trouvées s'affiche
+  et le bouton « Effacer » retire le filtre.
+- Minuteur de débat : durée réglable (désactivé, 1, 2, 3 ou 5 min) dans
+  Paramètres → Partie ou avec le bouton « Régler » de l'écran du jour. Le
+  bouton lance un compte à rebours, permet de l'arrêter, puis joue une
+  alerte sonore et vibre à la fin du temps.
+- Numéro de version inchangé : 1.0.0.10.
+
 ## 1.0.0.9
 
 ### Le téléphone meneur automatique, encore plus complet

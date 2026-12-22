@@ -5,6 +5,7 @@ rendu homogène : accueil, préparation, rôles, nuit, jour, victoire, statistiq
 joueurs, historique et paramètres. Les règles du jeu restent dans game.py.
 """
 import os
+import time
 import unicodedata
 from datetime import datetime
 
@@ -1595,6 +1596,26 @@ def show_rules_dialog():
         "Le Chasseur tire quand il meurt. La Petite Fille espionne les Loups-Garous pendant leur tour.",
         size=12, color=ui.THEME["muted"]))
     box.add_widget(order_card)
+    # Rôles réellement en jeu, pour un aide-mémoire pendant la partie.
+    game = None
+    try:
+        app = App.get_running_app()
+        manager = getattr(app, "root", None) if app else None
+        game = getattr(manager, "game", None)
+    except Exception:
+        game = None
+    counts = getattr(game, "role_counts", None) if game else None
+    if isinstance(counts, dict) and any(int(v or 0) > 0 for v in counts.values()):
+        play_card = Card(padding=[dp(14), dp(12)], spacing=dp(4),
+                         fill=ui.THEME["accent_soft"], radius=dp(16))
+        play_card.add_widget(eyebrow("Rôles de cette partie", ui.THEME["accent"]))
+        for role, count in counts.items():
+            count = int(count or 0)
+            if count <= 0:
+                continue
+            play_card.add_widget(make_label(f"{role} ×{count}", 14, dp(24), bold=True,
+                                            halign="left"))
+        box.add_widget(play_card)
     box.add_widget(make_label("Les 19 rôles", 17, dp(26), bold=True, halign="left"))
     for role in BASE_ROLES:
         info = ROLE_INFO.get(role, {})
@@ -2378,6 +2399,62 @@ class HunterScreen(BaseScreen):
         self.on_pre_enter()
 
 
+DISCUSSION_CHOICES = (0, 60, 120, 180, 300)
+
+
+def discussion_seconds_setting():
+    """Durée du minuteur de débat (0 = désactivé)."""
+    try:
+        value = int(profiles.get_setting("discussion_seconds", 120))
+    except (TypeError, ValueError):
+        value = 120
+    return value if value in DISCUSSION_CHOICES else 120
+
+
+def discussion_timer_label(seconds):
+    seconds = int(seconds or 0)
+    if seconds <= 0:
+        return "Désactivé"
+    minutes, rest = divmod(seconds, 60)
+    if rest:
+        return f"{minutes} min {rest:02d} s"
+    return f"{minutes} min"
+
+
+def clock_text(seconds):
+    seconds = max(0, int(seconds))
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def choose_discussion_dialog(on_done=None):
+    """Fenêtre de réglage du minuteur de débat (0 = désactivé)."""
+    current = discussion_seconds_setting()
+    dialog = ui.Dialog("Minuteur de débat", size_hint=(0.92, None),
+                       height=min(dp(430), Window.height - dp(30)))
+    dialog.body.add_widget(make_paragraph(
+        "Temps de discussion avant le vote du village. Le téléphone prévient quand le temps est écoulé.",
+        size=12.5, color=ui.THEME["muted"]))
+    scroll, box = ui.make_scroll(spacing=dp(8))
+    scroll.size_hint_y = 1
+
+    def pick(value):
+        profiles.set_setting("discussion_seconds", int(value))
+        dialog.dismiss()
+        if on_done is not None:
+            on_done()
+
+    for value in DISCUSSION_CHOICES:
+        label = "Désactivé" if value <= 0 else discussion_timer_label(value)
+        button = ChoiceButton(label, accent=ui.THEME["accent"], height=dp(46))
+        button.set_selected(value == current)
+        button.bind(on_release=lambda *_, v=value: pick(v))
+        box.add_widget(button)
+    dialog.body.add_widget(scroll)
+    dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
+    dialog.open()
+    return dialog
+
+
 class DayScreen(BaseScreen):
     title = "Le village se réveille"
 
@@ -2387,6 +2464,8 @@ class DayScreen(BaseScreen):
         self.build_day()
 
     def build_day(self):
+        self._stop_discussion()
+        self.discussion_button = None
         self.clear_widgets()
         g = self.manager.game
         g._action_context = "day"
@@ -2423,6 +2502,7 @@ class DayScreen(BaseScreen):
         root.add_widget(make_label("Vote du village", 17, dp(26), bold=True, halign="left"))
         root.add_widget(make_label("Un seul joueur peut être éliminé.", 13.5, dp(22),
                                    color=ui.THEME["muted"], halign="left"))
+        root.add_widget(self._discussion_row())
         scroll, box = ui.make_scroll(spacing=dp(8))
         scroll.size_hint_y = 1
         for p in g.living:
@@ -2434,10 +2514,95 @@ class DayScreen(BaseScreen):
         self.add_widget(root)
 
     def pause_game(self):
+        self._stop_discussion()
         self.manager.game.paused = True
         self.manager.save_game(self.manager.game, stage="day")
         self.manager.pause_return = "day"
         self.manager.current = "pause"
+
+    def on_leave(self, *_):
+        self._stop_discussion()
+
+    def _discussion_row(self):
+        row = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(8))
+        self.discussion_button = soft_button(self._discussion_text(), self.toggle_discussion,
+                                             "accent", dp(42), 13.5)
+        row.add_widget(self.discussion_button)
+        configure = soft_button("Régler", self.choose_discussion, "neutral", dp(42), 12.5)
+        configure.size_hint_x = None
+        configure.width = dp(76)
+        row.add_widget(configure)
+        return row
+
+    def _discussion_text(self):
+        seconds = discussion_seconds_setting()
+        if getattr(self, "discussion_event", None):
+            left = max(0, int(getattr(self, "discussion_left", 0)))
+            return f"Débat · {clock_text(left)} — Arrêter"
+        if seconds <= 0:
+            return "Minuteur de débat · désactivé"
+        return f"Minuteur de débat · {discussion_timer_label(seconds)}"
+
+    def _refresh_discussion_button(self):
+        button = getattr(self, "discussion_button", None)
+        if button is not None:
+            try:
+                button.text = self._discussion_text()
+            except Exception:
+                pass
+
+    def choose_discussion(self):
+        choose_discussion_dialog(self._refresh_discussion_button)
+
+    def toggle_discussion(self):
+        if getattr(self, "discussion_event", None):
+            self._stop_discussion()
+            self._refresh_discussion_button()
+            return
+        seconds = discussion_seconds_setting()
+        if seconds <= 0:
+            return self.choose_discussion()
+        self._start_discussion(seconds)
+
+    def _start_discussion(self, seconds):
+        self._stop_discussion()
+        self.discussion_deadline = time.monotonic() + float(seconds)
+        self.discussion_left = int(seconds)
+        self.discussion_event = Clock.schedule_interval(self._tick_discussion, 0.25)
+        ui.vibrate(30)
+        self._refresh_discussion_button()
+
+    def _tick_discussion(self, *_):
+        if self.manager.current != "day" or self.manager.game is None:
+            self._stop_discussion()
+            return False
+        left = float(getattr(self, "discussion_deadline", 0)) - time.monotonic()
+        self.discussion_left = max(0, int(left + 0.999))
+        if left <= 0:
+            self._stop_discussion()
+            self._refresh_discussion_button()
+            self._discussion_finished()
+            return False
+        self._refresh_discussion_button()
+        return True
+
+    def _stop_discussion(self):
+        event = getattr(self, "discussion_event", None)
+        if event:
+            try:
+                event.cancel()
+            except Exception:
+                pass
+        self.discussion_event = None
+        self.discussion_left = 0
+
+    def _discussion_finished(self):
+        try:
+            self.manager.audio.sfx("timeout")
+        except Exception:
+            pass
+        ui.vibrate(90)
+        self.manager.alert("Temps de débat terminé.\nPassez au vote du village.")
 
     def show_dead(self):
         dead = [p for p in self.manager.game.players if not p.alive]
@@ -2458,6 +2623,8 @@ class DayScreen(BaseScreen):
         dialog.open()
 
     def vote(self, n):
+        self._stop_discussion()
+        self._refresh_discussion_button()
         confirm_elimination(n, lambda: self.vote_confirm(n),
                             f"Le village élimine {n}. Confirmer le vote ?")
 
@@ -3485,6 +3652,49 @@ class PlayersScreen(BaseScreen):
         dialog.open()
 
 
+MOIS_FR = ("janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout",
+           "septembre", "octobre", "novembre", "decembre")
+
+
+def normalize_search(text):
+    """Texte sans accents ni majuscules, pour comparer une recherche."""
+    text = unicodedata.normalize("NFKD", str(text or ""))
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
+
+
+def match_search_blob(item, group_names=None):
+    """Texte cherchable d'une partie : joueurs, rôles, vainqueur, date, groupe, soirée."""
+    details = item.get("details") if isinstance(item.get("details"), dict) else {}
+    parts = [str(item.get("winner") or ""), str(item.get("date") or "")]
+    try:
+        moment = datetime.fromisoformat(item.get("date") or "")
+        parts.extend([moment.strftime("%d/%m/%Y"), moment.strftime("%d/%m/%Y %H:%M"),
+                      moment.strftime("%H:%M"),
+                      f"{moment.day} {MOIS_FR[moment.month - 1]} {moment.year}"])
+    except Exception:
+        pass
+    group_id = item.get("group_id")
+    if group_id in (group_names or {}):
+        parts.append(str(group_names.get(group_id) or ""))
+    soiree_meta = details.get("soiree") if isinstance(details.get("soiree"), dict) else {}
+    if soiree_meta.get("name"):
+        parts.append(str(soiree_meta["name"]))
+    for player in item.get("players") or []:
+        if isinstance(player, dict):
+            parts.append(str(player.get("name") or ""))
+            parts.append(str(player.get("role") or ""))
+    return normalize_search(" ".join(parts))
+
+
+def match_matches_query(item, group_names, query):
+    """Vrai si chaque mot de la recherche se trouve dans la partie."""
+    tokens = normalize_search(query).split()
+    if not tokens:
+        return True
+    blob = match_search_blob(item, group_names)
+    return all(token in blob for token in tokens)
+
+
 class HistoryScreen(BaseScreen):
     title = "Historique"
 
@@ -3493,6 +3703,7 @@ class HistoryScreen(BaseScreen):
         self.clear_widgets()
         if getattr(self, "tab", None) not in ("matches", "soirees"):
             self.tab = "matches"
+        self.search_text = ""
         root = self.make_root(subtitle="Parties terminées et bilans de soirée", back="home")
         tabs = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
         for key, label in (("matches", "Parties"), ("soirees", "Bilans de soirée")):
@@ -3516,14 +3727,71 @@ class HistoryScreen(BaseScreen):
         self.on_pre_enter()
 
     def _build_matches(self, box):
-        items = profiles.history()
+        self._match_items = profiles.history()
+        self._group_names = {g["id"]: g["name"] for g in profiles.groups()}
+        self.search_text = ""
+        search_row = BoxLayout(size_hint_y=None, height=dp(46), spacing=dp(6))
+        self.search_input = ui.RoundedInput(hint_text="Joueur, rôle ou date", height=dp(46))
+        self.search_input.bind(text=self._on_search_text)
+        search_row.add_widget(self.search_input)
+        clear = soft_button("Effacer", self.clear_search, "neutral", dp(46), 12.5)
+        clear.size_hint_x = None
+        clear.width = dp(78)
+        search_row.add_widget(clear)
+        box.add_widget(search_row)
+        self.matches_info = make_label("", 12, dp(20), color=ui.THEME["muted"], halign="left")
+        box.add_widget(self.matches_info)
+        self.matches_box = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(8))
+        self.matches_box.bind(minimum_height=self.matches_box.setter("height"))
+        box.add_widget(self.matches_box)
+        self._fill_matches()
+
+    def _on_search_text(self, _widget, value):
+        self.search_text = value or ""
+        if hasattr(self, "matches_box"):
+            self._fill_matches()
+
+    def clear_search(self):
+        input_widget = getattr(self, "search_input", None)
+        if input_widget is not None and input_widget.text:
+            input_widget.text = ""
+        else:
+            self.search_text = ""
+            if hasattr(self, "matches_box"):
+                self._fill_matches()
+
+    def _fill_matches(self):
+        self.matches_box.clear_widgets()
+        all_items = getattr(self, "_match_items", [])
+        group_names = getattr(self, "_group_names", {})
+        query = (getattr(self, "search_text", "") or "").strip()
+        items = all_items
+        if query:
+            items = [item for item in all_items if match_matches_query(item, group_names, query)]
+        total = len(all_items)
+        if query:
+            count = len(items)
+            text = f"{count} partie{'s' if count > 1 else ''} trouvée{'s' if count > 1 else ''}"
+            if count != total:
+                text += f" sur {total}"
+        else:
+            text = f"{total} partie{'s' if total > 1 else ''}" if total else ""
+        self.matches_info.text = text
         if not items:
             empty = Card(padding=dp(18), spacing=dp(6))
-            empty.add_widget(make_label("Aucune partie archivée", 16, dp(28), bold=True, halign="left"))
-            empty.add_widget(make_paragraph("Termine une partie pour la retrouver ici.", size=13.5,
-                                            color=ui.THEME["muted"]))
-            box.add_widget(empty)
-        group_names = {g["id"]: g["name"] for g in profiles.groups()}
+            if query:
+                empty.add_widget(make_label("Aucune partie trouvée", 16, dp(28), bold=True,
+                                            halign="left"))
+                empty.add_widget(make_paragraph(
+                    "Essaie un autre nom de joueur, de rôle ou une autre date.",
+                    size=13.5, color=ui.THEME["muted"]))
+            else:
+                empty.add_widget(make_label("Aucune partie archivée", 16, dp(28), bold=True,
+                                            halign="left"))
+                empty.add_widget(make_paragraph("Termine une partie pour la retrouver ici.",
+                                                size=13.5, color=ui.THEME["muted"]))
+            self.matches_box.add_widget(empty)
+            return
         for item in items:
             try:
                 date_text = datetime.fromisoformat(item["date"]).strftime("%d/%m/%Y")
@@ -3546,7 +3814,7 @@ class HistoryScreen(BaseScreen):
             delete.size_hint_x = None
             delete.width = dp(46)
             row.add_widget(delete)
-            box.add_widget(row)
+            self.matches_box.add_widget(row)
 
     def _build_soirees(self, box):
         items = profiles.soirees()
@@ -3765,6 +4033,9 @@ class SettingsScreen(BaseScreen):
         timer_summary = "Par défaut (25 à 45 s)" if timers_are_default() else "Personnalisé"
         part.add_widget(soft_button(f"Minuteur de nuit : {timer_summary}", self.choose_timers,
                                     "neutral", dp(42), 13.5))
+        part.add_widget(soft_button(
+            f"Minuteur de débat : {discussion_timer_label(discussion_seconds_setting())}",
+            self.choose_discussion, "neutral", dp(42), 13.5))
         keep_on = bool(profiles.get_setting("keep_screen_on", True))
         part.add_widget(self._toggle_row("Garder l'écran allumé", keep_on, self.toggle_keep_screen))
         box.add_widget(part)
@@ -3935,6 +4206,9 @@ class SettingsScreen(BaseScreen):
     def set_voice_speed(self, value):
         profiles.set_setting("narrator_speed", int(round(value)))
         self.manager.narrator.set_rate()
+
+    def choose_discussion(self):
+        choose_discussion_dialog(self.on_pre_enter)
 
     def choose_timers(self):
         dialog = ui.Dialog("Minuteur de nuit", size_hint=(0.94, None),
@@ -4256,7 +4530,26 @@ class LGManager(ScreenManager):
             return self.alert("Aucune soirée en cours.")
         self.soiree = dict(active)
         self.pending_soiree = False
-        self.current = "setup"
+        # Une soirée interrompue retrouve ses joueurs et sa dernière
+        # composition : inutile de ressaisir les noms.
+        names = [str(name) for name in (active.get("player_names") or [])]
+        ids = list(active.get("player_ids") or [])
+        if len(names) >= 4:
+            self.player_names = names
+            self.player_ids = ids
+            self.active_group_id = active.get("group_id")
+            composition = active.get("composition")
+            self.pending_composition = (dict(composition)
+                                        if isinstance(composition, dict) and composition else None)
+            self.pending_cupid_selection = []
+            self.pending_flute_selection = []
+            self.pending_night_role = None
+            self.morning_deaths = []
+            self.night_intro_pending = False
+            self.game = None
+            self.current = "roles"
+        else:
+            self.current = "setup"
 
     def record_soiree_match(self, match_id, game=None):
         if not self.soiree or not match_id:
