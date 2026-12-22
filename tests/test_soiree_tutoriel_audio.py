@@ -1,6 +1,6 @@
-"""Tests des fonctions 1.0.0.9 et 1.0.0.10 : mode soirée, historique rejouable,
+"""Tests des fonctions de la version 1.0.0.8 : mode soirée, historique rejouable,
 tutoriel, audio (découverte des musiques et sons), accessibilité, bilan de
-soirée avec badges et version.
+soirée avec badges, statistiques par joueur, recherche, minuteur et reprise.
 
 Lancement : python3 -m unittest discover -s tests
 """
@@ -504,12 +504,12 @@ class AccessibiliteEtVersionTest(unittest.TestCase):
         self.assertIn("def soiree_summary", narration)
         self.assertIn("announcement_text", narration)
 
-    def test_version_1_0_0_10(self):
+    def test_version_1_0_0_8(self):
         spec = self._read("buildozer.spec")
-        self.assertIn("version = 1.0.0.10", spec)
-        self.assertIn("android.numeric_version = 102410010", spec)
+        self.assertIn("version = 1.0.0.8", spec)
+        self.assertIn("android.numeric_version = 102410008", spec)
         self.assertIn("otf", spec.split("source.include_exts", 1)[1].splitlines()[0])
-        self.assertIn("Version 1.0.0.10", self._read("main.py"))
+        self.assertIn("Version 1.0.0.8", self._read("main.py"))
 
 
 if __name__ == "__main__":

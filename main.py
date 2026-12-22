@@ -754,7 +754,7 @@ class HomeScreen(BaseScreen):
                                 lambda: self.go("stats"), color=MENU_COLORS["stats"]))
         box.add_widget(MenuItem("Tutoriel du meneur", "Le téléphone mène la partie, étape par étape",
                                 lambda: self.go("tutorial"), color=(0.26, 0.36, 0.58, 1)))
-        box.add_widget(make_label("Version 1.0.0.10", 11, dp(22), color=ui.THEME["muted"]))
+        box.add_widget(make_label("Version 1.0.0.8", 11, dp(22), color=ui.THEME["muted"]))
         root.add_widget(scroll)
         self.add_widget(root)
 

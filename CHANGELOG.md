@@ -1,10 +1,10 @@
 # Journal des versions
 
-Version officielle du jeu : 1.0.0.10. Un correctif, un équilibrage, une
+Version officielle du jeu : 1.0.0.8. Un correctif, un équilibrage, une
 simulation ou une fonctionnalité en cours de développement ne change pas ce
 numéro de version.
 
-## 1.0.0.10
+## 1.0.0.8
 
 ### Bilan de soirée avec badges
 - À la fin d'une soirée, le téléphone annonce à voix haute le classement
@@ -15,8 +15,8 @@ numéro de version.
   et les titres, avec un bouton « Partager le bilan ».
 - Les titres sont calculés uniquement à partir des parties archivées de la
   soirée. Aucun rôle ni barème modifié.
-- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.10
-  (`android.numeric_version = 102410010`).
+- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.8
+  (`android.numeric_version = 102410008`).
 
 ### Bilans consultables, détail des points, invités et records
 - Historique : un onglet « Bilans de soirée » liste les soirées terminées
@@ -38,7 +38,6 @@ numéro de version.
   de Kivy (y compris pressé et désactivé), les fenêtres ont une bordure fine,
   les coins de la bannière d'accueil sont nets, l'écran de préparation
   explique le rôle du téléphone et le bilan détaille les parties de chacun.
-- Numéro de version inchangé : 1.0.0.10.
 
 ### Statistiques détaillées par joueur
 - La fiche « Stats » d'un joueur affiche le taux de victoire, les points
@@ -48,7 +47,6 @@ numéro de version.
   de parties, de victoires et le taux de réussite.
 - La liste des joueurs montre un résumé (parties, taux de victoire, points)
   sans ouvrir la fiche.
-- Numéro de version inchangé : 1.0.0.10.
 
 ### Reprise de soirée, aide-mémoire, recherche et minuteur de débat
 - Reprise de soirée : « Continuer la soirée » retrouve les joueurs et la
@@ -63,9 +61,6 @@ numéro de version.
   Paramètres → Partie ou avec le bouton « Régler » de l'écran du jour. Le
   bouton lance un compte à rebours, permet de l'arrêter, puis joue une
   alerte sonore et vibre à la fin du temps.
-- Numéro de version inchangé : 1.0.0.10.
-
-## 1.0.0.9
 
 ### Le téléphone meneur automatique, encore plus complet
 - Mode soirée : enchaîne plusieurs parties avec les mêmes joueurs, cumule
@@ -88,10 +83,6 @@ numéro de version.
   (réveil, endormissement, loup, chouette, potion, tir, flûte, aube,
   minuteur, temps écoulé, fanfare...).
 - Narration : chaque rôle entend une consigne courte en plus de son appel.
-- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.9
-  (`android.numeric_version = 102410009`). Aucun rôle ni barème modifié.
-
-## 1.0.0.8
 
 ### Correctif : clavier Android natif
 - Les champs de saisie (`RoundedInput`) utilisent un champ Android caché
@@ -109,8 +100,6 @@ numéro de version.
 - Le champ actif reste visible au-dessus du clavier : la fenêtre Kivy est
   réduite au-dessus du clavier (Android 15+) et la liste défile jusqu'au champ
   si nécessaire.
-- Version de l'application et `buildozer.spec` mises à jour : 1.0.0.8
-  (`android.numeric_version = 102410008`). Aucun rôle ni barème modifié.
 
 ## 1.0.0.7
 
