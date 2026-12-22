@@ -3253,7 +3253,11 @@ class PlayersScreen(BaseScreen):
             head = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(10))
             head.add_widget(Avatar(person["name"], person["color"], size_dp=42))
             head.add_widget(make_label(person["name"], 16.5, dp(44), bold=True, halign="left"))
-            card.add_widget(head)
+            ident = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(66), spacing=dp(2))
+            ident.add_widget(head)
+            ident.add_widget(make_label(self._summary_text(person), 12.5, dp(20),
+                                        color=ui.THEME["muted"], halign="left"))
+            card.add_widget(ident)
             actions = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(6))
             actions.add_widget(soft_button("Stats", lambda x=person: self.details(x), "accent", dp(40), 13.5))
             actions.add_widget(soft_button("Modifier", lambda x=person: self.edit(x), "neutral", dp(40), 13.5))
@@ -3269,7 +3273,7 @@ class PlayersScreen(BaseScreen):
         row = BoxLayout(size_hint_y=None, spacing=dp(8))
         row.bind(minimum_height=row.setter("height"))
         row.add_widget(make_label(title, 13.5, dp(26), color=ui.THEME["muted"],
-                                  halign="left", width=dp(112)))
+                                  halign="left", width=dp(124)))
         row.add_widget(make_paragraph(value, size=13.5, bold=True, halign="right"))
         return row
 
@@ -3285,11 +3289,29 @@ class PlayersScreen(BaseScreen):
                         f"Supprimer définitivement {person['name']} ? Sa fiche, ses statistiques personnelles et son association aux groupes seront supprimées. Les parties archivées restent dans l'historique, sans ses lignes de statistiques.",
                         confirm, confirm_text="Supprimer définitivement", danger=True)
 
+    @staticmethod
+    def _short_number(value):
+        value = float(value)
+        return str(int(value)) if value.is_integer() else f"{value:.1f}"
+
+    @classmethod
+    def _summary_text(cls, person):
+        try:
+            st = profiles.player_stats(person["id"])
+        except Exception:
+            return "Statistiques indisponibles"
+        games = int(st.get("games") or 0)
+        if games <= 0:
+            return "Aucune partie jouée"
+        rate = cls._short_number(st.get("win_rate") or 0)
+        return (f"{games} partie{'s' if games > 1 else ''} · {rate} % de victoires · "
+                f"{points_amount_text(st.get('points') or 0)}")
+
     def details(self, person):
         st = profiles.player_stats(person["id"])
         couple = profiles.couple_stats(person["id"])
         dialog = ui.Dialog(person["name"], size_hint=(0.92, None),
-                           height=min(dp(560), Window.height - dp(30)))
+                           height=min(dp(600), Window.height - dp(30)))
         scroll, box = ui.make_scroll(spacing=dp(10))
         scroll.size_hint_y = 1
         grid = GridLayout(cols=2, spacing=dp(8), size_hint_y=None)
@@ -3303,25 +3325,78 @@ class PlayersScreen(BaseScreen):
             card.add_widget(make_label(title, 11.5, dp(18), color=ui.THEME["muted"], halign="left"))
             return card
 
+        has_games = int(st.get("games") or 0) > 0
         grid.add_widget(tile("Parties jouées", st["games"]))
         grid.add_widget(tile("Victoires", st["wins"], ui.THEME["green"]))
+        grid.add_widget(tile("Taux de victoire",
+                             f"{self._short_number(st.get('win_rate') or 0)} %" if has_games else "—",
+                             ui.THEME["accent"]))
         grid.add_widget(tile("Points", st["points"], ui.THEME["accent"]))
+        grid.add_widget(tile("Points moyens",
+                             self._short_number(st.get("points_avg") or 0) if has_games else "—"))
         grid.add_widget(tile("Meilleure série", st["best_streak"]))
         box.add_widget(grid)
 
         info = Card(padding=[dp(14), dp(12)], spacing=dp(8))
-        roles = st["roles"] or {}
-        roles_text = ", ".join(f"{role} ×{count}" for role, count in roles.items()) if roles else "—"
-        info.add_widget(self._info_row("Taux de victoire", f"{st['win_rate']} %"))
-        info.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
-        info.add_widget(self._info_row("Défaites", str(st["losses"])))
-        info.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
-        info.add_widget(self._info_row("Rôles joués", roles_text))
-        info.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
-        info.add_widget(self._info_row("Couple", f"{couple['games']} partie(s), {couple['wins']} victoire(s)"))
+        current = int(st.get("current_streak") or 0)
+        if current > 0:
+            streak_text = f"{current} victoire{'s' if current > 1 else ''} de suite"
+        elif current < 0:
+            count = -current
+            streak_text = f"{count} défaite{'s' if count > 1 else ''} de suite"
+        else:
+            streak_text = "—"
+        best_score = st.get("best_score")
+        best_loss = int(st.get("best_loss_streak") or 0)
+        couple_games = int(couple.get("games") or 0)
+        couple_wins = int(couple.get("wins") or 0)
+
+        def add_info(title, value):
+            info.add_widget(self._info_row(title, value))
+            info.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+
+        add_info("Série en cours", streak_text)
+        add_info("Série de défaites", f"max {best_loss}" if best_loss > 0 else "—")
+        add_info("Meilleur score", points_amount_text(best_score) if best_score is not None else "—")
+        add_info("Défaites", str(st["losses"]))
+        add_info("Rôle préféré", st.get("favorite_role") or "—")
+        info.add_widget(self._info_row(
+            "Couple", f"{couple_games} partie{'s' if couple_games > 1 else ''}, "
+                      f"{couple_wins} victoire{'s' if couple_wins > 1 else ''}"))
         box.add_widget(info)
 
-        history = st["points_history"][-5:]
+        role_card = Card(padding=[dp(14), dp(12)], spacing=dp(2))
+        role_card.add_widget(eyebrow("Victoires par rôle"))
+        role_rows = st.get("role_stats") or []
+        if not role_rows:
+            role_card.add_widget(make_paragraph("Aucune partie jouée pour le moment.",
+                                                size=13.5, color=ui.THEME["muted"]))
+        else:
+            muted = ui.THEME["muted"]
+            role_card.add_widget(StatsScreen._row([
+                StatsScreen._cell("Rôle", None, "left", 10.5, True, muted),
+                StatsScreen._cell("Parties", dp(46), "right", 10.5, True, muted),
+                StatsScreen._cell("Victoires", dp(50), "right", 10.5, True, muted),
+                StatsScreen._cell("Taux", dp(50), "right", 10.5, True, muted),
+            ], height=dp(24)))
+            role_card.add_widget(ui.Divider())
+            for index, entry in enumerate(role_rows):
+                rate = entry.get("win_rate") or 0
+                role_card.add_widget(StatsScreen._row([
+                    StatsScreen._cell(entry.get("role") or "Inconnu", None, "left", 13,
+                                      True, shorten=True),
+                    StatsScreen._cell(str(int(entry.get("games") or 0)), dp(46), "right",
+                                      13, False, muted),
+                    StatsScreen._cell(str(int(entry.get("wins") or 0)), dp(50), "right",
+                                      13, False, muted),
+                    StatsScreen._cell(f"{self._short_number(rate)} %", dp(50), "right",
+                                      13, True),
+                ], height=dp(32)))
+                if index < len(role_rows) - 1:
+                    role_card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+        box.add_widget(role_card)
+
+        history = list(reversed(st["points_history"][-5:]))
         hist_card = Card(padding=[dp(14), dp(12)], spacing=dp(6))
         hist_card.add_widget(eyebrow("Derniers points"))
         if not history:
@@ -3335,8 +3410,8 @@ class PlayersScreen(BaseScreen):
             points = int(item["points"])
             line = BoxLayout(size_hint_y=None, height=dp(26), spacing=dp(6))
             line.add_widget(make_label(date_text, 13.5, dp(26), color=ui.THEME["muted"], halign="left"))
-            line.add_widget(make_label(f"{points:+d} pts", 13.5, dp(26), bold=True, halign="right",
-                                       width=dp(72),
+            line.add_widget(make_label(points_amount_text(points), 13.5, dp(26), bold=True,
+                                       halign="right", width=dp(72),
                                        color=ui.THEME["green"] if points >= 0 else ui.THEME["red"]))
             hist_card.add_widget(line)
         box.add_widget(hist_card)

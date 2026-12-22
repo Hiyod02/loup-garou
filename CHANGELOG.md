@@ -40,6 +40,16 @@ numéro de version.
   explique le rôle du téléphone et le bilan détaille les parties de chacun.
 - Numéro de version inchangé : 1.0.0.10.
 
+### Statistiques détaillées par joueur
+- La fiche « Stats » d'un joueur affiche le taux de victoire, les points
+  moyens par partie, le meilleur score, la meilleure série, la série en
+  cours et la plus longue série de défaites.
+- Un tableau « Victoires par rôle » donne, pour chaque rôle joué, le nombre
+  de parties, de victoires et le taux de réussite.
+- La liste des joueurs montre un résumé (parties, taux de victoire, points)
+  sans ouvrir la fiche.
+- Numéro de version inchangé : 1.0.0.10.
+
 ## 1.0.0.9
 
 ### Le téléphone meneur automatique, encore plus complet

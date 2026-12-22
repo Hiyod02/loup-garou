@@ -337,6 +337,59 @@ class BilansPointsRecordsTest(BaseProfilesTest):
         self.assertEqual(records["longest_streak"], {"player": "Alice", "streak": 2})
         self.assertEqual(records["best_role"], {"role": "Villageois", "games": 2, "wins": 2})
 
+    def test_statistiques_detaillees_par_joueur(self):
+        ids = [profiles.add_player(name) for name in ("Alice", "Bob", "Chloé", "David")]
+        empty_id = profiles.add_player("Emma")
+        self._match(None, "Village", [(ids[0], "Villageois", True, 6),
+                                       (ids[1], "Loup-Garou", False, -1),
+                                       (ids[2], "Voyante", True, 5),
+                                       (ids[3], "Loup-Garou", False, -1)], {})
+        self._match(None, "Loups-Garous", [(ids[0], "Voyante", False, -4),
+                                           (ids[1], "Loup-Garou", True, 6),
+                                           (ids[2], "Loup-Garou", True, 6),
+                                           (ids[3], "Villageois", False, -1)], {})
+        self._match(None, "Loups-Garous", [(ids[0], "Villageois", False, -1),
+                                           (ids[1], "Loup-Garou", True, 6),
+                                           (ids[2], "Loup-Garou", True, 6),
+                                           (ids[3], "Villageois", False, -1)], {})
+        alice = profiles.player_stats(ids[0])
+        self.assertEqual(alice["games"], 3)
+        self.assertEqual(alice["wins"], 1)
+        self.assertEqual(alice["points"], 1)
+        self.assertEqual(alice["points_avg"], 0.3)
+        self.assertEqual(alice["best_score"], 6)
+        self.assertEqual(alice["best_streak"], 1)
+        self.assertEqual(alice["best_loss_streak"], 2)
+        self.assertEqual(alice["current_streak"], -2)
+        self.assertEqual([row["role"] for row in alice["role_stats"]], ["Villageois", "Voyante"])
+        roles = {row["role"]: row for row in alice["role_stats"]}
+        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"],
+                          roles["Villageois"]["losses"], roles["Villageois"]["win_rate"],
+                          roles["Villageois"]["points"]), (2, 1, 1, 50.0, 5))
+        self.assertEqual((roles["Voyante"]["games"], roles["Voyante"]["wins"],
+                          roles["Voyante"]["win_rate"], roles["Voyante"]["points"],
+                          roles["Voyante"]["points_avg"]), (1, 0, 0.0, -4, -4.0))
+        bob = profiles.player_stats(ids[1])
+        self.assertEqual(bob["points"], 11)
+        self.assertEqual(bob["points_avg"], 3.7)
+        self.assertEqual(bob["best_score"], 6)
+        self.assertEqual(bob["current_streak"], 2)
+        self.assertEqual(bob["best_streak"], 2)
+        self.assertEqual(bob["best_loss_streak"], 1)
+        self.assertEqual(len(bob["role_stats"]), 1)
+        self.assertEqual(bob["role_stats"][0]["win_rate"], 66.7)
+        emma = profiles.player_stats(empty_id)
+        self.assertEqual(emma["games"], 0)
+        self.assertEqual(emma["points_avg"], 0)
+        self.assertIsNone(emma["best_score"])
+        self.assertEqual(emma["role_stats"], [])
+        self.assertEqual(emma["current_streak"], 0)
+        self.assertEqual(emma["best_loss_streak"], 0)
+        # Anciennes clés toujours présentes pour les écrans et tests existants.
+        for key in ("games", "wins", "losses", "win_rate", "points", "best_streak",
+                    "roles", "favorite_role", "points_history"):
+            self.assertIn(key, alice)
+
     def test_detail_points_suit_le_bareme(self):
         cases = [
             ("Villageois", "Villageois", True, "Village", False, False),
@@ -417,7 +470,11 @@ class AccessibiliteEtVersionTest(unittest.TestCase):
                        "Ajouter un joueur (soirée)", "add_late_player",
                        "RECORDS DU GROUPE", "group_records", "Meilleur score",
                        "Plus longue série", "Rôle le plus gagnant", "Parties jouées",
-                       "Retour à l'historique", "Le total additionne les points"):
+                       "Retour à l'historique", "Le total additionne les points",
+                       "Points moyens", "Série en cours", "Série de défaites",
+                       "Victoires par rôle", "Aucune partie jouée pour le moment.",
+                       "role_stats", "_summary_text", "best_loss_streak",
+                       "current_streak", "points_avg"):
             self.assertIn(marker, main, marker)
 
     def test_boutons_arrondis_sans_fond_rectangulaire(self):

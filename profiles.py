@@ -218,16 +218,41 @@ def reset_all_stats():
 
 def player_stats(pid):
     with connect() as c:
-        rows=list(c.execute('SELECT mp.*,m.date,m.winner FROM match_players mp JOIN matches m ON m.id=mp.match_id WHERE mp.player_id=? ORDER BY m.date',(pid,)))
+        rows=list(c.execute('SELECT mp.*,m.date,m.winner FROM match_players mp JOIN matches m ON m.id=mp.match_id WHERE mp.player_id=? ORDER BY m.date, m.rowid',(pid,)))
     games=len(rows); wins=sum(int(r['won']) for r in rows); points=sum(int(r['points']) for r in rows)
     streak=best=0
+    loss_streak=best_loss=0
     for r in rows:
-        if r['won']: streak+=1; best=max(best,streak)
-        else: streak=0
+        if r['won']:
+            streak+=1; best=max(best,streak); loss_streak=0
+        else:
+            loss_streak+=1; best_loss=max(best_loss,loss_streak); streak=0
     roles={}
-    for r in rows: roles[r['role'] or 'Inconnu']=roles.get(r['role'] or 'Inconnu',0)+1
+    role_map={}
+    for r in rows:
+        role=r['role'] or 'Inconnu'
+        roles[role]=roles.get(role,0)+1
+        entry=role_map.setdefault(role, {'role':role,'games':0,'wins':0,'losses':0,'points':0})
+        won=int(r['won'] or 0)
+        entry['games']+=1
+        entry['wins']+=won
+        entry['losses']+=0 if won else 1
+        entry['points']+=int(r['points'] or 0)
+    role_stats=[]
+    for entry in role_map.values():
+        entry['win_rate']=round(100.0*entry['wins']/entry['games'],1)
+        entry['points_avg']=round(entry['points']/float(entry['games']),1)
+        role_stats.append(entry)
+    # Rôles les plus joués d'abord ; « Inconnu » reste en dernier.
+    role_stats.sort(key=lambda e: (e['role']=='Inconnu', -e['games'], -e['wins'], e['role'].casefold()))
     favorite=sorted(roles.items(), key=lambda item: (-item[1], item[0]))[0][0] if roles else ''
-    return {'games':games,'wins':wins,'losses':games-wins,'win_rate':round(100*wins/games,1) if games else 0,'points':points,'best_streak':best,'roles':roles,'favorite_role':favorite,'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
+    current=(streak if streak else -loss_streak) if games else 0
+    return {'games':games,'wins':wins,'losses':games-wins,'win_rate':round(100*wins/games,1) if games else 0,
+            'points':points,'points_avg':round(points/float(games),1) if games else 0,
+            'best_score':max((int(r['points'] or 0) for r in rows), default=None),
+            'best_streak':best,'best_loss_streak':best_loss,'current_streak':current,
+            'roles':roles,'role_stats':role_stats,'favorite_role':favorite,
+            'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
 
 
 def favorite_role(pid, group_id=None):
