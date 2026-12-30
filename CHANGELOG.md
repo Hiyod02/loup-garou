@@ -101,6 +101,11 @@ numéro de version.
   réduite au-dessus du clavier (Android 15+) et la liste défile jusqu'au champ
   si nécessaire.
 
+### Correctif : curseurs des réglages
+- La piste des curseurs (volumes, vitesse de la voix) est maintenant dessinée
+  par l'application : la partie colorée et le reste de la piste sont centrés
+  sur le bouton rond et alignés, sur tous les écrans.
+
 ## 1.0.0.7
 
 ### Nouvelles fonctions

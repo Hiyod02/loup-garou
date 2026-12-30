@@ -20,6 +20,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
 from kivy.uix.modalview import ModalView
+from kivy.uix.slider import Slider
 
 import android_keyboard
 import profiles
@@ -776,6 +777,92 @@ class MeterBar(Widget):
                 fill_w = min(w, max(h, w * ratio))
                 Color(*self._color)
                 RoundedRectangle(pos=(x, y), size=(fill_w, h), radius=[h / 2.0])
+
+
+class RoundedSlider(Slider):
+    """Curseur arrondi dont la piste est centrée sur le bouton.
+
+    La piste par défaut de Kivy est une image dont la ligne est décalée vers
+    le bas par rapport au bouton. On la masque et on dessine une piste fine,
+    exactement à la hauteur du centre du bouton, pour que la partie colorée
+    et le reste de la piste soient toujours alignés.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Retire entièrement le dessin par défaut de Kivy (images décalées).
+        self.canvas.clear()
+        self._track_h = dp(4)
+        self._knob_radius = dp(15)
+        self._knob_fill_radius = dp(12)
+        self._knob_dot_radius = dp(5)
+        with self.canvas:
+            self._track_color = Color(1, 1, 1, 0.55)
+            self._track = RoundedRectangle(pos=(0, 0), size=(0, 0),
+                                           radius=[self._track_h / 2.0])
+            self._fill_color = Color(*THEME["accent"])
+            self._fill = RoundedRectangle(pos=(0, 0), size=(0, 0),
+                                          radius=[self._track_h / 2.0])
+            self._knob_color = Color(*THEME["accent"])
+            self._knob = Ellipse(pos=(0, 0), size=(0, 0))
+            self._knob_fill_color = Color(*THEME["surface_alt"])
+            self._knob_fill = Ellipse(pos=(0, 0), size=(0, 0))
+            self._knob_dot_color = Color(*THEME["accent"])
+            self._knob_dot = Ellipse(pos=(0, 0), size=(0, 0))
+        self.bind(pos=self._sync_track, size=self._sync_track, value=self._sync_track)
+        self._sync_track()
+
+    @staticmethod
+    def _track_color_rgba():
+        if DARK_MODE:
+            return (1, 1, 1, 0.55)
+        muted = THEME["muted"]
+        return (muted[0], muted[1], muted[2], 0.45)
+
+    def _sync_track(self, *_):
+        # On lit x, y, width et height directement : les alias Kivy (right,
+        # center_y, value_pos) peuvent être encore périmés pendant un
+        # changement de taille ou de position.
+        x, y = self.x, self.y
+        w, h = self.width, self.height
+        if w <= 0 or h <= 0:
+            return
+        cy = y + h / 2.0
+        pad = self.padding
+        x0 = x + pad
+        x1 = x + w - pad
+        span = max(1.0, x1 - x0)
+        if self.max == self.min:
+            ratio = 0.0
+        else:
+            ratio = (self.value - self.min) / float(self.max - self.min)
+        ratio = max(0.0, min(1.0, ratio))
+        knob_x = x0 + span * ratio
+        track_y = cy - self._track_h / 2.0
+        accent = tuple(THEME["accent"])
+        self._track_color.rgba = self._track_color_rgba()
+        self._track.pos = (x0, track_y)
+        self._track.size = (span, self._track_h)
+        self._fill_color.rgba = accent
+        fill_w = knob_x - x0
+        if fill_w >= self._track_h:
+            self._fill.pos = (x0, track_y)
+            self._fill.size = (fill_w, self._track_h)
+        else:
+            self._fill.pos = (x0, track_y)
+            self._fill.size = (0, 0)
+        r = self._knob_radius
+        rf = self._knob_fill_radius
+        rd = self._knob_dot_radius
+        self._knob_color.rgba = accent
+        self._knob.pos = (knob_x - r, cy - r)
+        self._knob.size = (2 * r, 2 * r)
+        self._knob_fill_color.rgba = tuple(THEME["surface_alt"])
+        self._knob_fill.pos = (knob_x - rf, cy - rf)
+        self._knob_fill.size = (2 * rf, 2 * rf)
+        self._knob_dot_color.rgba = accent
+        self._knob_dot.pos = (knob_x - rd, cy - rd)
+        self._knob_dot.size = (2 * rd, 2 * rd)
 
 
 # ---------------------------------------------------------------------------

@@ -29,7 +29,6 @@ from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.image import Image
-from kivy.uix.slider import Slider
 
 from game import (Game, GameError, BASE_ROLES, UNIQUE_ROLES, WOLF_ROLES, WOLF_TEAM,
                   SOLO_ROLES, NIGHT_ORDER, preset_composition)
@@ -48,8 +47,8 @@ import points_detail
 import tutorial
 import ui
 from ui import (THEME, make_label, make_paragraph, make_button, soft_button, eyebrow,
-                Card, ChoiceButton, MenuItem, RoundedButton, RoundedInput, Avatar,
-                make_scroll, confirm_elimination, show_confirm)
+                Card, ChoiceButton, MenuItem, RoundedButton, RoundedInput, RoundedSlider,
+                Avatar, make_scroll, confirm_elimination, show_confirm)
 
 # ---------------------------------------------------------------------------
 # Données des rôles
@@ -4100,8 +4099,8 @@ class SettingsScreen(BaseScreen):
         top.add_widget(make_label(fmt.format(value), 13.5, dp(22), bold=True, halign="right",
                                   width=dp(56)))
         value_label = top.children[0]
-        slider = Slider(min=0, max=100, value=max(0, min(100, value)), size_hint_y=None,
-                        height=dp(32), value_track=True, value_track_color=ui.THEME["accent"])
+        slider = RoundedSlider(min=0, max=100, value=max(0, min(100, value)),
+                               size_hint_y=None, height=dp(32))
 
         def changed(_widget, new_value):
             value_label.text = fmt.format(new_value)
