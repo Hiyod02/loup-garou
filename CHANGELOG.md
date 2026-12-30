@@ -6,6 +6,40 @@ numéro de version.
 
 ## 1.0.0.8
 
+### 33 rôles, cartes Événement Nouvelle Lune et 1000 parties testées
+- 14 nouveaux rôles sont ajoutés et codés : Bouc Émissaire, Corbeau, Pyromane,
+  Montreur d'Ours, Gitane, Deux Sœurs, Trois Frères, Juge Bègue, Chevalier à
+  l'Épée Rouillée, Comédien, Servante Dévouée, Abominable Sectaire, Garde
+  Champêtre et Villageois-Villageois. L'application compte les 33 rôles du
+  Pacte. Chaque rôle a ses règles dans le moteur, sa description, sa couleur,
+  sa voix, son son et son barème.
+- Écran Composition : des boutons de filtre affichent uniquement les rôles
+  Tous, Village, Loups-Garous, Solitaires ou Ambigus. Deux Sœurs se joue par
+  2 cartes (0 ou 2) et Trois Frères par 3 cartes (0 ou 3). Au lancement avec
+  l'Abominable Sectaire, un écran répartit les joueurs entre les groupes A et B.
+- Cartes Événement : les 36 cartes de l'extension Nouvelle Lune sont dans
+  `events.py` (24 Pleine Lune, 7 Premier Croissant, 5 Nouvelle Lune, dont les
+  5 cartes Spiritisme avec leurs 4 questions). Un panneau dans l'écran
+  Composition demande si on veut les cartes Événement (Avec / Sans) et à quelle
+  fréquence (chaque matin, 1 matin sur 2, 1 matin sur 3). Le choix est conservé.
+- Le matin, à partir de la nuit 2 selon la fréquence, la carte est tirée et
+  affichée avec son texte. Les effets automatiques sont appliqués : Miraculée,
+  Déluge, Jour des Fous, Cueillette sylvestre, Pacte avec le Diable, Pile ou
+  Face, Enthousiasme, Mécontentement, Retour de Flamme, Le Spectre, Bourreau,
+  Ensevelissement, Méchant Bredin, Somnambulisme, Toucher mortel et Spiritisme.
+  Les effets qui dépendent de l'âge, du sexe ou d'un matériel restent affichés
+  pour le meneur.
+- Nuit : le Comédien, le Corbeau, le Pyromane et la Gitane ont leur écran et
+  leurs actions. Jour : l'ours du Montreur d'Ours grogne selon ses voisins,
+  la question Spiritisme est posée, et des boutons gèrent le Bouc Émissaire,
+  le Juge Bègue, le Bourreau, le Méchant Bredin et le Garde Champêtre. Le vote
+  gère le second vote, Pile ou Face, le Pacte avec le Diable, le Déluge, la
+  Servante Dévouée et les rôles cachés.
+- Tests : 45 tests unitaires des nouveaux rôles et des 36 cartes, et une série
+  de 1000 parties simulées avec le vrai moteur (`tests/test_1000_parties.py`)
+  vérifiant que les 33 rôles et les 36 cartes ont joué sans incohérence.
+  114 tests au total. Numéro de version inchangé : 1.0.0.8.
+
 ### Bilan de soirée avec badges
 - À la fin d'une soirée, le téléphone annonce à voix haute le classement
   final, puis décerne trois titres : Survivant (le plus de parties terminées

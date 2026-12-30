@@ -40,20 +40,29 @@ def raises(fn, *a, **k):
 class OrdreDeNuitTest(unittest.TestCase):
     def test_ordre_officiel(self):
         self.assertEqual(NIGHT_ORDER, (
-            "Voleur", "Cupidon", "Voyante", "Renard", "Enfant Sauvage", "Salvateur",
-            "Chien-Loup", "Loup-Garou", "Loup-Garou Blanc", "Infect Père des Loups",
-            "Grand Méchant Loup", "Sorcière", "Joueur de flûte"))
+            "Voleur", "Comédien", "Cupidon", "Voyante", "Renard", "Enfant Sauvage",
+            "Corbeau", "Pyromane", "Salvateur", "Chien-Loup", "Loup-Garou",
+            "Loup-Garou Blanc", "Infect Père des Loups", "Grand Méchant Loup",
+            "Sorcière", "Gitane", "Joueur de flûte"))
 
     def test_ordre_joue_par_le_moteur(self):
-        # Ordre des rôles dans BASE_ROLES : J1 Villageois, J2 Loup-Garou,
-        # J3 Voyante, J4 Sorcière, J5 Chasseur, J6 Cupidon, J7 Voleur,
-        # J8 Petite Fille, J9 Salvateur, J10 Joueur de flûte, J11 Ancien,
-        # J12 Idiot du Village, J13 Renard, J14 LGB, J15 Ange, J16 GM,
-        # J17 Infect Père des Loups, J18 Chien-Loup, J19 Enfant Sauvage.
-        g = make(list(BASE_ROLES), center=["Villageois", "Loup-Garou"])
+        # J1 Villageois, J2 Loup-Garou, J3 Voyante, J4 Sorcière, J5 Chasseur,
+        # J6 Cupidon, J7 Voleur, J8 Petite Fille, J9 Salvateur, J10 Flûte,
+        # J11 Ancien, J12 Idiot, J13 Renard, J14 LGB, J15 Ange, J16 GM,
+        # J17 Infect, J18 Chien-Loup, J19 Enfant Sauvage, J20 Comédien,
+        # J21 Corbeau, J22 Pyromane, J23 Gitane.
+        roles = ["Villageois", "Loup-Garou", "Voyante", "Sorcière", "Chasseur",
+                 "Cupidon", "Voleur", "Petite Fille", "Salvateur",
+                 "Joueur de flûte", "Ancien", "Idiot du Village", "Renard",
+                 "Loup-Garou Blanc", "Ange", "Grand Méchant Loup",
+                 "Infect Père des Loups", "Chien-Loup", "Enfant Sauvage",
+                 "Comédien", "Corbeau", "Pyromane", "Gitane"]
+        g = make(roles, center=["Villageois", "Loup-Garou"])
         g.start()
         self.assertEqual(g.next_night_role(), "Voleur")
         g.thief_choose("J7", 0)
+        self.assertEqual(g.next_night_role(), "Comédien")
+        g.comedien_act("Voyante", "J16")
         self.assertEqual(g.next_night_role(), "Cupidon")
         g.cupid_choose("J8", "J11")
         self.assertEqual(g.next_night_role(), "Voyante")
@@ -62,8 +71,12 @@ class OrdreDeNuitTest(unittest.TestCase):
         g.renard_choose("J2")
         self.assertEqual(g.next_night_role(), "Enfant Sauvage")
         g.enfant_choose("J10")
+        self.assertEqual(g.next_night_role(), "Corbeau")
+        g.corbeau_choose("J4")
+        self.assertEqual(g.next_night_role(), "Pyromane")
+        g.pyro_choose("J5")
         self.assertEqual(g.next_night_role(), "Salvateur")
-        g.salvateur_protect("J4")
+        g.salvateur_protect("J20")
         self.assertEqual(g.next_night_role(), "Chien-Loup")
         g.chien_choose("village")
         self.assertEqual(g.next_night_role(), "Loup-Garou")
@@ -74,6 +87,8 @@ class OrdreDeNuitTest(unittest.TestCase):
         g.gm_choose("J12")
         self.assertEqual(g.next_night_role(), "Sorcière")
         g.witch_act()
+        self.assertEqual(g.next_night_role(), "Gitane")
+        g.gitane_act(1, 0, "J9")
         self.assertEqual(g.next_night_role(), "Joueur de flûte")
         g.flute_choose("J5", "J6")
         self.assertIsNone(g.next_night_role())
@@ -265,7 +280,7 @@ class IdiotTest(unittest.TestCase):
 
 class SauvegardeTest(unittest.TestCase):
     def test_aller_retour_json(self):
-        g = make(list(BASE_ROLES), center=["Villageois", "Loup-Garou"])
+        g = make(list(BASE_ROLES[:19]), center=["Villageois", "Loup-Garou"])
         g.start()
         g.thief_choose("J7")
         g.cupid_choose("J8", "J11")

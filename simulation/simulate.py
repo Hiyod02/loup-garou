@@ -65,6 +65,10 @@ if ROOT not in sys.path:
 from game import (Game, WOLF_ROLES, WOLF_TEAM, SOLO_ROLES, BASE_ROLES)  # noqa: E402
 import statistics as bareme  # noqa: E402
 
+# Les 19 rôles historiques du Pacte (les 14 autres rôles sont testés par
+# tests/test_1000_parties.py et tests/test_nouveaux_roles.py).
+ROLES_PACTE_19 = BASE_ROLES[:19]
+
 RESULTATS = os.path.join(ROOT, "simulation", "resultats")
 
 # Graines fixes et documentées.
@@ -139,7 +143,7 @@ def build_compositions():
             (19, 1, 3, "Les 19 rôles à la fois (17 uniques + 1 loup + 3 villageois + 2 cartes centrales)"),
             (24, 3, 6, "Les 19 rôles, 3 loups et 6 villageois"),
             (30, 5, 10, "Les 19 rôles, 5 loups et 10 villageois")):
-        counts = {role: 1 for role in BASE_ROLES}
+        counts = {role: 1 for role in ROLES_PACTE_19}
         counts["Loup-Garou"] = loups
         counts["Villageois"] = villageois
         comps.append(_c(joueurs, "pacte", description, **counts))
@@ -190,6 +194,8 @@ def holders(g, role):
 def player_camp(p, lovers):
     if p.pseudo in lovers:
         return "Couple"
+    if getattr(p, "bredin", False):
+        return "Loups-Garous"
     if p.role in WOLF_ROLES:
         return "Loups-Garous"
     if p.role in SOLO_ROLES:

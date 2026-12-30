@@ -71,6 +71,12 @@ ROLE_SFX = {
     "Renard": "seer",
     "Ange": "wake",
     "Ancien": "wake",
+    "Comédien": "gift",
+    "Corbeau": "wake",
+    "Pyromane": "wake",
+    "Gitane": "seer",
+    "Bouc Émissaire": "wake",
+    "Montreur d'Ours": "wake",
 }
 
 

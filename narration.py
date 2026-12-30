@@ -32,6 +32,20 @@ ROLE_WAKE = {
     "Infect Père des Loups": "L'infect père des loups se réveille.",
     "Chien-Loup": "Le chien-loup se réveille.",
     "Enfant Sauvage": "L'enfant sauvage se réveille.",
+    "Comédien": "Le comédien se réveille.",
+    "Corbeau": "Le corbeau se réveille.",
+    "Pyromane": "Le pyromane se réveille.",
+    "Gitane": "La gitane se réveille.",
+    "Bouc Émissaire": "Le bouc émissaire se réveille.",
+    "Montreur d'Ours": "Le montreur d'ours se réveille.",
+    "Deux Sœurs": "Les deux sœurs se réveillent.",
+    "Trois Frères": "Les trois frères se réveillent.",
+    "Juge Bègue": "Le juge bègue se réveille.",
+    "Chevalier à l'Épée Rouillée": "Le chevalier à l'épée rouillée se réveille.",
+    "Servante Dévouée": "La servante dévouée se réveille.",
+    "Abominable Sectaire": "L'abominable sectaire se réveille.",
+    "Garde Champêtre": "Le garde champêtre se réveille.",
+    "Villageois-Villageois": "Le villageois se réveille.",
 }
 
 ROLE_PROMPTS = {
@@ -50,6 +64,10 @@ ROLE_PROMPTS = {
     "Loup-Garou Blanc": "Choisis un autre loup à éliminer.",
     "Infect Père des Loups": "Choisis d'infecter la victime ou non.",
     "Grand Méchant Loup": "Choisis une seconde victime.",
+    "Comédien": "Choisis une carte de pouvoir à utiliser, ou passe.",
+    "Corbeau": "Désigne un joueur à accuser, ou passe.",
+    "Pyromane": "Désigne une maison à brûler, ou passe.",
+    "Gitane": "Choisis une carte Spiritisme, une question et un Spirite.",
 }
 
 ROLE_SLEEP = {
@@ -72,6 +90,20 @@ ROLE_SLEEP = {
     "Infect Père des Loups": "L'infect père des loups se rendort.",
     "Chien-Loup": "Le chien-loup se rendort.",
     "Enfant Sauvage": "L'enfant sauvage se rendort.",
+    "Comédien": "Le comédien se rendort.",
+    "Corbeau": "Le corbeau se rendort.",
+    "Pyromane": "Le pyromane se rendort.",
+    "Gitane": "La gitane se rendort.",
+    "Bouc Émissaire": "Le bouc émissaire se rendort.",
+    "Montreur d'Ours": "Le montreur d'ours se rendort.",
+    "Deux Sœurs": "Les deux sœurs se rendorment.",
+    "Trois Frères": "Les trois frères se rendorment.",
+    "Juge Bègue": "Le juge bègue se rendort.",
+    "Chevalier à l'Épée Rouillée": "Le chevalier à l'épée rouillée se rendort.",
+    "Servante Dévouée": "La servante dévouée se rendort.",
+    "Abominable Sectaire": "L'abominable sectaire se rendort.",
+    "Garde Champêtre": "Le garde champêtre se rendort.",
+    "Villageois-Villageois": "Le villageois se rendort.",
 }
 
 class Narrator:
@@ -325,7 +357,12 @@ class Narrator:
         if game:
             for name in deaths:
                 try:
-                    self.announce_role(name, game.player(name).role)
+                    role = (game.death_role_label(name)
+                            if hasattr(game, "death_role_label") else game.player(name).role)
+                    if role:
+                        self.announce_role(name, role)
+                    else:
+                        self.say(f"{name} a été éliminé.")
                 except Exception:
                     pass
 
@@ -356,6 +393,7 @@ class Narrator:
             "Joueur de flûte": "Le joueur de flûte a charmé tout le village. Il gagne seul !",
             "Loup-Garou Blanc": "Le loup-garou blanc est le dernier survivant. Il gagne seul !",
             "Ange": "L'ange a été éliminé au premier tour. Il gagne seul !",
+            "Abominable Sectaire": "L'abominable sectaire a éliminé tous ceux qu'il détestait. Il gagne seul !",
             "Aucun": "Il n'y a aucun survivant. Aucun camp ne remporte la victoire.",
         }
         return self.say(phrases.get(winner, f"Victoire du camp {winner}."))

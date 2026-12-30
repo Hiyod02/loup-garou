@@ -17,6 +17,11 @@ ROLES_19 = {"Villageois", "Voyante", "Sorcière", "Chasseur", "Cupidon", "Petite
             "Voleur", "Salvateur", "Ancien", "Idiot du Village", "Renard", "Chien-Loup",
             "Enfant Sauvage", "Loup-Garou", "Grand Méchant Loup", "Infect Père des Loups",
             "Joueur de flûte", "Loup-Garou Blanc", "Ange"}
+# Les 14 rôles ajoutés (Le Pacte complet : 33 rôles).
+ROLES_33 = ROLES_19 | {"Bouc Émissaire", "Corbeau", "Pyromane", "Montreur d'Ours",
+                       "Gitane", "Deux Sœurs", "Trois Frères", "Juge Bègue",
+                       "Chevalier à l'Épée Rouillée", "Comédien", "Servante Dévouée",
+                       "Abominable Sectaire", "Garde Champêtre", "Villageois-Villageois"}
 
 
 class BaremeTest(unittest.TestCase):
@@ -166,14 +171,14 @@ class BaremeTest(unittest.TestCase):
         self.assertEqual(bareme.points_for("Villageois", False, True, "Aucun"), 0)
 
     def test_bareme_complet_et_contraintes(self):
-        self.assertEqual(set(bareme.ROLE_POINTS), ROLES_19)
+        self.assertEqual(set(bareme.ROLE_POINTS), ROLES_33)
         for role, (bonus, penalty) in bareme.ROLE_POINTS.items():
             self.assertIsInstance(bonus, int, role)
             self.assertIsInstance(penalty, int, role)
             self.assertGreaterEqual(bonus, 1, role)
             self.assertLessEqual(bonus, 30, role)
             self.assertLessEqual(penalty, 0, role)
-        for role in (ROLES_19 - set(bareme.SOLO_WINNERS)):
+        for role in (ROLES_33 - set(bareme.SOLO_WINNERS)):
             bonus, penalty = bareme.ROLE_POINTS[role]
             self.assertTrue(3 <= bonus <= 8, role)
             self.assertTrue(-5 <= penalty <= -1, role)

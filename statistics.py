@@ -94,9 +94,25 @@ ROLE_POINTS = {
     # Villageois ou est infecté). Voir ANGE_CONVERTED_WIN_POINTS pour une
     # victoire de son camp après transformation.
     "Ange": (13, -4),
+    # Rôles ajoutés (Nouvelle Lune, Le Village, Personnages) : même logique
+    # que les rôles villageois existants. Le Sectaire est solitaire.
+    "Bouc Émissaire": (6, -1),
+    "Corbeau": (5, -1),
+    "Pyromane": (5, -1),
+    "Montreur d'Ours": (6, -1),
+    "Gitane": (5, -1),
+    "Deux Sœurs": (6, -1),
+    "Trois Frères": (6, -1),
+    "Juge Bègue": (6, -1),
+    "Chevalier à l'Épée Rouillée": (6, -1),
+    "Comédien": (5, -1),
+    "Servante Dévouée": (5, -1),
+    "Garde Champêtre": (6, -1),
+    "Villageois-Villageois": (6, -1),
+    "Abominable Sectaire": (13, -4),
 }
 
-SOLO_WINNERS = ("Joueur de flûte", "Loup-Garou Blanc", "Ange")
+SOLO_WINNERS = ("Joueur de flûte", "Loup-Garou Blanc", "Ange", "Abominable Sectaire")
 
 COUPLE_LABEL = "Amoureux (couple)"
 ANGE_LABEL = "Ange"
@@ -122,6 +138,9 @@ def bareme_key(role, initial_role=None, winner=None, is_lover=False, won=False,
     initial = initial_role or role
     if is_lover and not _solo_win(role, won, winner):
         return COUPLE_LABEL
+    # La Servante Dévouée qui prend un rôle suit le barème de son nouveau rôle.
+    if initial == "Servante Dévouée" and role != initial:
+        initial = role
     if initial == "Ange":
         return ANGE_LABEL if role == "Ange" else ANGE_FAILED_LABEL
     if role == "Loup-Garou" and initial != "Loup-Garou":
@@ -144,6 +163,8 @@ def points_for(role, won, is_lover=False, winner=None, initial_role=None,
     barème du couple.
     """
     initial = initial_role or role
+    if initial == "Servante Dévouée" and role != initial:
+        initial = role
     solo_win = _solo_win(role, won, winner)
     if initial == "Ange":
         if role == "Ange":

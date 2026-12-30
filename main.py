@@ -31,7 +31,9 @@ from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.image import Image
 
 from game import (Game, GameError, BASE_ROLES, UNIQUE_ROLES, WOLF_ROLES, WOLF_TEAM,
-                  SOLO_ROLES, NIGHT_ORDER, preset_composition)
+                  SOLO_ROLES, NIGHT_ORDER, GROUP_ROLES, COMEDIEN_POWERS,
+                  preset_composition)
+import events as event_cards
 from storage import (save_group, delete_group, save_current_game,
                      load_current_game, clear_current_game)
 from statistics import (ROLE_POINTS, COUPLE_POINTS, TRANSFORMED_WOLF_LABEL,
@@ -73,6 +75,20 @@ ROLE_COLORS = {
     "Infect Père des Loups": (0.42, 0.20, 0.34, 1),
     "Chien-Loup": (0.58, 0.45, 0.30, 1),
     "Enfant Sauvage": (0.35, 0.52, 0.30, 1),
+    "Bouc Émissaire": (0.55, 0.48, 0.36, 1),
+    "Corbeau": (0.25, 0.25, 0.32, 1),
+    "Pyromane": (0.80, 0.35, 0.12, 1),
+    "Montreur d'Ours": (0.50, 0.38, 0.22, 1),
+    "Gitane": (0.66, 0.30, 0.50, 1),
+    "Deux Sœurs": (0.74, 0.46, 0.58, 1),
+    "Trois Frères": (0.36, 0.50, 0.64, 1),
+    "Juge Bègue": (0.42, 0.44, 0.56, 1),
+    "Chevalier à l'Épée Rouillée": (0.52, 0.55, 0.62, 1),
+    "Comédien": (0.70, 0.44, 0.24, 1),
+    "Servante Dévouée": (0.38, 0.56, 0.52, 1),
+    "Abominable Sectaire": (0.56, 0.16, 0.42, 1),
+    "Garde Champêtre": (0.34, 0.46, 0.28, 1),
+    "Villageois-Villageois": (0.28, 0.55, 0.38, 1),
 }
 ROLE_INFO = {
     "Villageois": {"camp": "Village", "picto": "house",
@@ -113,6 +129,35 @@ ROLE_INFO = {
         "description": "La première nuit, il choisit définitivement d'être Villageois ou Loup-Garou."},
     "Enfant Sauvage": {"camp": "Ambigus", "picto": "wild_child",
         "description": "La première nuit, il choisit un modèle. Si ce modèle est éliminé, il devient Loup-Garou et dévore avec les loups dès la nuit suivante."},
+    # Nouveaux rôles (Nouvelle Lune, Le Village, Personnages)
+    "Bouc Émissaire": {"camp": "Village", "picto": "goat",
+        "description": "S'il y a égalité lors du vote, il est éliminé. Avant de perdre sa carte, il désigne les joueurs qui auront le droit de voter le lendemain."},
+    "Corbeau": {"camp": "Village", "picto": "crow",
+        "description": "Chaque nuit, il désigne un joueur : celui-ci reçoit 2 voix supplémentaires lors du prochain vote du village."},
+    "Pyromane": {"camp": "Village", "picto": "flame",
+        "description": "Une seule fois dans la partie, il désigne une maison la nuit. Si les Loups-Garous dévorent son habitant, le premier loup à droite de la victime est carbonisé et il n'y a aucune victime."},
+    "Montreur d'Ours": {"camp": "Village", "picto": "bear",
+        "description": "Chaque matin, son ours grogne si un Loup-Garou est l'un de ses deux voisins vivants. S'il est infecté, l'ours grogne toujours."},
+    "Gitane": {"camp": "Village", "picto": "cards",
+        "description": "Elle dispose des 5 cartes Spiritisme. Chaque nuit, elle en choisit une, une question et un joueur qui devient Spirite le matin. La question est posée au premier éliminé, puis la carte est défaussée."},
+    "Deux Sœurs": {"camp": "Village", "picto": "sisters",
+        "description": "Les deux Sœurs se reconnaissent la première nuit. Elles jouent 2 cartes pour 2 joueurs."},
+    "Trois Frères": {"camp": "Village", "picto": "brothers",
+        "description": "Les trois Frères se reconnaissent la première nuit. Ils jouent 3 cartes pour 3 joueurs."},
+    "Juge Bègue": {"camp": "Village", "picto": "judge",
+        "description": "Une fois par partie, il peut exiger un second vote immédiat sans débat. Il signe de sa marque la première nuit pour se faire reconnaître."},
+    "Chevalier à l'Épée Rouillée": {"camp": "Village", "picto": "sword",
+        "description": "S'il est dévoré par les Loups-Garous, le premier loup à sa gauche est contaminé et meurt au début de la nuit suivante. Le village découvre son rôle le matin."},
+    "Comédien": {"camp": "Village", "picto": "theater",
+        "description": "Il possède 3 cartes-pouvoirs (Voyante, Renard, Salvateur) choisies avant la partie. Chacune s'utilise une seule fois, puis la carte est retirée."},
+    "Servante Dévouée": {"camp": "Village", "picto": "broom",
+        "description": "Juste avant la révélation du vote, elle peut prendre la carte du joueur éliminé sans la dévoiler. Elle ne peut pas le faire si elle est amoureuse. Le nouveau rôle est réinitialisé et les effets du mort sont annulés."},
+    "Abominable Sectaire": {"camp": "Solitaire", "picto": "sect",
+        "description": "Le village est divisé en deux groupes. Il gagne seul dès que tous les joueurs de l'autre groupe sont éliminés. Infecté, il devient Loup-Garou."},
+    "Garde Champêtre": {"camp": "Village", "picto": "lantern",
+        "description": "Il reçoit des cartes Événement hors Spiritisme et en annonce une chaque matin à la place du tirage. Il est nommé par le Capitaine."},
+    "Villageois-Villageois": {"camp": "Village", "picto": "house",
+        "description": "Simple villageois sans pouvoir : sa carte a deux faces Villageois."},
 }
 CAMP_COLORS = {
     "Village": (0.13, 0.47, 0.31, 1),
@@ -139,9 +184,24 @@ def role_camp(role):
     return ROLE_INFO.get(role, {}).get("camp", "Village")
 
 
+# Boutons de filtre de l'écran Composition : (camp, libellé).
+ROLE_FILTERS = (("Tous", "Tous"), ("Village", "Village"),
+                ("Loups-Garous", "Loups-Garous"), ("Solitaire", "Solitaires"),
+                ("Ambigus", "Ambigus"))
+
+
+def role_matches_filter(role, camp):
+    """Vrai si le rôle doit être affiché pour ce filtre de camp."""
+    if camp in (None, "Tous"):
+        return True
+    return role_camp(role) == camp
+
+
 def player_camp(player, lovers=()):
     if player.pseudo in (lovers or ()):
         return "Couple"
+    if getattr(player, "bredin", False):
+        return "Loups-Garous"
     if player.role in WOLF_ROLES:
         return "Loups-Garous"
     if player.role in SOLO_ROLES:
@@ -1139,6 +1199,8 @@ class RolesScreen(BaseScreen):
         self.order_enabled = False
         self.original_order = list(self.manager.player_names)
         self.original_ids = list(getattr(self.manager, "player_ids", []))
+        if not hasattr(self.manager, "roles_filter"):
+            self.manager.roles_filter = "Tous"
         preset_row = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(8))
         preset_row.add_widget(soft_button("Modèle Classique", lambda: self.apply_preset("classique"),
                                           "accent", dp(42), 13.5))
@@ -1148,6 +1210,21 @@ class RolesScreen(BaseScreen):
         self.order_button = soft_button("Mélanger l'ordre de passage", self.shuffle_order,
                                         "neutral", dp(42), 14)
         root.add_widget(self.order_button)
+
+        # Filtre par camp : Tous, Village, Loups-Garous, Solitaires, Ambigus.
+        self.camp_buttons = {}
+        filter_scroll = ScrollView(size_hint_y=None, height=dp(42), do_scroll_y=False,
+                                   do_scroll_x=True, bar_width=0)
+        filter_row = BoxLayout(size_hint_x=None, height=dp(42), spacing=dp(6))
+        filter_row.bind(minimum_width=filter_row.setter("width"))
+        for camp, label in ROLE_FILTERS:
+            button = soft_button(label, lambda c=camp: self.set_filter(c), "neutral", dp(40), 12.5)
+            button.size_hint_x = None
+            button.width = dp(98)
+            self.camp_buttons[camp] = button
+            filter_row.add_widget(button)
+        filter_scroll.add_widget(filter_row)
+        root.add_widget(filter_scroll)
 
         summary = Card(padding=[dp(14), dp(12)], spacing=dp(6))
         top = BoxLayout(size_hint_y=None, height=dp(26), spacing=dp(8))
@@ -1163,10 +1240,79 @@ class RolesScreen(BaseScreen):
         summary.add_widget(self.total)
         root.add_widget(summary)
 
-        scroll, box = ui.make_scroll(spacing=dp(10))
-        tutorial_tip(self, box, "roles")
+        # Cartes Événement : choix Oui/Non et fréquence de tirage.
+        try:
+            self.events_enabled = bool(profiles.get_setting("events_enabled", False))
+        except Exception:
+            self.events_enabled = False
+        try:
+            self.event_frequency = max(1, min(3, int(profiles.get_setting("event_frequency", 1))))
+        except Exception:
+            self.event_frequency = 1
+        events_card = Card(padding=[dp(12), dp(10)], spacing=dp(6))
+        events_card.add_widget(eyebrow("Cartes Événement · Nouvelle Lune", ui.THEME["accent"]))
+        events_card.add_widget(make_paragraph(
+            "36 cartes : 24 Pleine Lune, 7 Premier Croissant et 5 Nouvelle Lune. "
+            "Elles s'ajoutent aux règles normales. À chaque matin tiré, la carte est "
+            "appliquée ; les effets sociaux restent à lire par le meneur.",
+            size=11.5, color=ui.THEME["muted"]))
+        self.events_buttons = {}
+        yes_no = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
+        for label, value in (("Avec cartes", True), ("Sans cartes", False)):
+            button = soft_button(label, lambda v=value: self.set_events(enabled=v),
+                                 "neutral", dp(38), 12)
+            self.events_buttons[("enabled", value)] = button
+            yes_no.add_widget(button)
+        events_card.add_widget(yes_no)
+        freq_row = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
+        for label, value in (("Chaque matin", 1), ("1 matin sur 2", 2), ("1 matin sur 3", 3)):
+            button = soft_button(label, lambda v=value: self.set_events(frequency=v),
+                                 "neutral", dp(38), 12)
+            self.events_buttons[("freq", value)] = button
+            freq_row.add_widget(button)
+        events_card.add_widget(freq_row)
+        self.events_summary = make_label("", 12, dp(20), color=ui.THEME["muted"], halign="left")
+        events_card.add_widget(self.events_summary)
+        root.add_widget(events_card)
+
+        self.list_scroll, self.list_box = ui.make_scroll(spacing=dp(10))
+        root.add_widget(self.list_scroll)
+        root.add_widget(make_button("LANCER LA PARTIE", self.launch, ui.THEME["green"], dp(52), 16))
+        root.add_widget(soft_button("Sauvegarder ce groupe", self.save_group, "accent", dp(42), 14))
+        self.refresh()
+        self.refresh_filter_buttons()
+        self.refresh_events_buttons()
+        self.build_role_list()
+        self.add_widget(root)
+
+    def set_filter(self, camp):
+        self.manager.roles_filter = camp
+        self.refresh_filter_buttons()
+        self.build_role_list()
+
+    def refresh_filter_buttons(self):
+        current = getattr(self.manager, "roles_filter", "Tous")
+        for camp, button in getattr(self, "camp_buttons", {}).items():
+            try:
+                if camp == current:
+                    button.set_fill(ui.THEME["accent"], (1, 1, 1, 1))
+                else:
+                    button.set_fill(ui.THEME["soft"], ui.THEME["text"])
+            except Exception:
+                pass
+
+    def build_role_list(self):
+        if not hasattr(self, "list_box"):
+            return
+        self.list_box.clear_widgets()
+        self.rows = {}
+        current = getattr(self.manager, "roles_filter", "Tous")
+        if current == "Tous":
+            tutorial_tip(self, self.list_box, "roles")
         card_h = compact_card_height()
         for role in BASE_ROLES:
+            if not role_matches_filter(role, current):
+                continue
             card = Card(padding=dp(6), spacing=dp(6))
             card.add_widget(RoleCard(role=role, compact=True, size_hint_y=None, height=card_h))
             controls = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
@@ -1182,13 +1328,48 @@ class RolesScreen(BaseScreen):
             controls.add_widget(plus)
             controls.add_widget(Widget())
             card.add_widget(controls)
-            box.add_widget(card)
+            if role in GROUP_ROLES:
+                card.add_widget(make_label(
+                    f"{GROUP_ROLES[role]} cartes pour {GROUP_ROLES[role]} joueurs (0 ou {GROUP_ROLES[role]})",
+                    11.5, dp(18), color=ui.THEME["muted"], halign="center"))
+            self.list_box.add_widget(card)
             self.rows[role] = value
-        root.add_widget(scroll)
-        root.add_widget(make_button("LANCER LA PARTIE", self.launch, ui.THEME["green"], dp(52), 16))
-        root.add_widget(soft_button("Sauvegarder ce groupe", self.save_group, "accent", dp(42), 14))
         self.refresh()
-        self.add_widget(root)
+
+    def set_events(self, enabled=None, frequency=None):
+        if enabled is not None:
+            self.events_enabled = bool(enabled)
+        if frequency is not None:
+            self.event_frequency = max(1, min(3, int(frequency)))
+        try:
+            profiles.set_setting("events_enabled", 1 if self.events_enabled else 0)
+            profiles.set_setting("event_frequency", self.event_frequency)
+        except Exception:
+            pass
+        self.refresh_events_buttons()
+
+    def refresh_events_buttons(self):
+        for key, button in getattr(self, "events_buttons", {}).items():
+            kind, value = key
+            if kind == "enabled":
+                active = self.events_enabled == value
+            else:
+                active = self.events_enabled and self.event_frequency == value
+            try:
+                if active:
+                    button.set_fill(ui.THEME["green"], (1, 1, 1, 1))
+                else:
+                    button.set_fill(ui.THEME["soft"], ui.THEME["text"])
+            except Exception:
+                pass
+        summary = getattr(self, "events_summary", None)
+        if summary is not None:
+            if self.events_enabled:
+                freq = {1: "chaque matin", 2: "1 matin sur 2", 3: "1 matin sur 3"}.get(
+                    self.event_frequency, "chaque matin")
+                summary.text = f"Cartes Événement activées : {freq}."
+            else:
+                summary.text = "Cartes Événement désactivées : la partie suit les règles normales."
 
     def valid_composition(self, composition):
         """Vrai si la composition correspond au nombre de joueurs actuel."""
@@ -1208,6 +1389,8 @@ class RolesScreen(BaseScreen):
             if count < 0 or count != value:
                 return False
             if role in UNIQUE_ROLES and count > 1:
+                return False
+            if role in GROUP_ROLES and count not in (0, GROUP_ROLES[role]):
                 return False
             total += count
         extra = 2 if composition.get("Voleur", 0) > 0 else 0
@@ -1241,10 +1424,22 @@ class RolesScreen(BaseScreen):
         n = len(self.manager.player_names)
         if delta < 0 and self.counts[role] <= 0:
             return
-        proposed = self.counts[role] + delta
-        if delta > 0 and role in UNIQUE_ROLES and proposed > 1:
+        if delta > 0 and role in UNIQUE_ROLES and self.counts[role] >= 1:
             return self.manager.alert(f"Un seul rôle {role} maximum par partie.")
-        total = sum(self.counts.values()) + delta
+        if role in GROUP_ROLES:
+            proposed = GROUP_ROLES[role] if delta > 0 else 0
+            if proposed == self.counts[role]:
+                return
+        elif delta > 0:
+            if role in UNIQUE_ROLES or role in GROUP_ROLES:
+                proposed = 1 if self.counts[role] == 0 else self.counts[role]
+            else:
+                proposed = self.counts[role] + 1
+        else:
+            proposed = self.counts[role] - 1
+        if proposed == self.counts[role] and delta != 0 and role not in GROUP_ROLES:
+            return
+        total = sum(self.counts.values()) - self.counts[role] + proposed
         thief_count = proposed if role == "Voleur" else self.counts["Voleur"]
         maximum = n + (2 if thief_count > 0 else 0)
         if delta > 0 and total > maximum:
@@ -1257,8 +1452,8 @@ class RolesScreen(BaseScreen):
         self.refresh()
 
     def refresh(self):
-        for role, value in self.counts.items():
-            self.rows[role].text = str(value)
+        for role, value in self.rows.items():
+            value.text = str(self.counts.get(role, 0))
         total = sum(self.counts.values())
         n = len(self.manager.player_names)
         extra = 2 if self.counts.get("Voleur", 0) > 0 else 0
@@ -1296,6 +1491,58 @@ class RolesScreen(BaseScreen):
         dialog.open()
 
     def launch(self):
+        n = len(self.manager.player_names)
+        extra = 2 if self.counts.get("Voleur", 0) > 0 else 0
+        if sum(self.counts.values()) != n + extra:
+            return self.manager.alert(f"La composition doit contenir {n + extra} cartes.")
+        for role, size in GROUP_ROLES.items():
+            if self.counts.get(role, 0) not in (0, size):
+                return self.manager.alert(f"Il faut 0 ou {size} cartes {role}.")
+        if self.counts.get("Abominable Sectaire", 0) > 0:
+            return self.ask_sectaire_groups()
+        self._start_game()
+
+    def ask_sectaire_groups(self):
+        names = list(self.manager.player_names)
+        groups = {name: index % 2 for index, name in enumerate(names)}
+        dialog = ui.Dialog("Abominable Sectaire", size_hint=(0.92, None),
+                           height=min(dp(560), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        box.add_widget(make_paragraph(
+            "Le village est divisé en deux groupes secrets (A et B). L'Abominable "
+            "Sectaire gagne seul quand tous les joueurs de l'autre groupe sont éliminés. "
+            "Touche un joueur pour changer son groupe.", size=12.5))
+        buttons = {}
+
+        def refresh_buttons():
+            for name, btn in buttons.items():
+                btn.text = f"{name} — Groupe {'A' if groups[name] == 0 else 'B'}"
+                btn.set_selected(False)
+
+        def toggle(name):
+            groups[name] = 1 - groups[name]
+            refresh_buttons()
+
+        for name in names:
+            btn = ChoiceButton(f"{name} — Groupe {'A' if groups[name] == 0 else 'B'}",
+                               lambda n=name: toggle(n), accent=ui.THEME["accent"])
+            buttons[name] = btn
+            box.add_widget(btn)
+        dialog.body.add_widget(scroll)
+
+        def validate(*_):
+            if set(groups.values()) != {0, 1}:
+                return self.manager.alert("Les deux groupes doivent avoir au moins un joueur.")
+            dialog.dismiss()
+            self._start_game(groups)
+
+        dialog.body.add_widget(make_button("Valider et lancer la partie", validate,
+                                           ui.THEME["green"], dp(48), 16))
+        dialog.body.add_widget(soft_button("Annuler", dialog.dismiss, "neutral", dp(42)))
+        dialog.open()
+
+    def _start_game(self, sectaire_groups=None):
         try:
             self.manager.game = Game(self.manager.player_names.copy(), self.counts.copy())
             for p in self.manager.game.players:
@@ -1303,6 +1550,13 @@ class RolesScreen(BaseScreen):
                     p.id = self.manager.player_ids[self.manager.player_names.index(p.pseudo)]
                 except (ValueError, IndexError):
                     pass
+            self.manager.game.events_enabled = bool(getattr(self, "events_enabled", False))
+            self.manager.game.event_frequency = int(getattr(self, "event_frequency", 1) or 1)
+            if sectaire_groups:
+                try:
+                    self.manager.game.set_sectaire_groups(sectaire_groups)
+                except GameError:
+                    self.manager.game.sectaire_groups = dict(sectaire_groups)
             self.manager.game.start()
             if getattr(self.manager, "soiree", None):
                 self.manager.soiree.update({
@@ -1514,7 +1768,8 @@ ROLE_SECONDS = {"Voleur": 30, "Cupidon": 30, "Salvateur": 25, "Voyante": 25,
                 "Loup-Garou": 45, "Sorcière": 30, "Joueur de flûte": 30,
                 "Chien-Loup": 25, "Enfant Sauvage": 25, "Renard": 25,
                 "Infect Père des Loups": 25, "Grand Méchant Loup": 25,
-                "Loup-Garou Blanc": 25}
+                "Loup-Garou Blanc": 25, "Comédien": 45, "Corbeau": 25,
+                "Pyromane": 25, "Gitane": 45}
 
 
 def role_timer_key(role):
@@ -1580,7 +1835,7 @@ def tutorial_tip(screen, parent, step_key):
 
 
 def show_rules_dialog():
-    """Aide-mémoire : ordre de nuit et résumé des 19 rôles."""
+    """Aide-mémoire : ordre de nuit et résumé des 33 rôles."""
     dialog = ui.Dialog("Aide-mémoire des règles", size_hint=(0.94, None),
                        height=min(dp(660), Window.height - dp(24)))
     scroll, box = ui.make_scroll(spacing=dp(10))
@@ -1615,7 +1870,7 @@ def show_rules_dialog():
             play_card.add_widget(make_label(f"{role} ×{count}", 14, dp(24), bold=True,
                                             halign="left"))
         box.add_widget(play_card)
-    box.add_widget(make_label("Les 19 rôles", 17, dp(26), bold=True, halign="left"))
+    box.add_widget(make_label("Les 33 rôles", 17, dp(26), bold=True, halign="left"))
     for role in BASE_ROLES:
         info = ROLE_INFO.get(role, {})
         card = Card(padding=[dp(12), dp(10)], spacing=dp(4))
@@ -1903,6 +2158,93 @@ class NightScreen(BaseScreen):
                 box.add_widget(ChoiceButton(name, lambda n=name: self.white_wolf_pick(n),
                                             accent=lgb_color))
             root.add_widget(scroll)
+        elif self.role == "Comédien":
+            left = g.comedien_powers_left()
+            if not left:
+                root.add_widget(make_label("Plus aucune carte-pouvoir disponible.", 14, dp(30),
+                                           color=ui.THEME["muted"]))
+                return
+            if getattr(self, "comedien_power", None) not in left:
+                self.comedien_power = left[0]
+            root.add_widget(make_label("Choisis une carte-pouvoir, puis un joueur.", 14, dp(30),
+                                       color=ui.THEME["muted"], halign="left"))
+            row = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(6))
+            for power in COMEDIEN_POWERS:
+                if power not in left:
+                    continue
+                row.add_widget(soft_button(power, lambda p=power: self.comedien_set_power(p),
+                                           "accent" if power == self.comedien_power else "neutral",
+                                           dp(40), 12.5))
+            root.add_widget(row)
+            hints = {
+                "Voyante": "Voyante : découvre le rôle secret d'un joueur.",
+                "Renard": "Renard : flaire un groupe de trois joueurs voisins. Si aucun loup n'y est, la carte est perdue comme pour le Renard.",
+                "Salvateur": "Salvateur : protège un joueur des Loups-Garous cette nuit (tu peux te protéger).",
+            }
+            root.add_widget(make_paragraph(hints.get(self.comedien_power, ""), size=12.5,
+                                           color=ui.THEME["muted"]))
+            root.add_widget(make_label("Cartes déjà utilisées : " + (", ".join(g.comedien_used) or "aucune"),
+                                       11.5, dp(20), color=ui.THEME["muted"], halign="left"))
+            scroll, box = ui.make_scroll(spacing=dp(8))
+            scroll.size_hint_y = 1
+            accent = ROLE_COLORS.get("Comédien", ui.THEME["accent"])
+            for p in g.living:
+                box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: self.comedien_pick(n),
+                                            accent=accent))
+            root.add_widget(scroll)
+        elif self.role == "Corbeau":
+            root.add_widget(make_label("Désigne le joueur accusé par le Corbeau.", 14, dp(30),
+                                       color=ui.THEME["muted"], halign="left"))
+            root.add_widget(make_paragraph(
+                "Le joueur désigné reçoit 2 voix supplémentaires lors du prochain vote du village.",
+                size=12.5, color=ui.THEME["muted"]))
+            self.target_buttons(root, self.corbeau_pick)
+        elif self.role == "Pyromane":
+            root.add_widget(make_label("Désigne une maison (un joueur) à brûler.", 14, dp(30),
+                                       color=ui.THEME["muted"], halign="left"))
+            root.add_widget(make_paragraph(
+                "Une seule fois dans la partie. Si les Loups-Garous dévorent cet habitant cette nuit, "
+                "le premier loup à sa droite est carbonisé et il n'y a aucune victime.",
+                size=12.5, color=ui.THEME["muted"]))
+            self.target_buttons(root, self.pyro_pick)
+        elif self.role == "Gitane":
+            deck = list(g.gitane_deck)
+            if not deck:
+                root.add_widget(make_label("Toutes les cartes Spiritisme ont été utilisées.",
+                                           13, dp(26), color=ui.THEME["muted"]))
+                return
+            if getattr(self, "gitane_card", None) not in deck:
+                self.gitane_card = deck[0]
+            if getattr(self, "gitane_question", None) not in range(4):
+                self.gitane_question = 0
+            root.add_widget(make_label("Choisis une carte Spiritisme, une question et le Spirite.",
+                                       14, dp(28), color=ui.THEME["muted"], halign="left"))
+            row = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(6))
+            for num in deck:
+                row.add_widget(soft_button(f"Carte {num}", lambda n=num: self.gitane_set_card(n),
+                                           "accent" if num == self.gitane_card else "neutral",
+                                           dp(38), 12))
+            root.add_widget(row)
+            questions = event_cards.SPIRIT_CARDS.get(self.gitane_card, ())
+            root.add_widget(make_paragraph(
+                "\n".join(f"{i + 1}. {q}" for i, q in enumerate(questions)), size=12,
+                color=ui.THEME["muted"]))
+            qrow = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
+            for i in range(len(questions)):
+                qrow.add_widget(soft_button(f"Question {i + 1}",
+                                            lambda n=i: self.gitane_set_question(n),
+                                            "accent" if i == self.gitane_question else "neutral",
+                                            dp(36), 11.5))
+            root.add_widget(qrow)
+            root.add_widget(make_label("Qui devient Spirite ce matin ?", 13.5, dp(24),
+                                       bold=True, halign="left"))
+            scroll, box = ui.make_scroll(spacing=dp(8))
+            scroll.size_hint_y = 1
+            accent = ROLE_COLORS.get("Gitane", ui.THEME["accent"])
+            for p in g.living:
+                box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: self.gitane_pick(n),
+                                            accent=accent))
+            root.add_widget(scroll)
         elif self.role == "Voyante":
             root.add_widget(make_label("Choisis un joueur pour découvrir son rôle.", 14, dp(34),
                                        color=ui.THEME["muted"], halign="left"))
@@ -2048,7 +2390,9 @@ class NightScreen(BaseScreen):
                 "Salvateur": "salvateur_done", "Joueur de flûte": "flute_done",
                 "Chien-Loup": "chien_done", "Enfant Sauvage": "enfant_done",
                 "Renard": "renard_done", "Infect Père des Loups": "infect_done",
-                "Grand Méchant Loup": "gm_done", "Loup-Garou Blanc": "white_done"}.get(self.role)
+                "Grand Méchant Loup": "gm_done", "Loup-Garou Blanc": "white_done",
+                "Comédien": "comedien_done", "Corbeau": "corbeau_done",
+                "Pyromane": "pyro_done", "Gitane": "gitane_done"}.get(self.role)
         if flag:
             setattr(g, flag, True)
         self.manager.narrator.sleep(self.role)
@@ -2242,6 +2586,74 @@ class NightScreen(BaseScreen):
         except GameError as e:
             self.manager.alert(str(e))
 
+    def comedien_set_power(self, power):
+        self.comedien_power = power
+        self.on_pre_enter()
+
+    def comedien_pick(self, name):
+        power = getattr(self, "comedien_power", None)
+        try:
+            result = self.manager.game.comedien_act(power, name)
+            self.manager.audio.sfx("seer" if power in ("Voyante", "Renard") else "wake")
+            if power == "Voyante":
+                message = f"Carte Voyante utilisée.\nRôle de {name} : {result['role']}"
+            elif power == "Renard":
+                names = ", ".join(result["group"])
+                if result["found"]:
+                    message = (f"Carte Renard utilisée.\nGroupe flairé : {names}.\n"
+                               "OUI, au moins un loup s'y cache.")
+                else:
+                    message = (f"Carte Renard utilisée.\nGroupe flairé : {names}.\n"
+                               "NON, aucun loup dans ce groupe.")
+            else:
+                message = f"Carte Salvateur utilisée.\n{name} est protégé cette nuit."
+            self.comedien_power = None
+            self.show_action_result(message)
+        except GameError as e:
+            self.manager.alert(str(e))
+
+    def corbeau_pick(self, name):
+        try:
+            self.manager.game.corbeau_choose(name)
+            self.manager.audio.sfx("wake")
+            self.show_action_result(
+                f"{name} est accusé par le Corbeau.\n"
+                "Il recevra 2 voix supplémentaires au prochain vote du village.")
+        except GameError as e:
+            self.manager.alert(str(e))
+
+    def pyro_pick(self, name):
+        try:
+            self.manager.game.pyro_choose(name)
+            self.manager.audio.sfx("wake")
+            self.show_action_result(
+                f"La maison de {name} est désignée.\nSi les Loups-Garous dévorent {name} "
+                "cette nuit, le premier loup à sa droite est carbonisé et il n'y a aucune victime.")
+        except GameError as e:
+            self.manager.alert(str(e))
+
+    def gitane_set_card(self, card):
+        self.gitane_card = card
+        self.gitane_question = 0
+        self.on_pre_enter()
+
+    def gitane_set_question(self, question):
+        self.gitane_question = question
+        self.on_pre_enter()
+
+    def gitane_pick(self, name):
+        try:
+            card = getattr(self, "gitane_card", None)
+            question = getattr(self, "gitane_question", 0) or 0
+            self.manager.game.gitane_act(card, question, name)
+            self.manager.audio.sfx("seer")
+            text = event_cards.SPIRIT_CARDS[card][question]
+            self.show_action_result(
+                f"Carte Spiritisme ({card}), question {question + 1}.\n« {text} »\n"
+                f"Spirite : {name}.\nLe matin, {name} posera cette question au premier éliminé.")
+        except GameError as e:
+            self.manager.alert(str(e))
+
     def wolf_pick(self, n):
         confirm_elimination(n, lambda: self.wolf_confirm(n))
 
@@ -2305,11 +2717,15 @@ class NightScreen(BaseScreen):
 
     def morning(self):
         self.stop_timer()
-        deaths = self.manager.game.finish_night()
+        g = self.manager.game
+        deaths = g.finish_night()
+        event = g.draw_morning_event()
+        if event and event.get("id") == "miraculée":
+            deaths = [n for n in deaths if g.player(n).alive]
         if deaths:
             self.manager.audio.sfx("death")
         self.manager.morning_deaths = deaths
-        self.manager.narrator.morning(deaths, self.manager.game)
+        self.manager.narrator.morning(deaths, g)
         self.manager.save_game(self.manager.game)
         if self.manager.game.pending_hunters:
             self.manager.hunter_return = "day"
@@ -2470,7 +2886,17 @@ class DayScreen(BaseScreen):
         g._action_context = "day"
         self.manager.audio.play_music("day", fresh=True)
         self.manager.narrator.village_wakes()
-        deaths = self.manager.morning_deaths
+        deaths = list(self.manager.morning_deaths)
+        # Carte Événement du matin (déjà tirée par finish_night, ou plus tard
+        # par le Garde Champêtre).
+        event = None
+        if g.current_event and g.current_event.get("night") == g.night_number:
+            event = g.current_event
+        elif not g.winner:
+            event = g.draw_morning_event()
+        if event and event.get("id") == "miraculée":
+            deaths = [n for n in deaths if g.player(n).alive]
+            self.manager.morning_deaths = deaths
         pause = ui.PauseIconButton(callback=self.pause_game, fill_color=ui.THEME["soft"],
                                    icon_color=ui.THEME["text"])
         root = self.make_root(subtitle=f"Jour {g.night_number}", actions=[pause])
@@ -2480,10 +2906,14 @@ class DayScreen(BaseScreen):
         if deaths:
             for name in deaths:
                 dead_player = g.player(name)
-                camp = player_camp(dead_player, g.lovers)
-                color = team_color(dead_player.role, dead_player.pseudo in (g.lovers or ()))
-                card.add_widget(make_paragraph(f"{name} — {dead_player.role} ({camp_label(camp)})",
-                                               size=15, bold=True, color=color))
+                if g.death_role_visible(name):
+                    camp = player_camp(dead_player, g.lovers)
+                    color = team_color(dead_player.role, dead_player.pseudo in (g.lovers or ()))
+                    card.add_widget(make_paragraph(f"{name} — {dead_player.role} ({camp_label(camp)})",
+                                                   size=15, bold=True, color=color))
+                else:
+                    card.add_widget(make_paragraph(f"{name} — rôle caché", size=15, bold=True,
+                                                   color=ui.THEME["muted"]))
         else:
             card.add_widget(make_label("Aucun mort cette nuit", 16, dp(28), bold=True, halign="left"))
             card.add_widget(make_paragraph("Le village se réveille au complet.", size=13,
@@ -2491,26 +2921,303 @@ class DayScreen(BaseScreen):
         if g.village_powers_lost:
             card.add_widget(make_paragraph("L'Ancien a été éliminé : les pouvoirs du village sont perdus jusqu'à la fin de la partie.",
                                            size=12, bold=True, color=ui.THEME["red"]))
+        if g.seer_public_result and g.seer_public_night == g.night_number:
+            card.add_widget(make_paragraph(
+                f"Somnambulisme : la Voyante a découvert un {g.seer_public_result}.",
+                size=12, bold=True, color=ui.THEME["accent"]))
         root.add_widget(card)
         if g.winner:
             self.manager.narrator.announce_winner(g.winner)
             self.manager.audio.play_victory()
             self.manager.current = "victory"
             return
+        if event:
+            root.add_widget(self._event_card(event))
+        bear_card = self._bear_card()
+        if bear_card is not None:
+            root.add_widget(bear_card)
+        spirit = self._spirit_card()
+        if spirit is not None:
+            root.add_widget(spirit)
+        notes = self._day_notes()
+        if notes is not None:
+            root.add_widget(notes)
+        actions = self._day_actions()
+        if actions is not None:
+            root.add_widget(actions)
         self.manager.narrator.vote_start()
-        root.add_widget(make_label("Vote du village", 17, dp(26), bold=True, halign="left"))
-        root.add_widget(make_label("Un seul joueur peut être éliminé.", 13.5, dp(22),
-                                   color=ui.THEME["muted"], halign="left"))
-        root.add_widget(self._discussion_row())
-        scroll, box = ui.make_scroll(spacing=dp(8))
-        scroll.size_hint_y = 1
-        for p in g.living:
-            box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: self.vote(n),
-                                        accent=ui.THEME["accent"]))
-        root.add_widget(scroll)
+        if g.vote_cancelled_today:
+            root.add_widget(make_label("Vote supprimé", 17, dp(26), bold=True, halign="left"))
+            root.add_widget(make_paragraph(
+                "Déluge : le vote du village est supprimé aujourd'hui. Passe à la nuit suivante.",
+                size=13.5, color=ui.THEME["muted"]))
+            root.add_widget(Widget())
+            root.add_widget(make_button("PASSER À LA NUIT SUIVANTE", self.start_next_night,
+                                        ui.THEME["green"], dp(52), 16))
+        else:
+            title = "Second vote du village" if g.second_vote_pending else "Vote du village"
+            subtitle = ("Un seul joueur peut être éliminé." if not g.second_vote_pending
+                        else f"Second vote immédiat : {g.second_vote_reason or 'événement'}.")
+            root.add_widget(make_label(title, 17, dp(26), bold=True, halign="left"))
+            root.add_widget(make_label(subtitle, 13.5, dp(22),
+                                       color=ui.THEME["muted"], halign="left"))
+            root.add_widget(self._discussion_row())
+            scroll, box = ui.make_scroll(spacing=dp(8))
+            scroll.size_hint_y = 1
+            for p in g.living:
+                box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: self.vote(n),
+                                            accent=ui.THEME["accent"]))
+            root.add_widget(scroll)
         root.add_widget(soft_button("Voir tous les joueurs éliminés", self.show_dead,
                                     "neutral", dp(42), 14))
         self.add_widget(root)
+
+    def _event_card(self, event):
+        card = Card(padding=[dp(14), dp(12)], spacing=dp(4),
+                    fill=ui.THEME["accent_soft"], radius=dp(16))
+        moon = event_cards.moon_label(event)
+        timing = event_cards.timing_label(event)
+        card.add_widget(eyebrow(f"Carte Événement · {moon} · {timing}", ui.THEME["accent"]))
+        card.add_widget(make_label(event.get("name", ""), 17, dp(28), bold=True, halign="left"))
+        card.add_widget(make_paragraph(event.get("text", ""), size=12.5))
+        if event.get("result"):
+            card.add_widget(make_paragraph(f"Application : {event['result']}", size=12,
+                                           bold=True, color=ui.THEME["accent"]))
+        if event.get("manual"):
+            card.add_widget(make_paragraph("Effet social : à lire et à appliquer par le meneur.",
+                                           size=11.5, color=ui.THEME["muted"]))
+        return card
+
+    def _bear_card(self):
+        g = self.manager.game
+        holder = g.montreur_holder()
+        if not holder:
+            return None
+        card = Card(padding=[dp(12), dp(10)], spacing=dp(4))
+        card.add_widget(eyebrow("Montreur d'Ours",
+                                 ROLE_COLORS.get("Montreur d'Ours", ui.THEME["accent"])))
+        if g.bear_growl():
+            card.add_widget(make_paragraph(
+                "L'ours grogne ! Un Loup-Garou est l'un des deux voisins vivants du "
+                "Montreur d'Ours (ou il a été infecté).", size=12.5, bold=True))
+        else:
+            card.add_widget(make_paragraph(
+                "L'ours ne grogne pas : aucun Loup-Garou n'est son voisin vivant.",
+                size=12.5, color=ui.THEME["muted"]))
+        return card
+
+    def _spirit_card(self):
+        g = self.manager.game
+        if not (g.spirite_today and g.spirit_card_today):
+            return None
+        card = Card(padding=[dp(12), dp(10)], spacing=dp(5))
+        card.add_widget(eyebrow("Spiritisme", ROLE_COLORS.get("Gitane", ui.THEME["accent"])))
+        questions = event_cards.SPIRIT_CARDS.get(g.spirit_card_today, ())
+        card.add_widget(make_label(f"Spirite : {g.spirite_today}", 15, dp(26), bold=True, halign="left"))
+        card.add_widget(make_paragraph(
+            "Le Spirite lit les questions à voix haute, puis en pose une seule au premier "
+            "joueur éliminé (réponse oui ou non).", size=11.5, color=ui.THEME["muted"]))
+        chosen = g.spirit_question_today
+        if chosen is None:
+            card.add_widget(make_paragraph(
+                "\n".join(f"{i + 1}. {q}" for i, q in enumerate(questions)), size=12.5))
+        elif 0 <= chosen < len(questions):
+            card.add_widget(make_paragraph(f"Question {chosen + 1} : {questions[chosen]}",
+                                           size=13, bold=True))
+        if g.spirit_answer_today:
+            card.add_widget(make_label(f"Réponse du défunt : {g.spirit_answer_today.upper()}",
+                                       14, dp(24), bold=True, halign="left"))
+        else:
+            row = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
+            row.add_widget(soft_button("Réponse OUI", lambda: self.spirit_answer(True),
+                                       "accent", dp(40), 13))
+            row.add_widget(soft_button("Réponse NON", lambda: self.spirit_answer(False),
+                                       "neutral", dp(40), 13))
+            card.add_widget(row)
+        return card
+
+    def spirit_answer(self, answer):
+        try:
+            self.manager.game.gitane_answer(answer)
+            self.build_day()
+        except GameError as e:
+            self.manager.alert(str(e))
+
+    def _day_notes(self):
+        g = self.manager.game
+        lines = []
+        if g.corbeau_target:
+            lines.append(f"Corbeau : {g.corbeau_target} recevra 2 voix supplémentaires.")
+        if g.allowed_voters and g.allowed_voters_day == g.night_number:
+            lines.append("Bouc Émissaire : seuls " + ", ".join(g.allowed_voters)
+                         + " peuvent voter aujourd'hui.")
+        if g.pile_ou_face_active:
+            lines.append("Pile ou Face : le prochain vote est soumis à un tirage à pile ou face.")
+        if g.pacte_du_diable_active:
+            lines.append("Pacte avec le Diable : le condamné peut choisir de survivre.")
+        if g.juge_second_vote_requested:
+            lines.append("Juge Bègue : un second vote suivra le premier vote du jour.")
+        if not lines:
+            return None
+        card = Card(padding=[dp(12), dp(10)], spacing=dp(4))
+        card.add_widget(eyebrow("Effets du jour", ui.THEME["accent"]))
+        for line in lines:
+            card.add_widget(make_paragraph(line, size=12.5))
+        return card
+
+    def _day_actions(self):
+        g = self.manager.game
+        bouc = g.bouc_voters_pending and any(p.alive and p.role == "Bouc Émissaire" for p in g.players)
+        juge = next((p for p in g.players if p.alive and p.role == "Juge Bègue"), None)
+        garde = next((p for p in g.players if p.alive and p.role == "Garde Champêtre"), None)
+        can_juge = (juge is not None and not g.juge_used
+                    and not g.juge_second_vote_requested and not g.second_vote_pending)
+        can_garde = garde is not None and not g.garde_used_today and bool(g.garde_hand)
+        if not (bouc or can_juge or g.bourreau_required or g.bredin_pending or can_garde):
+            return None
+        card = Card(padding=[dp(12), dp(10)], spacing=dp(6))
+        card.add_widget(eyebrow("Actions du jour", ui.THEME["accent"]))
+        if bouc:
+            card.add_widget(soft_button("Bouc Émissaire : désigner les votants du lendemain",
+                                        self.bouc_dialog, "accent", dp(40), 12.5))
+        if can_juge:
+            card.add_widget(soft_button("Juge Bègue : exiger un second vote", self.juge_action,
+                                        "accent", dp(40), 12.5))
+        if g.bourreau_required:
+            card.add_widget(soft_button("Élire le Bourreau", self.bourreau_dialog,
+                                        "accent", dp(40), 12.5))
+        if g.bredin_pending:
+            card.add_widget(soft_button("Méchant Bredin : désigner l'allié secret",
+                                        self.bredin_dialog, "accent", dp(40), 12.5))
+        if can_garde:
+            card.add_widget(soft_button("Garde Champêtre : annoncer une carte",
+                                        self.garde_dialog, "accent", dp(40), 12.5))
+        return card
+
+    def juge_action(self):
+        try:
+            self.manager.game.juge_trigger()
+            self.manager.alert("Le Juge Bègue exige un second vote immédiat sans débat.",
+                               self.build_day)
+        except GameError as e:
+            self.manager.alert(str(e))
+
+    def bouc_dialog(self):
+        g = self.manager.game
+        chosen = []
+        dialog = ui.Dialog("Bouc Émissaire", size_hint=(0.92, None),
+                           height=min(dp(520), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        box.add_widget(make_paragraph(
+            "Le Bouc Émissaire désigne les joueurs qui auront le droit de voter au prochain jour.",
+            size=12.5))
+        buttons = {}
+
+        def toggle(name):
+            if name in chosen:
+                chosen.remove(name)
+            else:
+                chosen.append(name)
+            buttons[name].set_selected(name in chosen)
+
+        for p in g.living:
+            btn = ChoiceButton(p.pseudo, lambda n=p.pseudo: toggle(n), accent=ui.THEME["accent"])
+            buttons[p.pseudo] = btn
+            box.add_widget(btn)
+        dialog.body.add_widget(scroll)
+
+        def validate(*_):
+            try:
+                voters = g.bouc_set_voters(chosen)
+                dialog.dismiss()
+                self.manager.alert("Votants du lendemain :\n" + ", ".join(voters), self.build_day)
+            except GameError as e:
+                self.manager.alert(str(e))
+
+        dialog.body.add_widget(make_button("Valider", validate, ui.THEME["green"], dp(46), 15))
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(40)))
+        dialog.open()
+
+    def bourreau_dialog(self):
+        g = self.manager.game
+        dialog = ui.Dialog("Élire le Bourreau", size_hint=(0.92, None),
+                           height=min(dp(500), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        box.add_widget(make_paragraph(
+            "Les villageois élisent un Bourreau. Lui seul connaîtra l'identité des victimes du vote.",
+            size=12.5))
+
+        def pick(name):
+            try:
+                g.set_bourreau(name)
+                dialog.dismiss()
+                self.manager.alert(f"{name} est élu Bourreau.", self.build_day)
+            except GameError as e:
+                self.manager.alert(str(e))
+
+        for p in g.living:
+            box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: pick(n), accent=ui.THEME["accent"]))
+        dialog.body.add_widget(scroll)
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(40)))
+        dialog.open()
+
+    def bredin_dialog(self):
+        g = self.manager.game
+        dialog = ui.Dialog("Méchant Bredin", size_hint=(0.92, None),
+                           height=min(dp(500), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        box.add_widget(make_paragraph(
+            "Désigne l'allié secret des Loups-Garous : un joueur non Loup-Garou en vie. "
+            "Il reste villageois mais partage la victoire des loups.", size=12.5))
+
+        def pick(name):
+            try:
+                g.set_bredin_ally(name)
+                dialog.dismiss()
+                self.manager.alert(f"{name} devient l'allié secret des Loups-Garous.", self.build_day)
+            except GameError as e:
+                self.manager.alert(str(e))
+
+        targets = [p for p in g.living if p.role not in WOLF_TEAM and not getattr(p, "bredin", False)]
+        for p in targets:
+            box.add_widget(ChoiceButton(p.pseudo, lambda n=p.pseudo: pick(n), accent=ui.THEME["accent"]))
+        dialog.body.add_widget(scroll)
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(40)))
+        dialog.open()
+
+    def garde_dialog(self):
+        g = self.manager.game
+        dialog = ui.Dialog("Garde Champêtre", size_hint=(0.92, None),
+                           height=min(dp(560), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        box.add_widget(make_paragraph(
+            "Le Garde Champêtre annonce une carte de sa main. La carte s'applique "
+            "immédiatement à la place du tirage du matin.", size=12.5))
+
+        def announce(card_id):
+            try:
+                record = g.garde_announce(card_id)
+                dialog.dismiss()
+                self.manager.alert(f"Carte annoncée : {record['name']}.\n{record['result']}",
+                                   self.build_day)
+            except GameError as e:
+                self.manager.alert(str(e))
+
+        for card_id in list(g.garde_hand):
+            card = event_cards.get_event(card_id)
+            if not card:
+                continue
+            btn = soft_button(f"{card['name']} · {event_cards.moon_label(card)}",
+                              lambda cid=card_id: announce(cid), "accent", dp(42), 12.5)
+            box.add_widget(btn)
+            box.add_widget(make_paragraph(card["text"], size=11.5, color=ui.THEME["muted"]))
+        dialog.body.add_widget(scroll)
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(40)))
+        dialog.open()
 
     def pause_game(self):
         self._stop_discussion()
@@ -2611,11 +3318,16 @@ class DayScreen(BaseScreen):
         scroll.size_hint_y = 1
         if not dead:
             box.add_widget(make_label("Aucun joueur éliminé.", 15, dp(50), color=ui.THEME["muted"]))
+        g = self.manager.game
         for player in dead:
-            camp = player_camp(player, self.manager.game.lovers)
-            color = team_color(player.role, player.pseudo in (self.manager.game.lovers or ()))
-            box.add_widget(make_paragraph(f"{player.pseudo} — {player.role} ({camp_label(camp)})",
-                                           size=15, bold=True, color=color))
+            if g.death_role_visible(player.pseudo):
+                camp = player_camp(player, g.lovers)
+                color = team_color(player.role, player.pseudo in (g.lovers or ()))
+                text = f"{player.pseudo} — {player.role} ({camp_label(camp)})"
+            else:
+                color = ui.THEME["muted"]
+                text = f"{player.pseudo} — rôle caché"
+            box.add_widget(make_paragraph(text, size=15, bold=True, color=color))
             box.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
         dialog.body.add_widget(scroll)
         dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
@@ -2624,55 +3336,150 @@ class DayScreen(BaseScreen):
     def vote(self, n):
         self._stop_discussion()
         self._refresh_discussion_button()
+        g = self.manager.game
+        if not g.second_vote_pending and g.pacte_du_diable_active:
+            dialog = ui.Dialog("Pacte avec le Diable", size_hint=(0.92, None),
+                               height=min(dp(360), Window.height - dp(30)))
+            dialog.body.add_widget(make_paragraph(
+                f"Le village condamne {n}. Le condamné peut faire un pacte avec le diable : "
+                "il survit à ce vote, mais s'il appartient au camp des vaincus à la fin de la "
+                "partie, il sera exclu de la partie suivante.", size=13))
+
+            def pacte():
+                dialog.dismiss()
+                self.vote_pacte_confirm(n)
+
+            def normal():
+                dialog.dismiss()
+                confirm_elimination(n, lambda: self.vote_confirm(n),
+                                    f"Le village élimine {n}. Confirmer le vote ?")
+
+            dialog.body.add_widget(make_button("Pacte : le condamné survit", pacte,
+                                               ui.THEME["accent"], dp(46), 15))
+            dialog.body.add_widget(soft_button("Éliminer normalement", normal, "neutral", dp(42), 13.5))
+            dialog.body.add_widget(soft_button("Annuler", dialog.dismiss, "neutral", dp(40), 13))
+            dialog.open()
+            return
         confirm_elimination(n, lambda: self.vote_confirm(n),
                             f"Le village élimine {n}. Confirmer le vote ?")
+
+    def vote_pacte_confirm(self, n):
+        try:
+            g = self.manager.game
+            g._action_context = "day"
+            g.vote_pacte(n)
+            self.manager.audio.sfx("gift")
+            message = (f"Vote terminé.\n{n} fait un pacte avec le Diable : il survit.\n"
+                       f"{n} est inscrit sur la liste des débiteurs du diable.")
+            self.manager.save_game(g)
+            self.manager.alert(message, self._continue_after_vote)
+        except GameError as e:
+            self.manager.alert(str(e))
 
     def vote_confirm(self, n):
         try:
             g = self.manager.game
             g._action_context = "day"
-            eliminated = []
+            coin = g.flip_pile_ou_face() if g.pile_ou_face_active else None
+            if coin == "pile":
+                self.manager.audio.sfx("vote")
+                message = f"Vote terminé.\nPile ou Face : PILE.\n{n} est gracié par le village."
+                self.manager.save_game(g)
+                self.manager.alert(message, self._continue_after_vote)
+                return
             spared = g.vote(n) is False
             self.manager.audio.sfx("vote")
-            if not spared:
-                self.manager.audio.sfx("death")
             if spared:
                 self.manager.audio.sfx("gift")
+            else:
+                self.manager.audio.sfx("death")
+            prefix = "Pile ou Face : FACE.\n" if coin == "face" else ""
+            if spared:
                 # Règle officielle du Pacte : l'Idiot gracié perd son droit de
                 # vote et il n'y a pas de nouveau vote ce jour-là.
-                message = (f"Vote terminé.\n{n} — Idiot du Village\n"
+                message = (prefix + f"Vote terminé.\n{n} — Idiot du Village\n"
                            "Le village le gracie : il survit, perd son droit de vote "
                            "et il n'y a pas de nouveau vote aujourd'hui.")
-            else:
-                eliminated = [n]
-                if g.lovers and n in g.lovers:
-                    other = next(x for x in g.lovers if x != n)
-                    if not g.player(other).alive:
-                        eliminated.append(other)
-                details = [f"{name} — {g.player(name).role}" for name in dict.fromkeys(eliminated)]
-                message = "Vote terminé.\n" + "\n".join(details)
-                if g.village_powers_lost and g.player(n).role == "Ancien":
-                    message += "\nLes pouvoirs du village sont perdus."
-            self.manager.narrator.vote_end()
-            for dead_name in dict.fromkeys(eliminated):
-                self.manager.narrator.announce_role(dead_name, g.player(dead_name).role)
-            self.manager.save_game(g)
-            if g.winner:
-                self.manager.morning_deaths = eliminated
-
-            def continue_after_reveal():
-                if g.pending_hunters:
-                    self.manager.hunter_return = "after_vote"
-                    self.manager.current = "hunter"
-                elif g.winner:
-                    self.manager.audio.play_victory()
-                    self.manager.current = "victory"
-                else:
-                    self.start_next_night()
-
-            self.manager.alert(message, continue_after_reveal)
+                self.manager.narrator.vote_end()
+                self.manager.save_game(g)
+                self.manager.alert(message, self._continue_after_vote)
+                return
+            if g.winner is None and g.servante_can_take(n):
+                self._ask_servante(n, prefix)
+                return
+            self._finish_vote_alert(n, prefix)
         except GameError as e:
             self.manager.alert(str(e))
+
+    def _ask_servante(self, n, prefix=""):
+        g = self.manager.game
+        dialog = ui.Dialog("Servante Dévouée", size_hint=(0.92, None),
+                           height=min(dp(380), Window.height - dp(30)))
+        dialog.body.add_widget(make_paragraph(
+            f"{n} vient d'être éliminé par le vote. La Servante Dévouée peut prendre sa carte "
+            "sans la dévoiler. Son nouveau rôle est réinitialisé et les effets du mort sont annulés. "
+            "Que fait la Servante Dévouée ?", size=12.5))
+
+        def take():
+            dialog.dismiss()
+            try:
+                g.servante_take(n)
+            except GameError as e:
+                return self.manager.alert(str(e))
+            self._finish_vote_alert(n, prefix, extra=(
+                f"La Servante Dévouée prend la carte de {n} sans la révéler.\n"
+                "Le rôle du mort reste caché ; les effets de sa mort sont annulés."))
+
+        def refuse():
+            dialog.dismiss()
+            self._finish_vote_alert(n, prefix)
+
+        dialog.body.add_widget(make_button("Prendre la carte", take, ui.THEME["accent"], dp(46), 15))
+        dialog.body.add_widget(soft_button("Ne pas prendre", refuse, "neutral", dp(42), 13.5))
+        dialog.open()
+
+    def _finish_vote_alert(self, n, prefix="", extra=None):
+        g = self.manager.game
+        eliminated = [n]
+        if g.lovers and n in g.lovers:
+            other = next(x for x in g.lovers if x != n)
+            if not g.player(other).alive:
+                eliminated.append(other)
+        eliminated = list(dict.fromkeys(eliminated))
+        details = []
+        for name in eliminated:
+            if g.death_role_visible(name):
+                details.append(f"{name} — {g.player(name).role}")
+            else:
+                details.append(f"{name} — rôle caché")
+        message = prefix + "Vote terminé.\n" + "\n".join(details)
+        if extra:
+            message += "\n" + extra
+        if g.village_powers_lost and g.death_causes.get(n) == "vote":
+            message += "\nLes pouvoirs du village sont perdus."
+        if g.second_vote_pending:
+            message += f"\nSecond vote immédiat : {g.second_vote_reason or 'événement'}."
+        self.manager.narrator.vote_end()
+        for name in eliminated:
+            if g.death_role_visible(name):
+                self.manager.narrator.announce_role(name, g.player(name).role)
+        self.manager.save_game(g)
+        if g.winner:
+            self.manager.morning_deaths = eliminated
+        self.manager.alert(message, self._continue_after_vote)
+
+    def _continue_after_vote(self):
+        g = self.manager.game
+        if g.pending_hunters:
+            self.manager.hunter_return = "after_vote"
+            self.manager.current = "hunter"
+        elif g.winner:
+            self.manager.audio.play_victory()
+            self.manager.current = "victory"
+        elif g.second_vote_pending:
+            self.build_day()
+        else:
+            self.start_next_night()
 
     def start_next_night(self):
         self.manager.game.next_day()
@@ -2777,6 +3584,10 @@ class VictoryScreen(BaseScreen):
             bg = (0.16, 0.11, 0.03, 1)
             accent = (1.0, 0.84, 0.48, 1)
             image_path = os.path.join(os.path.dirname(__file__), "assets", "victory_angel.png")
+        elif winner == "Abominable Sectaire":
+            bg = (0.11, 0.03, 0.09, 1)
+            accent = (0.96, 0.55, 0.78, 1)
+            image_path = ""
         elif winner == "Aucun":
             bg = (0.10, 0.10, 0.12, 1)
             accent = (0.82, 0.82, 0.86, 1)
@@ -2806,6 +3617,7 @@ class VictoryScreen(BaseScreen):
         titles = {"Loups-Garous": "LES LOUPS-GAROUS", "Village": "LE VILLAGE",
                   "Amoureux": "LES AMOUREUX", "Joueur de flûte": "LE JOUEUR DE FLÛTE",
                   "Loup-Garou Blanc": "LE LOUP-GAROU BLANC", "Ange": "L'ANGE",
+                  "Abominable Sectaire": "L'ABOMINABLE SECTAIRE",
                   "Aucun": "AUCUNE VICTOIRE"}
         title_text = titles.get(winner, winner.upper())
         title_size = 27 if len(title_text) <= 16 else (23 if len(title_text) <= 19 else 20)

@@ -42,6 +42,8 @@ def explain_player(role, won, points, is_lover=False, winner=None, initial_role=
     """
     role = role or "Inconnu"
     initial = initial_role or role
+    if initial == "Servante Dévouée" and role != initial:
+        initial = role
     won = bool(won)
     solo_win = _solo_win(role, won, winner)
     label = role
