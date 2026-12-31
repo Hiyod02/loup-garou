@@ -629,6 +629,36 @@ def player_progress(pid, group_id=None, since=None):
                        'win_rate':round(100.0*wins/index, 1)})
     return result
 
+def player_history(pid, group_id=None, since=None, limit=None):
+    """Historique détaillé d'un joueur, de la partie la plus récente à la plus ancienne.
+
+    Chaque entrée donne la date, le rôle, le camp, le résultat (Victoire ou
+    Défaite), les points et l'identifiant de la partie.
+    """
+    query='''SELECT m.id AS match_id, m.date, m.winner, mp.role, mp.won, mp.points, m.details
+             FROM match_players mp JOIN matches m ON m.id=mp.match_id
+             WHERE mp.player_id=?'''
+    args=[pid]
+    if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    if since: query+=' AND m.date>=?'; args.append(since)
+    query+=' ORDER BY m.date DESC, m.rowid DESC'
+    if limit:
+        query+=' LIMIT ?'; args.append(int(limit))
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    result=[]
+    for r in rows:
+        try: details=json.loads(r['details']) if r['details'] else {}
+        except Exception: details={}
+        lovers={str(x) for x in ((details.get('lovers') if isinstance(details,dict) else None) or [])}
+        role=r['role'] or 'Inconnu'
+        won=bool(r['won'])
+        result.append({'match_id':r['match_id'], 'date':r['date'], 'role':role,
+                       'camp':_camp(role, str(pid) in lovers), 'won':won,
+                       'result':'Victoire' if won else 'Défaite',
+                       'points':int(r['points'] or 0), 'winner':r['winner']})
+    return result
+
 def group_progress(group_id=None, since=None):
     """Progression d'un groupe (ou de tous les joueurs) partie après partie.
 

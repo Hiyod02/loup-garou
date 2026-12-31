@@ -6,6 +6,18 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Historique détaillé par joueur
+- Fiche joueur : la carte « Historique des parties » remplace la liste
+  « Derniers points ». Elle montre les 30 dernières parties, de la plus
+  récente à la plus ancienne : date, rôle, camp, résultat (Victoire ou
+  Défaite) et points.
+- Si le joueur a plus de 30 parties, une ligne indique le nombre total de
+  parties.
+- Tests : l'ordre, le camp (Couple pour un amoureux, Solitaire, Village,
+  Loups-Garous), le résultat, les points, la limite et les filtres de groupe
+  et de période sont vérifiés. 121 tests au total.
+  Numéro de version inchangé : 1.0.0.8.
+
 ### Courbe de progression des points et du taux de victoire
 - Fiche joueur : une carte « Progression » trace les points cumulés du joueur
   partie après partie, dans l'ordre des dates. Un bouton bascule sur le taux
@@ -16,7 +28,7 @@ numéro de version.
   et de période s'appliquent.
 - Sous 3 parties, le taux de victoire n'est pas tracé : un texte l'explique.
 - Tests : les calculs des deux courbes sont vérifiés (tri par date, totaux
-  cumulés, filtres de groupe et de période). 119 tests au total.
+  cumulés, filtres de groupe et de période).
   Numéro de version inchangé : 1.0.0.8.
 
 ### Statistiques des cartes Événement

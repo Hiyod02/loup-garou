@@ -4042,6 +4042,14 @@ def short_chart_date(value):
         return str(value or "")[:5]
 
 
+def short_history_date(value):
+    """Date courte jj/mm/aa pour l'historique d'un joueur."""
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%d/%m/%y")
+    except Exception:
+        return str(value or "")[:8]
+
+
 class ProgressChart(Widget):
     """Courbe simple dessinée sur un canvas Kivy : points reliés par une ligne."""
 
@@ -4680,24 +4688,42 @@ class PlayersScreen(BaseScreen):
             rate_note="Chaque point est une partie, dans l'ordre des dates. Le taux est la "
                       "part des parties gagnées par le joueur."))
 
-        history = list(reversed(st["points_history"][-5:]))
-        hist_card = Card(padding=[dp(14), dp(12)], spacing=dp(6))
-        hist_card.add_widget(eyebrow("Derniers points"))
+        history = profiles.player_history(person["id"], limit=30)
+        total_games = int(st.get("games") or 0)
+        hist_card = Card(padding=[dp(12), dp(10)], spacing=dp(2))
+        hist_card.add_widget(eyebrow("Historique des parties"))
         if not history:
-            hist_card.add_widget(make_paragraph("Aucun historique de points.", size=13.5,
-                                                color=ui.THEME["muted"]))
-        for item in history:
-            try:
-                date_text = datetime.fromisoformat(item["date"]).strftime("%d/%m/%Y")
-            except Exception:
-                date_text = str(item["date"])[:10]
-            points = int(item["points"])
-            line = BoxLayout(size_hint_y=None, height=dp(26), spacing=dp(6))
-            line.add_widget(make_label(date_text, 13.5, dp(26), color=ui.THEME["muted"], halign="left"))
-            line.add_widget(make_label(points_amount_text(points), 13.5, dp(26), bold=True,
-                                       halign="right", width=dp(72),
-                                       color=ui.THEME["green"] if points >= 0 else ui.THEME["red"]))
-            hist_card.add_widget(line)
+            hist_card.add_widget(make_paragraph("Aucune partie jouée pour le moment.",
+                                                size=13.5, color=muted))
+        else:
+            for index, entry in enumerate(history):
+                won = bool(entry.get("won"))
+                points = int(entry.get("points") or 0)
+                row = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(0))
+                row.bind(minimum_height=row.setter("height"))
+                top = BoxLayout(size_hint_y=None, height=dp(22), spacing=dp(6))
+                top.add_widget(StatsScreen._cell(short_history_date(entry.get("date")), dp(52),
+                                                 "left", 11, False, muted))
+                top.add_widget(StatsScreen._cell(entry.get("role") or "Inconnu", None, "left",
+                                                 12.5, True, shorten=True))
+                top.add_widget(StatsScreen._cell(points_detail.signed(points), dp(36), "right",
+                                                 12.5, True, ui.THEME["green"] if points >= 0
+                                                 else ui.THEME["red"]))
+                row.add_widget(top)
+                bottom = BoxLayout(size_hint_y=None, height=dp(18), spacing=dp(6))
+                bottom.add_widget(Widget(size_hint_x=None, width=dp(52)))
+                bottom.add_widget(StatsScreen._cell(
+                    f"{entry.get('camp') or '—'} · {'Victoire' if won else 'Défaite'}",
+                    None, "left", 10.5, False,
+                    ui.THEME["green"] if won else ui.THEME["red"], shorten=True))
+                row.add_widget(bottom)
+                hist_card.add_widget(row)
+                if index < len(history) - 1:
+                    hist_card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+            if total_games > len(history):
+                hist_card.add_widget(make_paragraph(
+                    f"Les {len(history)} dernières parties sur {total_games}.", size=11.5,
+                    color=muted))
         box.add_widget(hist_card)
         dialog.body.add_widget(scroll)
         dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))

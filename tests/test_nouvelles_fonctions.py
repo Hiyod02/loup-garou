@@ -354,6 +354,64 @@ class ProfilsTest(unittest.TestCase):
         self.assertIn("Cartes Événement", main)
         self.assertIn("statistics_by_events", main)
 
+    def test_historique_detaille_par_joueur(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        empty = profiles.add_player("Chloé")
+        gid = profiles.create_group("Veillée", [a, b])
+        profiles.save_match(gid, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+        profiles.save_match(None, "Amoureux", [
+            {"id": a, "role": "Villageois", "won": True, "points": 30},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 30}],
+            {"lovers": [a, b], "players": [self._fiche(a, "Alice", "Villageois"),
+                                           self._fiche(b, "Bob", "Loup-Garou")]})
+        profiles.save_match(gid, "Loups-Garous", [
+            {"id": a, "role": "Joueur de flûte", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Joueur de flûte"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+
+        history = profiles.player_history(a)
+        self.assertEqual(len(history), 3)
+        # La partie la plus récente arrive en premier.
+        self.assertEqual([e["role"] for e in history],
+                         ["Joueur de flûte", "Villageois", "Villageois"])
+        self.assertEqual([e["camp"] for e in history], ["Solitaire", "Couple", "Village"])
+        self.assertEqual([e["won"] for e in history], [False, True, True])
+        self.assertEqual([e["result"] for e in history], ["Défaite", "Victoire", "Victoire"])
+        self.assertEqual([e["points"] for e in history], [-1, 30, 6])
+        self.assertEqual([e["winner"] for e in history],
+                         ["Loups-Garous", "Amoureux", "Village"])
+        self.assertTrue(all(e["date"] and e["match_id"] for e in history))
+        # Limite : les parties les plus récentes seulement.
+        self.assertEqual([e["role"] for e in profiles.player_history(a, limit=2)],
+                         ["Joueur de flûte", "Villageois"])
+        # Filtre de groupe : parties 1 et 3.
+        group_history = profiles.player_history(a, gid)
+        self.assertEqual([e["role"] for e in group_history], ["Joueur de flûte", "Villageois"])
+        self.assertEqual([e["camp"] for e in group_history], ["Solitaire", "Village"])
+        # Joueur sans partie.
+        self.assertEqual(profiles.player_history(empty), [])
+        # Filtre de période : la partie 1 date de 20 jours.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as c:
+            c.execute("UPDATE matches SET date=? WHERE group_id=? AND winner='Village'", (old, gid))
+        since = profiles.period_since(7)
+        recent = profiles.player_history(a, since=since)
+        self.assertEqual([e["camp"] for e in recent], ["Solitaire", "Couple"])
+        self.assertEqual(len(profiles.player_history(a, gid, since=since)), 1)
+
+    def test_historique_detaille_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        for marker in ("Historique des parties", "player_history", "short_history_date",
+                       "Les {len(history)} dernières parties sur {total_games}."):
+            self.assertIn(marker, main, marker)
+
     def test_courbe_de_progression(self):
         a = profiles.add_player("Alice")
         b = profiles.add_player("Bob")
