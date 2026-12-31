@@ -255,12 +255,13 @@ def player_stats(pid):
             'points_history':[{'date':r['date'],'points':r['points']} for r in rows]}
 
 
-def favorite_role(pid, group_id=None):
+def favorite_role(pid, group_id=None, since=None):
     """Rôle le plus joué par un joueur, pour tous les groupes ou un seul."""
     query="""SELECT mp.role AS role FROM match_players mp JOIN matches m ON m.id=mp.match_id
              WHERE mp.player_id=? AND mp.role IS NOT NULL AND mp.role<>''"""
     args=[pid]
     if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    if since: query+=' AND m.date>=?'; args.append(since)
     query+=' GROUP BY mp.role ORDER BY COUNT(*) DESC, mp.role COLLATE NOCASE LIMIT 1'
     with connect() as c: row=c.execute(query,args).fetchone()
     return row['role'] if row else ''
@@ -425,34 +426,62 @@ def group_records(gid):
     return {'games':games,'best_score':best_score,'longest_streak':longest_streak,
             'best_role':best_role}
 
-def group_leaderboard(gid):
+def group_leaderboard(gid, since=None):
+    """Classement d'un groupe ; « since » limite aux parties depuis cette date ISO."""
     with connect() as c:
-        rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
-        FROM players p JOIN memberships mb ON mb.player_id=p.id LEFT JOIN matches m ON m.group_id=? LEFT JOIN match_players mp ON mp.match_id=m.id AND mp.player_id=p.id WHERE mb.group_id=? GROUP BY p.id ORDER BY points DESC,wins DESC''',(gid,gid))
+        if since:
+            rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+            FROM players p JOIN memberships mb ON mb.player_id=p.id
+            LEFT JOIN match_players mp ON mp.player_id=p.id AND mp.match_id IN
+                 (SELECT id FROM matches WHERE group_id=? AND date>=?)
+            WHERE mb.group_id=? GROUP BY p.id ORDER BY points DESC,wins DESC''',(gid,since,gid))
+        else:
+            rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+            FROM players p JOIN memberships mb ON mb.player_id=p.id LEFT JOIN matches m ON m.group_id=? LEFT JOIN match_players mp ON mp.match_id=m.id AND mp.player_id=p.id WHERE mb.group_id=? GROUP BY p.id ORDER BY points DESC,wins DESC''',(gid,gid))
         return [dict(r) for r in rows]
 
-def global_leaderboard():
+def global_leaderboard(since=None):
+    """Classement de tous les joueurs ; « since » limite aux parties depuis cette date ISO."""
     with connect() as c:
-        rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
-        FROM players p LEFT JOIN match_players mp ON mp.player_id=p.id GROUP BY p.id ORDER BY points DESC,wins DESC''')
+        if since:
+            rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+            FROM players p LEFT JOIN match_players mp ON mp.player_id=p.id AND mp.match_id IN
+                 (SELECT id FROM matches WHERE date>=?)
+            GROUP BY p.id ORDER BY points DESC,wins DESC''',(since,))
+        else:
+            rows=c.execute('''SELECT p.id,p.name,COALESCE(SUM(mp.points),0) points,COUNT(mp.match_id) games,COALESCE(SUM(mp.won),0) wins
+            FROM players p LEFT JOIN match_players mp ON mp.player_id=p.id GROUP BY p.id ORDER BY points DESC,wins DESC''')
         return [dict(r) for r in rows]
 
-def statistics_by_camp_and_role(group_id=None):
-    """Victoires par camp et par rôle, pour tous les joueurs ou un groupe.
+MIN_RELIABLE_GAMES=3
 
-    Une partie compte une seule fois par camp et par rôle, même si plusieurs
-    joueurs partagent le même rôle ou le même camp. « games » est le nombre
-    de parties où le camp ou le rôle était présent ; « wins » le nombre de
-    ces parties gagnées.
-    """
-    import statistics as bareme
+def rate_label(wins,games,minimum=MIN_RELIABLE_GAMES):
+    """Texte du taux de réussite ; « — » si moins de 3 parties (résultat trop incertain)."""
+    games=int(games or 0)
+    if games < int(minimum):
+        return '—'
+    return f"{round(100.0*int(wins or 0)/games)} %"
+
+def period_since(days):
+    """Date ISO de début pour « N derniers jours » ; None pour tout l'historique."""
+    if not days:
+        return None
+    from datetime import timedelta
+    return (datetime.now()-timedelta(days=int(days))).isoformat(timespec='seconds')
+
+def _role_camp_totals(group_id=None,since=None):
+    """Compte les parties présentes et gagnées par camp et par rôle."""
     query='''SELECT mp.player_id, mp.role, mp.won, m.id AS match_id, m.details
              FROM match_players mp JOIN matches m ON m.id=mp.match_id'''
-    args=()
+    clauses=[]; args=[]
     if group_id:
-        query+=' WHERE m.group_id=?'; args=(group_id,)
+        clauses.append('m.group_id=?'); args.append(group_id)
+    if since:
+        clauses.append('m.date>=?'); args.append(since)
+    if clauses:
+        query+=' WHERE '+' AND '.join(clauses)
     with connect() as c:
-        rows=list(c.execute(query,args))
+        rows=list(c.execute(query,tuple(args)))
     lovers_cache={}
     camps={}
     roles={}
@@ -478,6 +507,18 @@ def statistics_by_camp_and_role(group_id=None):
         entry=roles.setdefault(role, {'label':role, 'games':0, 'wins':0})
         entry['games']+=1
         entry['wins']+=int(won)
+    return camps, roles
+
+def statistics_by_camp_and_role(group_id=None, since=None):
+    """Victoires par camp et par rôle, pour tous les joueurs ou un groupe.
+
+    Une partie compte une seule fois par camp et par rôle, même si plusieurs
+    joueurs partagent le même rôle ou le même camp. « games » est le nombre
+    de parties où le camp ou le rôle était présent ; « wins » le nombre de
+    ces parties gagnées. « since » limite aux parties depuis cette date ISO.
+    """
+    import statistics as bareme
+    camps, roles=_role_camp_totals(group_id, since)
     def finish(bucket, order):
         entries=list(bucket.values())
         entries.sort(key=lambda e: (order.index(e['label']) if e['label'] in order else len(order), e['label']))
@@ -486,6 +527,13 @@ def statistics_by_camp_and_role(group_id=None):
     role_order=list(bareme.ROLE_POINTS.keys())
     return {'camps': finish(camps, camp_order),
             'roles': finish(roles, role_order)}
+
+def role_averages(group_id=None, since=None):
+    """Taux de victoire de chaque rôle, pour comparer un joueur à la moyenne."""
+    _, roles=_role_camp_totals(group_id, since)
+    return {label: {'games': entry['games'], 'wins': entry['wins'],
+                    'rate': round(100.0*entry['wins']/entry['games'], 1) if entry['games'] else 0.0}
+            for label, entry in roles.items()}
 
 def restore_backup(source):
     global _POINTS_UPDATED

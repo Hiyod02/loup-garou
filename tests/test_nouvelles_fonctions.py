@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from collections import Counter
+from datetime import datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -207,6 +208,74 @@ class ProfilsTest(unittest.TestCase):
         roles = {row["label"]: row for row in global_stats["roles"]}
         self.assertEqual((roles["Loup-Garou"]["games"], roles["Loup-Garou"]["wins"]), (2, 1))
         self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (2, 1))
+        # Moyenne des rôles : une partie compte une fois par rôle.
+        averages = profiles.role_averages()
+        self.assertEqual(averages["Voyante"], {"games": 1, "wins": 1, "rate": 100.0})
+        self.assertEqual(averages["Loup-Garou"], {"games": 2, "wins": 1, "rate": 50.0})
+        self.assertEqual(averages["Villageois"], {"games": 2, "wins": 1, "rate": 50.0})
+
+    def test_filtre_par_periode_et_fiabilite(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        gid = profiles.create_group("Veillée", [a, b])
+        # Ancienne partie de groupe (il y a 20 jours).
+        profiles.save_match(gid, "Loups-Garous", [
+            {"id": a, "role": "Voyante", "won": False, "points": -4},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Voyante"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as c:
+            c.execute("UPDATE matches SET date=? WHERE group_id=?", (old, gid))
+        # Partie récente, sans groupe.
+        profiles.save_match(None, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Villageois", "won": True, "points": 6}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois"),
+                                       self._fiche(b, "Bob", "Villageois")]})
+
+        since = profiles.period_since(7)
+        since30 = profiles.period_since(30)
+        self.assertIsNotNone(since)
+        self.assertIsNone(profiles.period_since(None))
+
+        # 7 derniers jours : seule la partie récente compte.
+        recent = {r["name"]: (int(r["games"]), int(r["wins"]), int(r["points"]))
+                  for r in profiles.global_leaderboard(since)}
+        self.assertEqual(recent, {"Alice": (1, 1, 6), "Bob": (1, 1, 6)})
+        group_recent = {r["name"]: int(r["games"])
+                        for r in profiles.group_leaderboard(gid, since)}
+        self.assertEqual(group_recent, {"Alice": 0, "Bob": 0})
+        recent_stats = profiles.statistics_by_camp_and_role(since=since)
+        camps = {r["label"]: (r["games"], r["wins"]) for r in recent_stats["camps"]}
+        self.assertEqual(camps, {"Village": (1, 1)})
+        roles = {r["label"]: (r["games"], r["wins"]) for r in recent_stats["roles"]}
+        self.assertEqual(roles, {"Villageois": (1, 1)})
+        self.assertEqual(profiles.role_averages(since=since)["Villageois"],
+                         {"games": 1, "wins": 1, "rate": 100.0})
+        self.assertNotIn("Loup-Garou", profiles.role_averages(since=since))
+        self.assertEqual(profiles.favorite_role(b, since=since), "Villageois")
+
+        # 30 derniers jours : les deux parties comptent.
+        recent30 = {r["name"]: int(r["games"])
+                    for r in profiles.global_leaderboard(since30)}
+        self.assertEqual(recent30, {"Alice": 2, "Bob": 2})
+        group30 = {r["name"]: int(r["games"])
+                   for r in profiles.group_leaderboard(gid, since30)}
+        self.assertEqual(group30, {"Alice": 1, "Bob": 1})
+        self.assertEqual(profiles.role_averages(since=since30)["Loup-Garou"],
+                         {"games": 1, "wins": 1, "rate": 100.0})
+        self.assertEqual(profiles.role_averages()["Villageois"],
+                         {"games": 1, "wins": 1, "rate": 100.0})
+        # Sans période, Bob a autant de parties avec chaque rôle : Loup-Garou
+        # arrive avant Villageois dans l'ordre alphabétique.
+        self.assertEqual(profiles.favorite_role(b), "Loup-Garou")
+
+        # Fiabilité : « — » sous 3 parties, pourcentage ensuite.
+        self.assertEqual(profiles.rate_label(2, 2), "—")
+        self.assertEqual(profiles.rate_label(0, 0), "—")
+        self.assertEqual(profiles.rate_label(1, 3), "33 %")
+        self.assertEqual(profiles.rate_label(2, 3), "67 %")
 
     def test_restaurer_une_sauvegarde_en_memoire(self):
         a = profiles.add_player("Alice")

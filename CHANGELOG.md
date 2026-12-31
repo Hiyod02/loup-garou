@@ -6,6 +6,19 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Statistiques : moyenne des rôles, période et fiabilité
+- Fiche joueur : le tableau « Victoires par rôle » ajoute une colonne
+  « Moyenne ». Elle donne le taux de victoire du rôle sur toutes les parties.
+  On voit si un joueur réussit mieux ou moins bien que la moyenne avec ce rôle.
+- Écran Statistiques : un filtre « Période » limite le classement, les
+  victoires par camp et les victoires par rôle aux 7 derniers jours, aux
+  30 derniers jours ou à tout l'historique. Il se cumule avec le filtre de
+  groupe.
+- Sous 3 parties, le taux de réussite s'affiche « — ». Une ligne sous chaque
+  tableau explique « Parties » et « Victoires ». La fiche joueur et le
+  classement suivent la même règle.
+  115 tests au total. Numéro de version inchangé : 1.0.0.8.
+
 ### 33 rôles, cartes Événement Nouvelle Lune et 1000 parties testées
 - 14 nouveaux rôles sont ajoutés et codés : Bouc Émissaire, Corbeau, Pyromane,
   Montreur d'Ours, Gitane, Deux Sœurs, Trois Frères, Juge Bègue, Chevalier à

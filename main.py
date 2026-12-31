@@ -4014,6 +4014,10 @@ class SoireeSummaryScreen(BaseScreen):
         self.go_back()
 
 
+STATS_PERIODS = [(None, "Tout l'historique"), (7, "7 derniers jours"),
+                 (30, "30 derniers jours")]
+
+
 class StatsScreen(BaseScreen):
     title = "Statistiques"
 
@@ -4037,6 +4041,27 @@ class StatsScreen(BaseScreen):
             button = ChoiceButton(label, accent=ui.THEME["accent"], height=dp(46))
             button.set_selected((gid or None) == (current or None))
             button.bind(on_release=lambda *_, value=gid: pick(value))
+            box.add_widget(button)
+        dialog.body.add_widget(scroll)
+        dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
+        dialog.open()
+
+    def choose_period(self):
+        dialog = ui.Dialog("Filtrer par période", size_hint=(0.92, None),
+                           height=min(dp(340), Window.height - dp(30)))
+        scroll, box = ui.make_scroll(spacing=dp(8))
+        scroll.size_hint_y = 1
+        current = getattr(self, "period_filter", None)
+
+        def pick(days):
+            self.period_filter = days
+            dialog.dismiss()
+            self.on_pre_enter()
+
+        for days, label in STATS_PERIODS:
+            button = ChoiceButton(label, accent=ui.THEME["accent"], height=dp(46))
+            button.set_selected((days or None) == (current or None))
+            button.bind(on_release=lambda *_, value=days: pick(value))
             box.add_widget(button)
         dialog.body.add_widget(scroll)
         dialog.body.add_widget(soft_button("Fermer", dialog.dismiss, "neutral", dp(42)))
@@ -4076,12 +4101,21 @@ class StatsScreen(BaseScreen):
             self.group_filter = None
         group_label = next((group["name"] for group in groups if group["id"] == group_id),
                            "Tous les joueurs")
+        period_days = getattr(self, "period_filter", None)
+        if period_days not in (7, 30):
+            period_days = None
+            self.period_filter = None
+        since = profiles.period_since(period_days)
+        period_label = next((label for days, label in STATS_PERIODS if days == period_days),
+                            "Tout l'historique")
         box.add_widget(soft_button(f"Groupe : {group_label}", self.choose_group,
                                    "accent", dp(42), 14))
-        breakdown = profiles.statistics_by_camp_and_role(group_id)
+        box.add_widget(soft_button(f"Période : {period_label}", self.choose_period,
+                                   "accent", dp(42), 14))
+        breakdown = profiles.statistics_by_camp_and_role(group_id, since)
 
         box.add_widget(make_label("Classement des joueurs", 17, dp(26), bold=True, halign="left"))
-        rows = profiles.group_leaderboard(group_id) if group_id else profiles.global_leaderboard()
+        rows = profiles.group_leaderboard(group_id, since) if group_id else profiles.global_leaderboard(since)
         table = Card(padding=[dp(12), dp(10)], spacing=dp(2))
         if not rows:
             table.add_widget(make_label("Aucune partie enregistrée pour le moment.", 14, dp(44),
@@ -4101,7 +4135,7 @@ class StatsScreen(BaseScreen):
             def player_cell(row, accent, bold):
                 cell = BoxLayout(orientation="vertical", spacing=0)
                 try:
-                    fav = profiles.favorite_role(row.get("id"), group_id)
+                    fav = profiles.favorite_role(row.get("id"), group_id, since)
                 except Exception:
                     fav = ""
                 name_label = Label(text=row["name"], bold=bold, halign="left", valign="middle",
@@ -4122,7 +4156,7 @@ class StatsScreen(BaseScreen):
                 games = int(row.get("games") or 0)
                 wins = int(row.get("wins") or 0)
                 points = int(row.get("points") or 0)
-                rate = f"{round(100.0 * wins / games)} %" if games else "—"
+                rate = profiles.rate_label(wins, games)
                 accent = ui.THEME["accent"] if index <= 3 else ui.THEME["text"]
                 table.add_widget(self._row([
                     self._cell(str(index), dp(20), "center", 13, index <= 3, accent),
@@ -4135,10 +4169,13 @@ class StatsScreen(BaseScreen):
                 if index < len(rows):
                     table.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
         box.add_widget(table)
+        box.add_widget(make_paragraph(
+            "Réussite : victoires divisées par les parties jouées. « — » : moins de 3 parties ; "
+            "le pourcentage est trop incertain.", size=12, color=ui.THEME["muted"]))
 
         muted = ui.THEME["muted"]
 
-        def breakdown_table(title, entries, width_games, width_wins, width_rate):
+        def breakdown_table(title, entries, width_games, width_wins, width_rate, note):
             box.add_widget(make_label(title, 17, dp(26), bold=True, halign="left"))
             card = Card(padding=[dp(12), dp(10)], spacing=dp(2))
             if not entries:
@@ -4155,7 +4192,7 @@ class StatsScreen(BaseScreen):
                 for index, entry in enumerate(entries):
                     games = int(entry.get("games") or 0)
                     wins = int(entry.get("wins") or 0)
-                    rate = f"{round(100.0 * wins / games)} %" if games else "—"
+                    rate = profiles.rate_label(wins, games)
                     display_label = (camp_label(entry["label"])
                                      if entry["label"] in CAMP_SYMBOLS else entry["label"])
                     card.add_widget(self._row([
@@ -4167,9 +4204,15 @@ class StatsScreen(BaseScreen):
                     if index < len(entries) - 1:
                         card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
             box.add_widget(card)
+            box.add_widget(make_paragraph(note, size=12, color=muted))
 
-        breakdown_table("Victoires par camp", breakdown["camps"], dp(42), dp(46), dp(50))
-        breakdown_table("Victoires par rôle", breakdown["roles"], dp(42), dp(46), dp(50))
+        breakdown_table("Victoires par camp", breakdown["camps"], dp(42), dp(46), dp(50),
+                        "Parties : parties où le camp était présent. Victoires : parties gagnées "
+                        "par ce camp. « — » : moins de 3 parties ; le pourcentage est trop incertain.")
+        breakdown_table("Victoires par rôle", breakdown["roles"], dp(42), dp(46), dp(50),
+                        "Parties : parties où le rôle était présent. Victoires : parties gagnées "
+                        "par un joueur de ce rôle. « — » : moins de 3 parties ; le pourcentage est "
+                        "trop incertain.")
 
         box.add_widget(make_label("Barème des points", 17, dp(26), bold=True, halign="left"))
         box.add_widget(make_paragraph("Points gagnés en cas de victoire, perdus en cas de défaite.",
@@ -4281,9 +4324,12 @@ class PlayersScreen(BaseScreen):
         games = int(st.get("games") or 0)
         if games <= 0:
             return "Aucune partie jouée"
+        points = points_amount_text(st.get("points") or 0)
+        if games < profiles.MIN_RELIABLE_GAMES:
+            return f"{games} partie{'s' if games > 1 else ''} · moins de 3 parties · {points}"
         rate = cls._short_number(st.get("win_rate") or 0)
         return (f"{games} partie{'s' if games > 1 else ''} · {rate} % de victoires · "
-                f"{points_amount_text(st.get('points') or 0)}")
+                f"{points}")
 
     def details(self, person):
         st = profiles.player_stats(person["id"])
@@ -4304,10 +4350,14 @@ class PlayersScreen(BaseScreen):
             return card
 
         has_games = int(st.get("games") or 0) > 0
+        try:
+            role_averages = profiles.role_averages()
+        except Exception:
+            role_averages = {}
         grid.add_widget(tile("Parties jouées", st["games"]))
         grid.add_widget(tile("Victoires", st["wins"], ui.THEME["green"]))
         grid.add_widget(tile("Taux de victoire",
-                             f"{self._short_number(st.get('win_rate') or 0)} %" if has_games else "—",
+                             profiles.rate_label(st["wins"], st["games"]),
                              ui.THEME["accent"]))
         grid.add_widget(tile("Points", st["points"], ui.THEME["accent"]))
         grid.add_widget(tile("Points moyens",
@@ -4346,32 +4396,40 @@ class PlayersScreen(BaseScreen):
         role_card = Card(padding=[dp(14), dp(12)], spacing=dp(2))
         role_card.add_widget(eyebrow("Victoires par rôle"))
         role_rows = st.get("role_stats") or []
+        muted = ui.THEME["muted"]
         if not role_rows:
             role_card.add_widget(make_paragraph("Aucune partie jouée pour le moment.",
-                                                size=13.5, color=ui.THEME["muted"]))
+                                                size=13.5, color=muted))
         else:
-            muted = ui.THEME["muted"]
             role_card.add_widget(StatsScreen._row([
                 StatsScreen._cell("Rôle", None, "left", 10.5, True, muted),
-                StatsScreen._cell("Parties", dp(46), "right", 10.5, True, muted),
-                StatsScreen._cell("Victoires", dp(50), "right", 10.5, True, muted),
-                StatsScreen._cell("Taux", dp(50), "right", 10.5, True, muted),
+                StatsScreen._cell("Parties", dp(38), "right", 10.5, True, muted),
+                StatsScreen._cell("Victoires", dp(42), "right", 10.5, True, muted),
+                StatsScreen._cell("Taux", dp(42), "right", 10.5, True, muted),
+                StatsScreen._cell("Moyenne", dp(50), "right", 10.5, True, muted),
             ], height=dp(24)))
             role_card.add_widget(ui.Divider())
             for index, entry in enumerate(role_rows):
-                rate = entry.get("win_rate") or 0
+                role_name = entry.get("role") or "Inconnu"
+                average = role_averages.get(role_name) or {}
                 role_card.add_widget(StatsScreen._row([
-                    StatsScreen._cell(entry.get("role") or "Inconnu", None, "left", 13,
+                    StatsScreen._cell(role_name, None, "left", 12.5,
                                       True, shorten=True),
-                    StatsScreen._cell(str(int(entry.get("games") or 0)), dp(46), "right",
-                                      13, False, muted),
-                    StatsScreen._cell(str(int(entry.get("wins") or 0)), dp(50), "right",
-                                      13, False, muted),
-                    StatsScreen._cell(f"{self._short_number(rate)} %", dp(50), "right",
-                                      13, True),
+                    StatsScreen._cell(str(int(entry.get("games") or 0)), dp(38), "right",
+                                      12.5, False, muted),
+                    StatsScreen._cell(str(int(entry.get("wins") or 0)), dp(42), "right",
+                                      12.5, False, muted),
+                    StatsScreen._cell(profiles.rate_label(entry.get("wins"), entry.get("games")),
+                                      dp(42), "right", 12.5, True),
+                    StatsScreen._cell(profiles.rate_label(average.get("wins"), average.get("games")),
+                                      dp(50), "right", 12.5, False, muted),
                 ], height=dp(32)))
                 if index < len(role_rows) - 1:
                     role_card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+            role_card.add_widget(make_paragraph(
+                "Taux : victoires du joueur avec ce rôle. Moyenne : taux de victoire de ce rôle "
+                "sur toutes les parties. « — » : moins de 3 parties ; le pourcentage est trop "
+                "incertain.", size=12, color=muted))
         box.add_widget(role_card)
 
         history = list(reversed(st["points_history"][-5:]))
