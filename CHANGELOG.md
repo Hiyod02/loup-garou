@@ -6,6 +6,19 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Courbe de progression des points et du taux de victoire
+- Fiche joueur : une carte « Progression » trace les points cumulés du joueur
+  partie après partie, dans l'ordre des dates. Un bouton bascule sur le taux
+  de victoire cumulé.
+- Écran Statistiques : la même carte trace la progression du groupe choisi
+  (ou de tous les joueurs). Le total additionne les points de la partie. Le
+  taux de victoire est la part des joueurs qui gagnent. Les filtres de groupe
+  et de période s'appliquent.
+- Sous 3 parties, le taux de victoire n'est pas tracé : un texte l'explique.
+- Tests : les calculs des deux courbes sont vérifiés (tri par date, totaux
+  cumulés, filtres de groupe et de période). 119 tests au total.
+  Numéro de version inchangé : 1.0.0.8.
+
 ### Statistiques des cartes Événement
 - À la fin de chaque partie, les cartes Événement sorties sont enregistrées
   dans l'archive de la partie (identifiant, nuit et origine).
@@ -15,7 +28,7 @@ numéro de version.
   de période s'appliquent. Sous 3 parties, le taux s'affiche « — ».
 - Les parties archivées avant cette version n'ont pas de cartes enregistrées :
   elles ne comptent pas dans cette section.
-  117 tests au total. Numéro de version inchangé : 1.0.0.8.
+  Numéro de version inchangé : 1.0.0.8.
 
 ### Statistiques : moyenne des rôles, période et fiabilité
 - Fiche joueur : le tableau « Victoires par rôle » ajoute une colonne

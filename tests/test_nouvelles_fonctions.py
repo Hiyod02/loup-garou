@@ -354,6 +354,87 @@ class ProfilsTest(unittest.TestCase):
         self.assertIn("Cartes Événement", main)
         self.assertIn("statistics_by_events", main)
 
+    def test_courbe_de_progression(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        gid = profiles.create_group("Veillée", [a, b])
+
+        def archive(group, winner, a_won, b_won, a_points, b_points):
+            profiles.save_match(group, winner, [
+                {"id": a, "role": "Villageois", "won": a_won, "points": a_points},
+                {"id": b, "role": "Loup-Garou", "won": b_won, "points": b_points}],
+                {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois"),
+                                           self._fiche(b, "Bob", "Loup-Garou")]})
+
+        archive(gid, "Village", True, False, 6, -1)
+        archive(None, "Loups-Garous", False, True, -1, 6)
+        archive(gid, "Village", True, False, 6, -1)
+
+        # Progression d'Alice, partie après partie.
+        series = profiles.player_progress(a)
+        self.assertEqual([entry["total"] for entry in series], [6, 5, 11])
+        self.assertEqual([entry["points"] for entry in series], [6, -1, 6])
+        self.assertEqual([entry["games"] for entry in series], [1, 2, 3])
+        self.assertEqual([entry["wins"] for entry in series], [1, 1, 2])
+        self.assertEqual([entry["win_rate"] for entry in series], [100.0, 50.0, 66.7])
+        self.assertEqual([entry["rate_wins"] for entry in series], [1, 1, 2])
+        self.assertEqual([entry["rate_games"] for entry in series], [1, 2, 3])
+        self.assertTrue(all(entry["date"] for entry in series))
+        # Filtre de groupe : parties 1 et 3 seulement.
+        group_series = profiles.player_progress(a, gid)
+        self.assertEqual([entry["total"] for entry in group_series], [6, 12])
+        self.assertEqual([entry["games"] for entry in group_series], [1, 2])
+        self.assertEqual([entry["win_rate"] for entry in group_series], [100.0, 100.0])
+
+        # Progression du groupe : points de la partie et taux des joueurs.
+        group = profiles.group_progress()
+        self.assertEqual([entry["total"] for entry in group], [5, 10, 15])
+        self.assertEqual([entry["points"] for entry in group], [5, 5, 5])
+        self.assertEqual([entry["games"] for entry in group], [1, 2, 3])
+        self.assertEqual([entry["players"] for entry in group], [2, 2, 2])
+        self.assertEqual([entry["wins"] for entry in group], [1, 2, 3])
+        self.assertEqual([entry["participations"] for entry in group], [2, 4, 6])
+        self.assertEqual([entry["win_rate"] for entry in group], [50.0, 50.0, 50.0])
+        self.assertEqual(group[-1]["rate_wins"], 3)
+        self.assertEqual(group[-1]["rate_games"], 6)
+        self.assertTrue(all(entry["date"] and entry["match_id"] for entry in group))
+        # Le taux de victoire n'est affiché qu'à partir de 3 parties.
+        self.assertEqual(profiles.MIN_RELIABLE_GAMES, 3)
+        self.assertLess(len(group_series), profiles.MIN_RELIABLE_GAMES)
+        self.assertEqual(len(series), profiles.MIN_RELIABLE_GAMES)
+        # Filtre de groupe.
+        only_group = profiles.group_progress(gid)
+        self.assertEqual([entry["total"] for entry in only_group], [5, 10])
+        self.assertEqual([entry["games"] for entry in only_group], [1, 2])
+        self.assertEqual([entry["win_rate"] for entry in only_group], [50.0, 50.0])
+
+        # Filtre de période : la partie sans groupe datant de 20 jours ne compte plus.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as c:
+            c.execute("UPDATE matches SET date=? WHERE group_id IS NULL", (old,))
+        since = profiles.period_since(7)
+        recent = profiles.group_progress(since=since)
+        self.assertEqual([entry["total"] for entry in recent], [5, 10])
+        self.assertEqual([entry["games"] for entry in recent], [1, 2])
+        self.assertEqual([entry["wins"] for entry in recent], [1, 2])
+        self.assertEqual([entry["participations"] for entry in recent], [2, 4])
+        self.assertEqual(profiles.group_progress(gid, since=since), recent)
+        recent_player = profiles.player_progress(a, since=since)
+        self.assertEqual([entry["total"] for entry in recent_player], [6, 12])
+        self.assertEqual([entry["games"] for entry in recent_player], [1, 2])
+        self.assertEqual(profiles.player_progress(a, gid, since), recent_player)
+        # 30 jours : la partie ancienne revient, en première position.
+        recent30 = profiles.player_progress(a, since=profiles.period_since(30))
+        self.assertEqual([entry["total"] for entry in recent30], [-1, 5, 11])
+
+    def test_courbe_de_progression_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        for marker in ("ProgressionCard", "ProgressChart", "player_progress", "group_progress",
+                       "Points cumulés", "Taux de victoire",
+                       "Le taux de victoire s'affiche à partir de 3 parties."):
+            self.assertIn(marker, main, marker)
+
     def test_restaurer_une_sauvegarde_en_memoire(self):
         a = profiles.add_player("Alice")
         profiles.save_match(None, "Village", [

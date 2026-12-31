@@ -4017,6 +4017,188 @@ class SoireeSummaryScreen(BaseScreen):
         self.go_back()
 
 
+PROGRESS_MODES = [("points", "Points cumulés"), ("rate", "Taux de victoire")]
+
+
+def progression_bounds(values, fixed_max=None):
+    """Bornes de l'axe vertical d'une courbe de progression."""
+    if fixed_max is not None:
+        return 0.0, float(fixed_max)
+    values = [float(value) for value in (values or [])]
+    if not values:
+        return 0.0, 1.0
+    low = min(0.0, min(values))
+    high = max(0.0, max(values))
+    if high - low < 1e-9:
+        high = low + 1.0
+    return low, high
+
+
+def short_chart_date(value):
+    """Date courte jj/mm pour l'axe des parties."""
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%d/%m")
+    except Exception:
+        return str(value or "")[:5]
+
+
+class ProgressChart(Widget):
+    """Courbe simple dessinée sur un canvas Kivy : points reliés par une ligne."""
+
+    def __init__(self, values=None, fixed_max=None, color=None, **kwargs):
+        super().__init__(**kwargs)
+        self.values = [float(value) for value in (values or [])]
+        self.fixed_max = fixed_max
+        self.color = tuple(color) if color is not None else ui.THEME["accent"]
+        self.bind(pos=self._redraw, size=self._redraw)
+
+    def _redraw(self, *_):
+        self.canvas.clear()
+        width, height = self.size
+        if width <= 0 or height <= 0:
+            return
+        low, high = progression_bounds(self.values, self.fixed_max)
+        pad = dp(6)
+        span = max(dp(1), width - 2 * pad)
+        grid_color = ui.THEME["border"]
+
+        def y_of(value):
+            ratio = (value - low) / (high - low) if high > low else 0.5
+            return max(0.0, min(1.0, ratio)) * height
+
+        def x_of(index, count):
+            if count <= 1:
+                return pad + span / 2.0
+            return pad + span * index / float(count - 1)
+
+        with self.canvas:
+            Color(*grid_color)
+            for fraction in (0.0, 0.5, 1.0):
+                y = 0.0 if fraction == 0.0 else (height if fraction == 1.0 else height * 0.5)
+                Line(points=[pad, y, width - pad, y], width=dp(0.8))
+            if low < 0.0 < high:
+                Color(*ui.THEME["muted"])
+                Line(points=[pad, y_of(0.0), width - pad, y_of(0.0)], width=dp(0.8))
+            if not self.values:
+                return
+            count = len(self.values)
+            points = []
+            for index, value in enumerate(self.values):
+                points.extend([x_of(index, count), y_of(value)])
+            Color(*self.color)
+            if count > 1:
+                Line(points=points, width=dp(2.2), joint="round")
+            radius = dp(3.0) if count <= 30 else dp(1.8)
+            if count <= 60:
+                for index, value in enumerate(self.values):
+                    x = x_of(index, count)
+                    y = y_of(value)
+                    Ellipse(pos=(x - radius, y - radius), size=(2 * radius, 2 * radius))
+
+
+class ProgressionCard(Card):
+    """Carte « Progression » : points cumulés ou taux de victoire dans le temps."""
+
+    def __init__(self, series, mode="points", on_mode=None, note="", rate_note="", **kwargs):
+        kwargs.setdefault("padding", [dp(12), dp(10)])
+        kwargs.setdefault("spacing", dp(6))
+        super().__init__(**kwargs)
+        self.series = list(series or [])
+        self.mode = mode if mode in ("points", "rate") else "points"
+        self.on_mode = on_mode
+        self.note = note
+        self.rate_note = rate_note or note
+        self.add_widget(eyebrow("Progression"))
+        toggles = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(6))
+        self.buttons = {}
+        for key, label in PROGRESS_MODES:
+            button = soft_button(label, lambda k=key: self.set_mode(k), "neutral", dp(34), 12.5)
+            toggles.add_widget(button)
+            self.buttons[key] = button
+        self.add_widget(toggles)
+        self.body = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(4))
+        self.body.bind(minimum_height=self.body.setter("height"))
+        self.add_widget(self.body)
+        self._sync_buttons()
+        self._render()
+
+    def set_mode(self, mode):
+        if mode not in self.buttons or mode == self.mode:
+            return
+        self.mode = mode
+        self._sync_buttons()
+        self._render()
+        if self.on_mode:
+            self.on_mode(mode)
+
+    def _sync_buttons(self):
+        active = (ui.THEME["accent_soft"], ui.THEME["accent"])
+        idle = (ui.THEME["soft"], ui.THEME["text"])
+        for key, button in self.buttons.items():
+            fill, ink = active if key == self.mode else idle
+            button.set_fill(fill, ink)
+
+    def _render(self):
+        self.body.clear_widgets()
+        muted = ui.THEME["muted"]
+        series = self.series
+        if not series:
+            self.body.add_widget(make_paragraph("Aucune partie enregistrée pour le moment.",
+                                                size=13, color=muted))
+            return
+        if self.mode == "rate" and len(series) < profiles.MIN_RELIABLE_GAMES:
+            self.body.add_widget(make_paragraph(
+                "Le taux de victoire s'affiche à partir de 3 parties.", size=13, color=muted))
+            return
+        if self.mode == "points":
+            values = [float(row.get("total") or 0) for row in series]
+            fixed_max = None
+        else:
+            values = [float(row.get("win_rate") or 0) for row in series]
+            fixed_max = 100.0
+        low, high = progression_bounds(values, fixed_max)
+
+        def axis_text(value):
+            if self.mode == "rate":
+                return f"{round(value)} %"
+            return str(int(round(value)))
+
+        grid = BoxLayout(size_hint_y=None, height=dp(132), spacing=dp(4))
+        scale = BoxLayout(orientation="vertical", size_hint_x=None, width=dp(38))
+        scale.add_widget(make_label(axis_text(high), 9.5, dp(14), color=muted, halign="right"))
+        scale.add_widget(Widget())
+        scale.add_widget(make_label(axis_text((low + high) / 2.0), 9.5, dp(14),
+                                    color=muted, halign="right"))
+        scale.add_widget(Widget())
+        scale.add_widget(make_label(axis_text(low), 9.5, dp(14), color=muted, halign="right"))
+        grid.add_widget(scale)
+        grid.add_widget(ProgressChart(values, fixed_max=fixed_max, size_hint_x=1, size_hint_y=1))
+        self.body.add_widget(grid)
+
+        dates = BoxLayout(size_hint_y=None, height=dp(14), spacing=dp(4))
+        dates.add_widget(Widget(size_hint_x=None, width=dp(38)))
+        date_row = BoxLayout(spacing=dp(4))
+        date_row.add_widget(make_label(short_chart_date(series[0].get("date")), 9.5, dp(14),
+                                       color=muted, halign="left"))
+        date_row.add_widget(make_label(short_chart_date(series[-1].get("date")), 9.5, dp(14),
+                                       color=muted, halign="right"))
+        dates.add_widget(date_row)
+        self.body.add_widget(dates)
+
+        last = series[-1]
+        games = len(series)
+        count_text = f"{games} partie{'s' if games > 1 else ''}"
+        if self.mode == "points":
+            summary = f"Total : {points_amount_text(last.get('total') or 0)} sur {count_text}."
+        else:
+            rate = profiles.rate_label(last.get("rate_wins"), last.get("rate_games"))
+            summary = f"Taux de victoire : {rate} sur {count_text}."
+        self.body.add_widget(make_paragraph(summary, size=12.5, bold=True))
+        active_note = self.note if self.mode == "points" else self.rate_note
+        if active_note:
+            self.body.add_widget(make_paragraph(active_note, size=11.5, color=muted))
+
+
 STATS_PERIODS = [(None, "Tout l'historique"), (7, "7 derniers jours"),
                  (30, "30 derniers jours")]
 
@@ -4177,6 +4359,25 @@ class StatsScreen(BaseScreen):
             "le pourcentage est trop incertain.", size=12, color=ui.THEME["muted"]))
 
         muted = ui.THEME["muted"]
+        group_mode = getattr(self, "group_progress_mode", "points")
+        if group_mode not in ("points", "rate"):
+            group_mode = "points"
+            self.group_progress_mode = "points"
+        progress_series = profiles.group_progress(group_id, since)
+        if group_id:
+            points_note = ("Chaque point est une partie, dans l'ordre des dates. Le total "
+                           "additionne les points des joueurs du groupe.")
+            rate_note = ("Chaque point est une partie, dans l'ordre des dates. Le taux est la "
+                         "part des joueurs du groupe qui gagnent.")
+        else:
+            points_note = ("Chaque point est une partie, dans l'ordre des dates. Le total "
+                           "additionne les points de tous les joueurs.")
+            rate_note = ("Chaque point est une partie, dans l'ordre des dates. Le taux est la "
+                         "part des joueurs qui gagnent.")
+        box.add_widget(ProgressionCard(
+            progress_series, mode=group_mode,
+            on_mode=lambda mode: setattr(self, "group_progress_mode", mode),
+            note=points_note, rate_note=rate_note))
 
         def breakdown_table(title, entries, width_games, width_wins, width_rate, note):
             box.add_widget(make_label(title, 17, dp(26), bold=True, halign="left"))
@@ -4466,6 +4667,18 @@ class PlayersScreen(BaseScreen):
                 "sur toutes les parties. « — » : moins de 3 parties ; le pourcentage est trop "
                 "incertain.", size=12, color=muted))
         box.add_widget(role_card)
+
+        player_mode = getattr(self, "player_progress_mode", "points")
+        if player_mode not in ("points", "rate"):
+            player_mode = "points"
+            self.player_progress_mode = "points"
+        box.add_widget(ProgressionCard(
+            profiles.player_progress(person["id"]), mode=player_mode,
+            on_mode=lambda mode: setattr(self, "player_progress_mode", mode),
+            note="Chaque point est une partie, dans l'ordre des dates. Le total additionne "
+                 "les points du joueur.",
+            rate_note="Chaque point est une partie, dans l'ordre des dates. Le taux est la "
+                      "part des parties gagnées par le joueur."))
 
         history = list(reversed(st["points_history"][-5:]))
         hist_card = Card(padding=[dp(14), dp(12)], spacing=dp(6))

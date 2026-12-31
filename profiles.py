@@ -604,6 +604,65 @@ def statistics_by_events(group_id=None, since=None):
     result.sort(key=lambda e: (-e['draws'], e['name'].casefold(), e['id']))
     return result
 
+def player_progress(pid, group_id=None, since=None):
+    """Progression d'un joueur, partie après partie dans l'ordre des dates.
+
+    Chaque entrée donne la date, les points de la partie, le total des points
+    cumulés et le taux de victoire cumulé (victoires / parties jouées).
+    """
+    query='''SELECT mp.points, mp.won, m.date
+             FROM match_players mp JOIN matches m ON m.id=mp.match_id
+             WHERE mp.player_id=?'''
+    args=[pid]
+    if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    if since: query+=' AND m.date>=?'; args.append(since)
+    query+=' ORDER BY m.date, m.rowid'
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    result=[]; total=0; wins=0
+    for index, r in enumerate(rows, 1):
+        points=int(r['points'] or 0); won=int(bool(r['won']))
+        total+=points; wins+=won
+        result.append({'date':r['date'], 'points':points, 'total':total,
+                       'won':won, 'games':index, 'wins':wins,
+                       'rate_wins':wins, 'rate_games':index,
+                       'win_rate':round(100.0*wins/index, 1)})
+    return result
+
+def group_progress(group_id=None, since=None):
+    """Progression d'un groupe (ou de tous les joueurs) partie après partie.
+
+    Chaque entrée donne la date, le total des points de la partie pour les
+    joueurs, le total cumulé et le taux de victoire cumulé des joueurs
+    (victoires des joueurs / participations des joueurs).
+    """
+    query='''SELECT m.id AS match_id, m.date,
+                     COALESCE(SUM(mp.points),0) AS points,
+                     COALESCE(SUM(mp.won),0) AS wins,
+                     COUNT(mp.player_id) AS players
+             FROM matches m JOIN match_players mp ON mp.match_id=m.id'''
+    clauses=[]; args=[]
+    if group_id:
+        clauses.append('m.group_id=?'); args.append(group_id)
+    if since:
+        clauses.append('m.date>=?'); args.append(since)
+    if clauses: query+=' WHERE '+' AND '.join(clauses)
+    query+=' GROUP BY m.id ORDER BY m.date, m.rowid'
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    result=[]; total=0; wins=0; played=0
+    for index, r in enumerate(rows, 1):
+        points=int(r['points'] or 0); match_wins=int(r['wins'] or 0)
+        match_players=int(r['players'] or 0)
+        total+=points; wins+=match_wins; played+=match_players
+        result.append({'date':r['date'], 'match_id':r['match_id'],
+                       'points':points, 'total':total, 'won':match_wins,
+                       'games':index, 'players':match_players,
+                       'wins':wins, 'participations':played,
+                       'rate_wins':wins, 'rate_games':played,
+                       'win_rate':round(100.0*wins/played, 1) if played else 0.0})
+    return result
+
 def restore_backup(source):
     global _POINTS_UPDATED
     import sqlite3, os
