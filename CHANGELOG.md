@@ -6,6 +6,19 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Statistiques entre joueurs
+- Fiche joueur : nouvelle carte « Avec les autres joueurs ». Pour chaque
+  partenaire rencontré, elle donne le nombre de parties jouées ensemble, les
+  victoires de chacun (avec le taux, « — » sous 3 parties) et les points
+  marqués ensemble.
+- `profiles.pair_stats` donne les statistiques de deux joueurs dans leurs
+  parties communes. `profiles.player_partners` donne les mêmes statistiques
+  pour chaque partenaire d'un joueur. Les deux acceptent les filtres de
+  groupe et de période.
+- Tests : parties communes, victoires de chacun, points, tri, filtres de
+  groupe et de période vérifiés. 123 tests au total.
+  Numéro de version inchangé : 1.0.0.8.
+
 ### Historique détaillé par joueur
 - Fiche joueur : la carte « Historique des parties » remplace la liste
   « Derniers points ». Elle montre les 30 dernières parties, de la plus
@@ -15,7 +28,7 @@ numéro de version.
   parties.
 - Tests : l'ordre, le camp (Couple pour un amoureux, Solitaire, Village,
   Loups-Garous), le résultat, les points, la limite et les filtres de groupe
-  et de période sont vérifiés. 121 tests au total.
+  et de période sont vérifiés.
   Numéro de version inchangé : 1.0.0.8.
 
 ### Courbe de progression des points et du taux de victoire

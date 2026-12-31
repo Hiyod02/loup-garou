@@ -4688,6 +4688,43 @@ class PlayersScreen(BaseScreen):
             rate_note="Chaque point est une partie, dans l'ordre des dates. Le taux est la "
                       "part des parties gagnées par le joueur."))
 
+        partners = profiles.player_partners(person["id"])
+        partners_card = Card(padding=[dp(12), dp(10)], spacing=dp(2))
+        partners_card.add_widget(eyebrow("Avec les autres joueurs"))
+        if not partners:
+            partners_card.add_widget(make_paragraph("Aucune partie jouée avec un autre joueur.",
+                                                    size=13.5, color=muted))
+        else:
+            for index, entry in enumerate(partners):
+                games = int(entry.get("games") or 0)
+                name = entry.get("partner_name") or "Joueur"
+                me_wins = int(entry.get("wins_me") or 0)
+                partner_wins = int(entry.get("wins_partner") or 0)
+                points = int(entry.get("points_total") or 0)
+                block = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(0))
+                block.bind(minimum_height=block.setter("height"))
+                top = BoxLayout(size_hint_y=None, height=dp(22), spacing=dp(6))
+                top.add_widget(StatsScreen._cell(name, None, "left", 12.5, True, shorten=True))
+                top.add_widget(StatsScreen._cell(
+                    f"{games} partie{'s' if games > 1 else ''}", dp(84), "right", 11, False,
+                    muted))
+                block.add_widget(top)
+                block.add_widget(StatsScreen._row([StatsScreen._cell(
+                    f"Toi : {me_wins} V ({profiles.rate_label(me_wins, games)}) · "
+                    f"{name} : {partner_wins} V ({profiles.rate_label(partner_wins, games)})",
+                    None, "left", 11, False, muted, shorten=True)], height=dp(18)))
+                block.add_widget(StatsScreen._row([StatsScreen._cell(
+                    f"Ensemble : {points_amount_text(points)}", None, "left", 11.5, True,
+                    ui.THEME["green"] if points >= 0 else ui.THEME["red"])], height=dp(18)))
+                partners_card.add_widget(block)
+                if index < len(partners) - 1:
+                    partners_card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+            partners_card.add_widget(make_paragraph(
+                "V : victoires dans les parties jouées avec ce joueur. Ensemble : points "
+                "des deux joueurs dans ces parties. « — » : moins de 3 parties.",
+                size=11.5, color=muted))
+        box.add_widget(partners_card)
+
         history = profiles.player_history(person["id"], limit=30)
         total_games = int(st.get("games") or 0)
         hist_card = Card(padding=[dp(12), dp(10)], spacing=dp(2))

@@ -659,6 +659,71 @@ def player_history(pid, group_id=None, since=None, limit=None):
                        'points':int(r['points'] or 0), 'winner':r['winner']})
     return result
 
+def pair_stats(pid_a, pid_b, group_id=None, since=None):
+    """Statistiques de deux joueurs dans les parties jouées ensemble.
+
+    « games » est le nombre de parties où les deux joueurs étaient présents ;
+    « wins_a » et « wins_b » leurs victoires dans ces parties ; « points_a »
+    et « points_b » leurs points dans ces parties ; « points_total » la somme
+    des points des deux joueurs.
+    """
+    query='''SELECT COUNT(*) AS games,
+                     COALESCE(SUM(CASE WHEN a.won != 0 THEN 1 ELSE 0 END),0) AS wins_a,
+                     COALESCE(SUM(CASE WHEN b.won != 0 THEN 1 ELSE 0 END),0) AS wins_b,
+                     COALESCE(SUM(COALESCE(a.points,0)),0) AS points_a,
+                     COALESCE(SUM(COALESCE(b.points,0)),0) AS points_b
+             FROM match_players a
+             JOIN match_players b ON b.match_id=a.match_id AND b.player_id=?
+             JOIN matches m ON m.id=a.match_id
+             WHERE a.player_id=?'''
+    args=[pid_b, pid_a]
+    if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    if since: query+=' AND m.date>=?'; args.append(since)
+    with connect() as c:
+        r=c.execute(query,tuple(args)).fetchone()
+    wins_a=int(r['wins_a'] or 0); wins_b=int(r['wins_b'] or 0)
+    points_a=int(r['points_a'] or 0); points_b=int(r['points_b'] or 0)
+    return {'games':int(r['games'] or 0), 'wins_a':wins_a, 'wins_b':wins_b,
+            'points_a':points_a, 'points_b':points_b, 'points_total':points_a+points_b}
+
+def player_partners(pid, group_id=None, since=None):
+    """Statistiques d'un joueur avec chaque joueur rencontré dans une partie.
+
+    Une ligne par partenaire, triée par nombre de parties communes puis par
+    total de points. « wins_me » et « wins_partner » sont les victoires dans
+    les parties jouées ensemble ; « points_me », « points_partner » et
+    « points_total » sont les points de ces parties.
+    """
+    query='''SELECT other.player_id AS partner_id, p.name AS partner_name,
+                     COUNT(*) AS games,
+                     COALESCE(SUM(CASE WHEN mine.won != 0 THEN 1 ELSE 0 END),0) AS wins_me,
+                     COALESCE(SUM(CASE WHEN other.won != 0 THEN 1 ELSE 0 END),0) AS wins_partner,
+                     COALESCE(SUM(COALESCE(mine.points,0)),0) AS points_me,
+                     COALESCE(SUM(COALESCE(other.points,0)),0) AS points_partner
+             FROM match_players mine
+             JOIN match_players other ON other.match_id=mine.match_id AND other.player_id!=mine.player_id
+             JOIN matches m ON m.id=mine.match_id
+             JOIN players p ON p.id=other.player_id
+             WHERE mine.player_id=?'''
+    args=[pid]
+    if group_id: query+=' AND m.group_id=?'; args.append(group_id)
+    if since: query+=' AND m.date>=?'; args.append(since)
+    query+=''' GROUP BY other.player_id, p.name
+                ORDER BY games DESC, (points_me + points_partner) DESC,
+                         p.name COLLATE NOCASE, other.player_id'''
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    result=[]
+    for r in rows:
+        points_me=int(r['points_me'] or 0); points_partner=int(r['points_partner'] or 0)
+        result.append({'partner_id':r['partner_id'], 'partner_name':r['partner_name'],
+                       'games':int(r['games'] or 0),
+                       'wins_me':int(r['wins_me'] or 0),
+                       'wins_partner':int(r['wins_partner'] or 0),
+                       'points_me':points_me, 'points_partner':points_partner,
+                       'points_total':points_me+points_partner})
+    return result
+
 def group_progress(group_id=None, since=None):
     """Progression d'un groupe (ou de tous les joueurs) partie après partie.
 

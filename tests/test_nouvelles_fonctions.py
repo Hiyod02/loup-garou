@@ -412,6 +412,107 @@ class ProfilsTest(unittest.TestCase):
                        "Les {len(history)} dernières parties sur {total_games}."):
             self.assertIn(marker, main, marker)
 
+    def test_statistiques_entre_joueurs(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        c = profiles.add_player("Chloé")
+        solo = profiles.add_player("David")
+        gid = profiles.create_group("Veillée", [a, b, c])
+        names = {a: "Alice", b: "Bob", c: "Chloé"}
+
+        def archive(group, winner, rows):
+            profiles.save_match(group, winner, rows, {
+                "lovers": [],
+                "players": [self._fiche(r["id"], names[r["id"]], r["role"]) for r in rows]})
+
+        # Partie 1 : Alice et Chloé gagnent, Bob perd.
+        archive(gid, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1},
+            {"id": c, "role": "Voyante", "won": True, "points": 5}])
+        # Partie 2 : Alice et Bob gagnent (amoureux), Chloé perd.
+        archive(None, "Amoureux", [
+            {"id": a, "role": "Villageois", "won": True, "points": 30},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 30},
+            {"id": c, "role": "Villageois", "won": False, "points": -2}])
+        # Partie 3 : Bob gagne sans Chloé.
+        archive(gid, "Loups-Garous", [
+            {"id": a, "role": "Villageois", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6}])
+        # Partie 4 : Alice et Chloé gagnent sans Bob.
+        archive(gid, "Village", [
+            {"id": a, "role": "Voyante", "won": True, "points": 6},
+            {"id": c, "role": "Villageois", "won": True, "points": 6}])
+
+        # Deux joueurs : parties communes, victoires de chacun, points.
+        self.assertEqual(profiles.pair_stats(a, b), {
+            "games": 3, "wins_a": 2, "wins_b": 2,
+            "points_a": 35, "points_b": 35, "points_total": 70})
+        self.assertEqual(profiles.pair_stats(a, c), {
+            "games": 3, "wins_a": 3, "wins_b": 2,
+            "points_a": 42, "points_b": 9, "points_total": 51})
+        self.assertEqual(profiles.pair_stats(b, c), {
+            "games": 2, "wins_a": 1, "wins_b": 1,
+            "points_a": 29, "points_b": 3, "points_total": 32})
+        # Aucune partie commune.
+        self.assertEqual(profiles.pair_stats(a, solo), {
+            "games": 0, "wins_a": 0, "wins_b": 0,
+            "points_a": 0, "points_b": 0, "points_total": 0})
+        # Filtre de groupe : parties 1, 3 et 4.
+        self.assertEqual(profiles.pair_stats(a, b, gid), {
+            "games": 2, "wins_a": 1, "wins_b": 1,
+            "points_a": 5, "points_b": 5, "points_total": 10})
+
+        # Chaque partenaire d'Alice, trié par parties puis par points.
+        partners = profiles.player_partners(a)
+        self.assertEqual([p["partner_name"] for p in partners], ["Bob", "Chloé"])
+        self.assertEqual(partners[0], {
+            "partner_id": b, "partner_name": "Bob", "games": 3,
+            "wins_me": 2, "wins_partner": 2, "points_me": 35,
+            "points_partner": 35, "points_total": 70})
+        self.assertEqual(partners[1], {
+            "partner_id": c, "partner_name": "Chloé", "games": 3,
+            "wins_me": 3, "wins_partner": 2, "points_me": 42,
+            "points_partner": 9, "points_total": 51})
+        group_partners = profiles.player_partners(a, gid)
+        self.assertEqual([p["partner_name"] for p in group_partners], ["Chloé", "Bob"])
+        self.assertEqual((group_partners[0]["games"], group_partners[0]["points_me"],
+                          group_partners[0]["points_partner"], group_partners[0]["points_total"]),
+                         (2, 12, 11, 23))
+        self.assertEqual((group_partners[1]["games"], group_partners[1]["wins_me"],
+                          group_partners[1]["wins_partner"], group_partners[1]["points_total"]),
+                         (2, 1, 1, 10))
+        # Joueur sans partie avec un autre joueur.
+        self.assertEqual(profiles.player_partners(solo), [])
+
+        # Filtre de période : la partie 1 date de 20 jours.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as conn:
+            old_id = conn.execute(
+                "SELECT id FROM matches WHERE group_id=? AND winner='Village' "
+                "ORDER BY rowid LIMIT 1", (gid,)).fetchone()["id"]
+            conn.execute("UPDATE matches SET date=? WHERE id=?", (old, old_id))
+        since = profiles.period_since(7)
+        self.assertEqual(profiles.pair_stats(a, b, since=since), {
+            "games": 2, "wins_a": 1, "wins_b": 2,
+            "points_a": 29, "points_b": 36, "points_total": 65})
+        recent = profiles.player_partners(a, since=since)
+        self.assertEqual([p["partner_name"] for p in recent], ["Bob", "Chloé"])
+        self.assertEqual((recent[0]["games"], recent[0]["wins_me"], recent[0]["wins_partner"],
+                          recent[0]["points_me"], recent[0]["points_partner"],
+                          recent[0]["points_total"]), (2, 1, 2, 29, 36, 65))
+        self.assertEqual((recent[1]["games"], recent[1]["wins_me"], recent[1]["wins_partner"],
+                          recent[1]["points_me"], recent[1]["points_partner"],
+                          recent[1]["points_total"]), (2, 2, 1, 36, 4, 40))
+
+    def test_statistiques_entre_joueurs_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        for marker in ("Avec les autres joueurs", "player_partners",
+                       "Ensemble : {points_amount_text(points)}",
+                       "V : victoires dans les parties jouées avec ce joueur."):
+            self.assertIn(marker, main, marker)
+
     def test_courbe_de_progression(self):
         a = profiles.add_player("Alice")
         b = profiles.add_player("Bob")
