@@ -190,14 +190,15 @@ class ProfilsTest(unittest.TestCase):
             {"lovers": [a, b], "players": [self._fiche(a, "Alice", "Villageois"),
                                            self._fiche(b, "Bob", "Villageois")]})
 
+        # Chaque partie compte une seule fois par camp et par rôle.
         group = profiles.statistics_by_camp_and_role(gid)
         camps = {row["label"]: row for row in group["camps"]}
         self.assertEqual((camps["Village"]["games"], camps["Village"]["wins"]), (1, 1))
         self.assertEqual((camps["Loups-Garous"]["games"], camps["Loups-Garous"]["wins"]), (1, 0))
-        self.assertEqual((camps["Couple"]["games"], camps["Couple"]["wins"]), (2, 2))
+        self.assertEqual((camps["Couple"]["games"], camps["Couple"]["wins"]), (1, 1))
         roles = {row["label"]: row for row in group["roles"]}
         self.assertEqual((roles["Voyante"]["games"], roles["Voyante"]["wins"]), (1, 1))
-        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (2, 2))
+        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (1, 1))
 
         global_stats = profiles.statistics_by_camp_and_role()
         camps = {row["label"]: row for row in global_stats["camps"]}
@@ -205,7 +206,7 @@ class ProfilsTest(unittest.TestCase):
         self.assertEqual((camps["Loups-Garous"]["games"], camps["Loups-Garous"]["wins"]), (2, 1))
         roles = {row["label"]: row for row in global_stats["roles"]}
         self.assertEqual((roles["Loup-Garou"]["games"], roles["Loup-Garou"]["wins"]), (2, 1))
-        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (3, 2))
+        self.assertEqual((roles["Villageois"]["games"], roles["Villageois"]["wins"]), (2, 1))
 
     def test_restaurer_une_sauvegarde_en_memoire(self):
         a = profiles.add_player("Alice")

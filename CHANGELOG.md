@@ -38,6 +38,10 @@ numéro de version.
 - Tests : 45 tests unitaires des nouveaux rôles et des 36 cartes, et une série
   de 1000 parties simulées avec le vrai moteur (`tests/test_1000_parties.py`)
   vérifiant que les 33 rôles et les 36 cartes ont joué sans incohérence.
+- Statistiques « Victoires par camp » et « Victoires par rôle » : les colonnes
+  Parties et Victoires comptent les parties (une partie compte une fois par
+  camp et par rôle), et non plus le nombre de joueurs. L'Abominable Sectaire
+  est rangé dans le camp Solitaire.
   114 tests au total. Numéro de version inchangé : 1.0.0.8.
 
 ### Bilan de soirée avec badges

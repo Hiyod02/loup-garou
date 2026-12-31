@@ -61,7 +61,7 @@ def connect():
 def _camp(role, is_lover):
     if is_lover: return "Couple"
     if role in ("Loup-Garou", "Grand Méchant Loup", "Infect Père des Loups"): return "Loups-Garous"
-    if role in ("Joueur de flûte", "Loup-Garou Blanc", "Ange"): return "Solitaire"
+    if role in ("Joueur de flûte", "Loup-Garou Blanc", "Ange", "Abominable Sectaire"): return "Solitaire"
     return "Village"
 
 
@@ -438,7 +438,13 @@ def global_leaderboard():
         return [dict(r) for r in rows]
 
 def statistics_by_camp_and_role(group_id=None):
-    """Victoires par camp et par rôle, pour tous les joueurs ou un groupe."""
+    """Victoires par camp et par rôle, pour tous les joueurs ou un groupe.
+
+    Une partie compte une seule fois par camp et par rôle, même si plusieurs
+    joueurs partagent le même rôle ou le même camp. « games » est le nombre
+    de parties où le camp ou le rôle était présent ; « wins » le nombre de
+    ces parties gagnées.
+    """
     import statistics as bareme
     query='''SELECT mp.player_id, mp.role, mp.won, m.id AS match_id, m.details
              FROM match_players mp JOIN matches m ON m.id=mp.match_id'''
@@ -450,6 +456,8 @@ def statistics_by_camp_and_role(group_id=None):
     lovers_cache={}
     camps={}
     roles={}
+    camp_games={}
+    role_games={}
     for r in rows:
         mid=r['match_id']
         if mid not in lovers_cache:
@@ -459,10 +467,17 @@ def statistics_by_camp_and_role(group_id=None):
         is_lover=str(r['player_id']) in lovers_cache[mid]
         role=r['role'] or 'Inconnu'
         camp=_camp(role, is_lover)
-        for bucket, key in ((camps, camp), (roles, role)):
-            entry=bucket.setdefault(key, {'label':key, 'games':0, 'wins':0})
-            entry['games']+=1
-            entry['wins']+=int(r['won'] or 0)
+        won=bool(r['won'])
+        for store, key in ((camp_games, camp), (role_games, role)):
+            store[(mid, key)]=store.get((mid, key), False) or won
+    for (mid, camp), won in camp_games.items():
+        entry=camps.setdefault(camp, {'label':camp, 'games':0, 'wins':0})
+        entry['games']+=1
+        entry['wins']+=int(won)
+    for (mid, role), won in role_games.items():
+        entry=roles.setdefault(role, {'label':role, 'games':0, 'wins':0})
+        entry['games']+=1
+        entry['wins']+=int(won)
     def finish(bucket, order):
         entries=list(bucket.values())
         entries.sort(key=lambda e: (order.index(e['label']) if e['label'] in order else len(order), e['label']))
