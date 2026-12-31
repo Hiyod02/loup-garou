@@ -513,6 +513,131 @@ class ProfilsTest(unittest.TestCase):
                        "V : victoires dans les parties jouées avec ce joueur."):
             self.assertIn(marker, main, marker)
 
+    def test_records_statistiques(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        c = profiles.add_player("Chloé")
+        profiles.add_player("David")
+        gid = profiles.create_group("Veillée", [a, b, c])
+        names = {a: "Alice", b: "Bob", c: "Chloé"}
+
+        def archive(group, winner, rows, lovers=()):
+            profiles.save_match(group, winner, rows, {
+                "lovers": list(lovers),
+                "players": [self._fiche(r["id"], names[r["id"]], r["role"]) for r in rows]})
+
+        archive(gid, "Village", [
+            {"id": a, "role": "Voyante", "won": True, "points": 5},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1},
+            {"id": c, "role": "Villageois", "won": True, "points": 6}])
+        archive(None, "Loups-Garous", [
+            {"id": a, "role": "Villageois", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6},
+            {"id": c, "role": "Villageois", "won": False, "points": -1}])
+        archive(gid, "Village", [
+            {"id": a, "role": "Voyante", "won": True, "points": 5},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1},
+            {"id": c, "role": "Loup-Garou", "won": False, "points": -1}])
+        archive(gid, "Amoureux", [
+            {"id": a, "role": "Villageois", "won": True, "points": 30},
+            {"id": c, "role": "Loup-Garou", "won": True, "points": 30}], lovers=(a, c))
+        archive(gid, "Loups-Garous", [
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6},
+            {"id": c, "role": "Villageois", "won": False, "points": -1}])
+
+        # Tous les joueurs, tout l'historique.
+        records = profiles.stats_records()
+        self.assertEqual(records["games"], 5)
+        self.assertEqual(records["best_score"]["player"], "Alice")
+        self.assertEqual(records["best_score"]["points"], 30)
+        self.assertEqual(records["best_score"]["role"], "Villageois")
+        self.assertEqual(records["best_score"]["player_id"], a)
+        self.assertEqual((records["longest_streak"]["player"],
+                          records["longest_streak"]["streak"]), ("Alice", 2))
+        self.assertEqual((records["best_total"]["player"], records["best_total"]["points"]),
+                         ("Alice", 39))
+        self.assertEqual((records["most_wins"]["player"], records["most_wins"]["wins"],
+                          records["most_wins"]["games"]), ("Alice", 3, 4))
+        self.assertEqual((records["most_games"]["player"], records["most_games"]["games"]),
+                         ("Chloé", 5))
+        self.assertEqual((records["best_rate"]["player"], records["best_rate"]["wins"],
+                          records["best_rate"]["games"], records["best_rate"]["rate"]),
+                         ("Alice", 3, 4, 75.0))
+        self.assertEqual(records["best_role"], {"role": "Loup-Garou", "games": 6, "wins": 3})
+        self.assertEqual((records["best_camp"]["label"], records["best_camp"]["wins"],
+                          records["best_camp"]["games"], records["best_camp"]["rate"]),
+                         ("Village", 2, 4, 50.0))
+
+        # Filtre de groupe : parties 1, 3, 4 et 5.
+        group = profiles.stats_records(gid)
+        self.assertEqual(group["games"], 4)
+        self.assertEqual((group["best_score"]["player"], group["best_score"]["points"]),
+                         ("Alice", 30))
+        self.assertEqual((group["longest_streak"]["player"],
+                          group["longest_streak"]["streak"]), ("Alice", 3))
+        self.assertEqual((group["best_total"]["player"], group["best_total"]["points"]),
+                         ("Alice", 40))
+        self.assertEqual((group["most_wins"]["player"], group["most_wins"]["wins"]),
+                         ("Alice", 3))
+        self.assertEqual((group["most_games"]["player"], group["most_games"]["games"]),
+                         ("Chloé", 4))
+        self.assertEqual((group["best_rate"]["player"], group["best_rate"]["rate"]),
+                         ("Alice", 100.0))
+        self.assertEqual(group["best_role"], {"role": "Voyante", "games": 2, "wins": 2})
+        self.assertEqual((group["best_camp"]["label"], group["best_camp"]["rate"]),
+                         ("Village", 66.7))
+
+        # Filtre de période : la partie 1 date de 20 jours.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as conn:
+            old_id = conn.execute(
+                "SELECT id FROM matches WHERE group_id=? AND winner='Village' "
+                "ORDER BY rowid LIMIT 1", (gid,)).fetchone()["id"]
+            conn.execute("UPDATE matches SET date=? WHERE id=?", (old, old_id))
+        since = profiles.period_since(7)
+        recent = profiles.stats_records(since=since)
+        self.assertEqual(recent["games"], 4)
+        self.assertEqual((recent["best_total"]["player"], recent["best_total"]["points"]),
+                         ("Alice", 34))
+        # Alice et Bob ont 2 victoires en 3 parties : Alice passe devant.
+        self.assertEqual((recent["best_rate"]["player"], recent["best_rate"]["wins"],
+                          recent["best_rate"]["games"], recent["best_rate"]["rate"]),
+                         ("Alice", 2, 3, 66.7))
+        self.assertEqual(recent["most_wins"]["player"], "Alice")
+        self.assertEqual((recent["best_role"]["role"], recent["best_role"]["games"],
+                          recent["best_role"]["wins"]), ("Loup-Garou", 5, 3))
+        self.assertEqual((recent["best_camp"]["label"], recent["best_camp"]["rate"]),
+                         ("Loups-Garous", 66.7))
+
+        # Groupe avec une seule partie : pas de meilleur taux ni de meilleur camp.
+        small = profiles.create_group("Petit groupe", [a])
+        archive(small, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}])
+        tiny = profiles.stats_records(small)
+        self.assertEqual(tiny["games"], 1)
+        self.assertEqual(tiny["best_score"]["player"], "Alice")
+        self.assertEqual(tiny["longest_streak"]["streak"], 1)
+        self.assertIsNone(tiny["best_rate"])
+        self.assertEqual(tiny["best_role"], {"role": "Villageois", "games": 1, "wins": 1})
+        self.assertIsNone(tiny["best_camp"])
+
+        # Aucune partie pour ce filtre.
+        empty = profiles.stats_records(since="2999-01-01T00:00:00")
+        self.assertEqual(empty["games"], 0)
+        self.assertIsNone(empty["best_score"])
+        self.assertIsNone(empty["best_rate"])
+        self.assertEqual(profiles.stats_records("groupe-inconnu")["games"], 0)
+
+    def test_records_statistiques_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        for marker in ('make_label("Records", 17', "stats_records", "record_tile",
+                       '"Meilleur score"', '"Plus longue série"', '"Meilleur total"',
+                       '"Plus de victoires"', '"Plus de parties"', '"Meilleur taux"',
+                       '"Rôle le plus gagnant"', '"Camp le plus gagnant"'):
+            self.assertIn(marker, main, marker)
+
     def test_courbe_de_progression(self):
         a = profiles.add_player("Alice")
         b = profiles.add_player("Bob")

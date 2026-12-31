@@ -426,6 +426,105 @@ def group_records(gid):
     return {'games':games,'best_score':best_score,'longest_streak':longest_streak,
             'best_role':best_role}
 
+def stats_records(group_id=None, since=None):
+    """Records des joueurs pour l'écran Statistiques.
+
+    Les records portent sur les parties du groupe ou de tous les joueurs et
+    sur la période « since ». Chaque record vaut None si aucune partie ne
+    permet de le calculer. Le meilleur taux de victoire et le meilleur camp
+    demandent au moins MIN_RELIABLE_GAMES parties.
+    """
+    empty={'games':0,'best_score':None,'longest_streak':None,'best_total':None,
+           'most_wins':None,'most_games':None,'best_rate':None,'best_role':None,
+           'best_camp':None}
+    query='''SELECT m.id AS match_id, m.date AS date, m.winner AS winner,
+                     mp.player_id AS player_id, p.name AS name, mp.role AS role,
+                     mp.won AS won, mp.points AS points
+             FROM matches m JOIN match_players mp ON mp.match_id=m.id
+             JOIN players p ON p.id=mp.player_id'''
+    clauses=[]; args=[]
+    if group_id:
+        clauses.append('m.group_id=?'); args.append(group_id)
+    if since:
+        clauses.append('m.date>=?'); args.append(since)
+    if clauses:
+        query+=' WHERE '+' AND '.join(clauses)
+    query+=' ORDER BY m.date, m.rowid'
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    if not rows:
+        return empty
+    names={}; stats={}; by_match={}
+    for r in rows:
+        pid=r['player_id']; names[pid]=r['name']
+        entry=stats.setdefault(pid, {'player_id':pid, 'player':r['name'],
+                                     'games':0, 'wins':0, 'points':0})
+        entry['games']+=1
+        entry['wins']+=int(bool(r['won']))
+        entry['points']+=int(r['points'] or 0)
+        by_match.setdefault(r['match_id'], []).append(r)
+    streak_now={}; streak_best={}
+    for match_rows in by_match.values():
+        for row in match_rows:
+            pid=row['player_id']
+            if int(bool(row['won'])):
+                streak_now[pid]=streak_now.get(pid,0)+1
+                streak_best[pid]=max(streak_best.get(pid,0), streak_now[pid])
+            else:
+                streak_now[pid]=0
+    best=min(rows, key=lambda r: (-int(r['points'] or 0), -int(bool(r['won'])),
+                                  str(r['name']).casefold(), r['date'] or ''))
+    best_score={'player_id':best['player_id'], 'player':best['name'],
+                'points':int(best['points'] or 0), 'role':best['role'] or 'Inconnu',
+                'date':best['date'], 'winner':best['winner']}
+    players=list(stats.values())
+    best_total=min(players, key=lambda e: (-e['points'], -e['wins'],
+                                           e['player'].casefold(), e['player_id']))
+    most_wins=min(players, key=lambda e: (-e['wins'], -e['points'],
+                                          e['player'].casefold(), e['player_id']))
+    most_games=min(players, key=lambda e: (-e['games'], -e['wins'],
+                                           e['player'].casefold(), e['player_id']))
+    longest_streak=None
+    if streak_best:
+        pid=min(streak_best, key=lambda x: (-streak_best[x], str(names[x]).casefold(), x))
+        if streak_best[pid] > 0:
+            longest_streak={'player_id':pid, 'player':names[pid], 'streak':streak_best[pid]}
+    reliable=[e for e in players if e['games'] >= MIN_RELIABLE_GAMES]
+    best_rate=None
+    if reliable:
+        chosen=min(reliable, key=lambda e: (-e['wins']/float(e['games']), -e['wins'],
+                                            -e['games'], e['player'].casefold(),
+                                            e['player_id']))
+        best_rate={'player_id':chosen['player_id'], 'player':chosen['player'],
+                   'games':chosen['games'], 'wins':chosen['wins'],
+                   'rate':round(100.0*chosen['wins']/chosen['games'], 1)}
+    roles={}
+    for r in rows:
+        role=r['role'] or 'Inconnu'
+        bucket=roles.setdefault(role, {'role':role, 'games':0, 'wins':0})
+        bucket['games']+=1
+        bucket['wins']+=int(bool(r['won']))
+    winner_roles=[entry for entry in roles.values() if entry['wins'] > 0]
+    best_role=None
+    if winner_roles:
+        best_role=min(winner_roles, key=lambda e: (-e['wins'], -(e['wins']/float(e['games'])),
+                                                   -e['games'], e['role'].casefold()))
+    camps,_=_role_camp_totals(group_id, since)
+    camp_order=['Village','Loups-Garous','Solitaire','Couple']
+    camp_entries=[{'label':label, 'games':entry['games'], 'wins':entry['wins'],
+                   'rate':round(100.0*entry['wins']/entry['games'], 1)}
+                  for label, entry in camps.items()
+                  if entry['wins'] > 0 and entry['games'] >= MIN_RELIABLE_GAMES]
+    best_camp=None
+    if camp_entries:
+        best_camp=min(camp_entries, key=lambda e: (-e['wins']/float(e['games']), -e['wins'],
+                                                   -e['games'],
+                                                   camp_order.index(e['label'])
+                                                   if e['label'] in camp_order else len(camp_order)))
+    return {'games':len(by_match), 'best_score':best_score, 'longest_streak':longest_streak,
+            'best_total':best_total, 'most_wins':most_wins, 'most_games':most_games,
+            'best_rate':best_rate, 'best_role':best_role, 'best_camp':best_camp}
+
 def group_leaderboard(gid, since=None):
     """Classement d'un groupe ; « since » limite aux parties depuis cette date ISO."""
     with connect() as c:

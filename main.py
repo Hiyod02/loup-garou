@@ -4366,6 +4366,85 @@ class StatsScreen(BaseScreen):
             "Réussite : victoires divisées par les parties jouées. « — » : moins de 3 parties ; "
             "le pourcentage est trop incertain.", size=12, color=ui.THEME["muted"]))
 
+        records = profiles.stats_records(group_id, since)
+        box.add_widget(make_label("Records", 17, dp(26), bold=True, halign="left"))
+        record_muted = ui.THEME["muted"]
+        if records.get("games", 0) <= 0:
+            records_card = Card(padding=[dp(12), dp(10)])
+            records_card.add_widget(make_paragraph(
+                "Aucune partie enregistrée pour ce filtre.", size=13.5,
+                color=record_muted))
+            box.add_widget(records_card)
+        else:
+            records_grid = GridLayout(cols=2, spacing=dp(8), size_hint_y=None)
+            records_grid.bind(minimum_height=records_grid.setter("height"))
+
+            def record_tile(title, value, detail):
+                card = Card(padding=[dp(10), dp(8)], spacing=dp(0),
+                            fill=ui.THEME["surface_alt"], radius=dp(14))
+                for text, size, height, bold, color in (
+                        (title, 11, dp(16), False, record_muted),
+                        (value, 15, dp(24), True, ui.THEME["text"]),
+                        (detail, 11, dp(18), False, record_muted)):
+                    label = Label(text=str(text), bold=bold, halign="left", valign="middle",
+                                  font_size=sp(size), color=color, shorten=True, max_lines=1,
+                                  size_hint_y=None, height=height)
+                    label.bind(width=lambda w, v: setattr(
+                        w, "text_size", (max(dp(1), v - dp(4)), w.height)))
+                    card.add_widget(label)
+                return card
+
+            best_score = records.get("best_score")
+            records_grid.add_widget(record_tile(
+                "Meilleur score",
+                best_score["player"] if best_score else "—",
+                f"{points_amount_text(best_score['points'])} · "
+                f"{best_score.get('role') or 'Inconnu'}" if best_score else "Aucune partie."))
+            streak = records.get("longest_streak")
+            records_grid.add_widget(record_tile(
+                "Plus longue série",
+                streak["player"] if streak else "—",
+                f"{streak['streak']} victoire{'s' if streak['streak'] > 1 else ''} de suite"
+                if streak else "Aucune victoire."))
+            total = records.get("best_total")
+            records_grid.add_widget(record_tile(
+                "Meilleur total", total["player"] if total else "—",
+                f"{points_amount_text(total['points'])} au total"
+                if total else "Aucune partie."))
+            most_wins = records.get("most_wins")
+            records_grid.add_widget(record_tile(
+                "Plus de victoires", most_wins["player"] if most_wins else "—",
+                f"{most_wins['wins']} V en {most_wins['games']} parties"
+                if most_wins else "Aucune partie."))
+            most_games = records.get("most_games")
+            records_grid.add_widget(record_tile(
+                "Plus de parties", most_games["player"] if most_games else "—",
+                f"{most_games['games']} parties" if most_games else "Aucune partie."))
+            best_rate = records.get("best_rate")
+            records_grid.add_widget(record_tile(
+                "Meilleur taux", best_rate["player"] if best_rate else "—",
+                f"{profiles.rate_label(best_rate['wins'], best_rate['games'])} en "
+                f"{best_rate['games']} parties" if best_rate
+                else "Aucun joueur n'a 3 parties."))
+            best_role = records.get("best_role")
+            records_grid.add_widget(record_tile(
+                "Rôle le plus gagnant", best_role["role"] if best_role else "—",
+                f"{best_role['wins']} V en {best_role['games']} parties"
+                if best_role else "Aucune victoire."))
+            best_camp = records.get("best_camp")
+            records_grid.add_widget(record_tile(
+                "Camp le plus gagnant",
+                camp_label(best_camp["label"]) if best_camp else "—",
+                f"{profiles.rate_label(best_camp['wins'], best_camp['games'])} en "
+                f"{best_camp['games']} parties" if best_camp
+                else "Moins de 3 parties par camp."))
+            box.add_widget(records_grid)
+            box.add_widget(make_paragraph(
+                "Meilleur score : meilleure partie d'un joueur. Série : victoires consécutives "
+                "d'un joueur. Taux et camp : au moins 3 parties. Le total et les victoires "
+                "additionnent les parties du filtre. « — » : aucune partie pour ce record.",
+                size=12, color=record_muted))
+
         muted = ui.THEME["muted"]
         group_mode = getattr(self, "group_progress_mode", "points")
         if group_mode not in ("points", "rate"):

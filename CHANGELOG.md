@@ -6,6 +6,20 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Records dans l'écran Statistiques
+- Écran Statistiques : nouvelle section « Records » sous le classement. Elle
+  suit les filtres de groupe et de période et montre huit records : meilleur
+  score sur une partie, plus longue série de victoires, meilleur total de
+  points, plus de victoires, plus de parties jouées, meilleur taux de
+  victoire, rôle le plus gagnant et camp le plus gagnant.
+- Le meilleur taux et le meilleur camp demandent au moins 3 parties. Une
+  tuile affiche « — » quand aucune partie ne permet le calcul.
+- `profiles.stats_records` calcule ces records pour un groupe ou tous les
+  joueurs, avec la période.
+- Tests : les huit records, les ex æquo, les filtres de groupe et de période
+  et le cas sans données sont vérifiés. 125 tests au total.
+  Numéro de version inchangé : 1.0.0.8.
+
 ### Statistiques entre joueurs
 - Fiche joueur : nouvelle carte « Avec les autres joueurs ». Pour chaque
   partenaire rencontré, elle donne le nombre de parties jouées ensemble, les
@@ -16,7 +30,7 @@ numéro de version.
   pour chaque partenaire d'un joueur. Les deux acceptent les filtres de
   groupe et de période.
 - Tests : parties communes, victoires de chacun, points, tri, filtres de
-  groupe et de période vérifiés. 123 tests au total.
+  groupe et de période vérifiés.
   Numéro de version inchangé : 1.0.0.8.
 
 ### Historique détaillé par joueur
