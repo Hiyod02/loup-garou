@@ -4,6 +4,8 @@ par rôle, restauration d'une sauvegarde en mémoire.
 
 Lancement : python3 -m unittest discover -s tests
 """
+import csv
+import io
 import json
 import os
 import sys
@@ -637,6 +639,129 @@ class ProfilsTest(unittest.TestCase):
                        '"Plus de victoires"', '"Plus de parties"', '"Meilleur taux"',
                        '"Rôle le plus gagnant"', '"Camp le plus gagnant"'):
             self.assertIn(marker, main, marker)
+
+    def test_export_csv(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        c = profiles.add_player("Chloé")
+        gid = profiles.create_group("Veillée", [a, b, c])
+        names = {a: "Alice", b: "Bob"}
+
+        def archive(group, winner, rows, lovers=()):
+            profiles.save_match(group, winner, rows, {
+                "lovers": list(lovers),
+                "players": [self._fiche(r["id"], names[r["id"]], r["role"]) for r in rows]})
+
+        archive(gid, "Village", [
+            {"id": a, "role": "Voyante", "won": True, "points": 5},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}])
+        archive(None, "Amoureux", [
+            {"id": a, "role": "Villageois", "won": True, "points": 30},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 30}], lovers=(a, b))
+        archive(gid, "Loups-Garous", [
+            {"id": a, "role": "Villageois", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6}])
+
+        # Export des parties : une ligne par joueur et par partie.
+        matches_csv = profiles.export_matches_csv()
+        table = list(csv.reader(io.StringIO(matches_csv)))
+        self.assertEqual(table[0], ["date", "groupe", "gagnant", "joueur", "role", "camp",
+                                    "resultat", "points"])
+        self.assertEqual(len(table), 7)
+        rows = [dict(zip(table[0], line)) for line in table[1:]]
+        self.assertTrue(all(row["date"] for row in rows))
+        keyed = {(row["joueur"], row["role"], row["resultat"]): row for row in rows}
+        alice_win = keyed[("Alice", "Voyante", "Victoire")]
+        self.assertEqual((alice_win["groupe"], alice_win["gagnant"], alice_win["camp"],
+                          alice_win["points"]), ("Veillée", "Village", "Village", "5"))
+        self.assertEqual(keyed[("Bob", "Loup-Garou", "Défaite")]["camp"], "Loups-Garous")
+        self.assertEqual(keyed[("Bob", "Loup-Garou", "Défaite")]["points"], "-1")
+        # Partie 2 : couple, sans groupe.
+        couple_alice = [row for row in rows if row["joueur"] == "Alice" and row["camp"] == "Couple"]
+        couple_bob = [row for row in rows if row["joueur"] == "Bob" and row["camp"] == "Couple"]
+        self.assertEqual((len(couple_alice), couple_alice[0]["groupe"], couple_alice[0]["gagnant"],
+                          couple_alice[0]["resultat"], couple_alice[0]["points"]),
+                         (1, "", "Amoureux", "Victoire", "30"))
+        self.assertEqual((len(couple_bob), couple_bob[0]["camp"], couple_bob[0]["points"]),
+                         (1, "Couple", "30"))
+        # Filtre de groupe : parties 1 et 3.
+        group_lines = list(csv.reader(io.StringIO(profiles.export_matches_csv(gid))))
+        self.assertEqual(len(group_lines), 5)
+        self.assertTrue(all(line[1] == "Veillée" for line in group_lines[1:]))
+
+        # Export des statistiques : une ligne par joueur.
+        stats_csv = profiles.export_stats_csv()
+        stats_table = list(csv.DictReader(io.StringIO(stats_csv)))
+        self.assertEqual(stats_csv.splitlines()[0],
+                         "joueur,parties,victoires,defaites,taux_victoire,points,"
+                         "points_moyens,meilleure_serie,role_prefere")
+        by_name = {row["joueur"]: row for row in stats_table}
+        self.assertEqual([row["joueur"] for row in stats_table], ["Alice", "Bob", "Chloé"])
+        self.assertEqual((by_name["Alice"]["parties"], by_name["Alice"]["victoires"],
+                          by_name["Alice"]["defaites"], by_name["Alice"]["taux_victoire"],
+                          by_name["Alice"]["points"], by_name["Alice"]["points_moyens"],
+                          by_name["Alice"]["meilleure_serie"], by_name["Alice"]["role_prefere"]),
+                         ("3", "2", "1", "66.7", "34", "11.3", "2", "Villageois"))
+        self.assertEqual((by_name["Bob"]["parties"], by_name["Bob"]["victoires"],
+                          by_name["Bob"]["points"], by_name["Bob"]["points_moyens"],
+                          by_name["Bob"]["meilleure_serie"], by_name["Bob"]["role_prefere"]),
+                         ("3", "2", "35", "11.7", "2", "Loup-Garou"))
+        self.assertEqual((by_name["Chloé"]["parties"], by_name["Chloé"]["victoires"],
+                          by_name["Chloé"]["defaites"], by_name["Chloé"]["taux_victoire"],
+                          by_name["Chloé"]["points"], by_name["Chloé"]["meilleure_serie"],
+                          by_name["Chloé"]["role_prefere"]),
+                         ("0", "0", "0", "0.0", "0", "0", ""))
+        # Filtre de groupe : parties 1 et 3.
+        group_stats = {row["joueur"]: row for row in csv.DictReader(io.StringIO(
+            profiles.export_stats_csv(gid)))}
+        self.assertEqual([row for row in group_stats], ["Alice", "Bob", "Chloé"])
+        self.assertEqual((group_stats["Alice"]["parties"], group_stats["Alice"]["victoires"],
+                          group_stats["Alice"]["points"], group_stats["Alice"]["points_moyens"],
+                          group_stats["Alice"]["meilleure_serie"],
+                          group_stats["Alice"]["role_prefere"]),
+                         ("2", "1", "4", "2.0", "1", "Villageois"))
+        self.assertEqual((group_stats["Bob"]["parties"], group_stats["Bob"]["victoires"],
+                          group_stats["Bob"]["points"], group_stats["Bob"]["points_moyens"],
+                          group_stats["Bob"]["meilleure_serie"]),
+                         ("2", "1", "5", "2.5", "1"))
+        self.assertEqual(group_stats["Chloé"]["parties"], "0")
+
+        # Filtre de période : la partie 1 date de 20 jours.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as conn:
+            old_id = conn.execute(
+                "SELECT id FROM matches WHERE group_id=? AND winner='Village' "
+                "ORDER BY rowid LIMIT 1", (gid,)).fetchone()["id"]
+            conn.execute("UPDATE matches SET date=? WHERE id=?", (old, old_id))
+        since = profiles.period_since(7)
+        recent_matches = list(csv.reader(io.StringIO(profiles.export_matches_csv(since=since))))
+        self.assertEqual(len(recent_matches), 5)
+        recent_stats = {row["joueur"]: row for row in csv.DictReader(io.StringIO(
+            profiles.export_stats_csv(since=since)))}
+        self.assertEqual((recent_stats["Alice"]["parties"], recent_stats["Alice"]["victoires"],
+                          recent_stats["Alice"]["points"], recent_stats["Alice"]["points_moyens"],
+                          recent_stats["Alice"]["meilleure_serie"]),
+                         ("2", "1", "29", "14.5", "1"))
+        self.assertEqual((recent_stats["Bob"]["parties"], recent_stats["Bob"]["victoires"],
+                          recent_stats["Bob"]["points"], recent_stats["Bob"]["points_moyens"],
+                          recent_stats["Bob"]["meilleure_serie"]),
+                         ("2", "2", "36", "18.0", "2"))
+        self.assertEqual(recent_stats["Chloé"]["parties"], "0")
+        # Aucune partie : seulement l'en-tête.
+        self.assertEqual(len(list(csv.reader(io.StringIO(
+            profiles.export_matches_csv(since="2999-01-01T00:00:00"))))) , 1)
+
+    def test_export_csv_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        for marker in ("Exporter les parties (CSV)", "Exporter les statistiques (CSV)",
+                       "def export_csv", "export_matches_csv", "export_stats_csv",
+                       '"text/csv"', '"utf-8-sig"'):
+            self.assertIn(marker, main, marker)
+        with open(os.path.join(ROOT, "platform_tools.py"), encoding="utf-8") as handle:
+            tools = handle.read()
+        self.assertIn("def export_backup(filename, source_path, mime=None, title=None):",
+                      tools)
 
     def test_courbe_de_progression(self):
         a = profiles.add_player("Alice")

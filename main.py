@@ -5330,6 +5330,10 @@ class SettingsScreen(BaseScreen):
         data.add_widget(eyebrow("Sauvegarde et données", ui.THEME["accent"]))
         data.add_widget(soft_button("Sauvegarder la base de données", self.backup, "green", dp(42), 14))
         data.add_widget(soft_button("Partager la sauvegarde", self.share_backup, "accent", dp(42), 14))
+        data.add_widget(soft_button("Exporter les parties (CSV)",
+                                    lambda *_: self.export_csv("matches"), "neutral", dp(42), 14))
+        data.add_widget(soft_button("Exporter les statistiques (CSV)",
+                                    lambda *_: self.export_csv("stats"), "neutral", dp(42), 14))
         data.add_widget(soft_button("Restaurer une sauvegarde", self.restore, "neutral", dp(42), 14))
         data.add_widget(ui.Divider())
         data.add_widget(make_button("Réinitialiser toutes les statistiques", self.confirm_reset,
@@ -5600,6 +5604,40 @@ class SettingsScreen(BaseScreen):
             self.manager.alert(message)
         else:
             self.manager.alert("Sauvegarde copiée :\n" + result.get("path", local))
+
+    def export_csv(self, kind):
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        if kind == "matches":
+            if not profiles.stats_records().get("games"):
+                return self.manager.alert("Aucune partie enregistrée à exporter.")
+            label = "Parties"
+            filename = f"loup_garou_parties_{stamp}.csv"
+            content = profiles.export_matches_csv()
+        else:
+            if not profiles.players():
+                return self.manager.alert("Aucun joueur à exporter.")
+            label = "Statistiques"
+            filename = f"loup_garou_statistiques_{stamp}.csv"
+            content = profiles.export_stats_csv()
+        local = os.path.join(App.get_running_app().user_data_dir, filename)
+        try:
+            with open(local, "w", encoding="utf-8-sig", newline="") as handle:
+                handle.write(content)
+        except OSError as e:
+            return self.manager.alert("Export impossible : " + str(e))
+        result = platform_tools.export_backup(filename, local, mime="text/csv",
+                                              title=f"Partager {label} (CSV)")
+        if not result.get("ok"):
+            return self.manager.alert("Export impossible : " + str(result.get("error", ""))
+                                      + "\n\nFichier local :\n" + local)
+        if result.get("where") == "android_downloads":
+            message = "Export CSV copié dans :\n" + result.get(
+                "display", "Téléchargements/Loup-Garou")
+            if not result.get("shared"):
+                message += "\n\nPartage indisponible : ouvre le fichier depuis Téléchargements."
+            self.manager.alert(message)
+        else:
+            self.manager.alert("Export CSV copié :\n" + result.get("path", local))
 
     def restore(self):
         if platform_tools.is_android():

@@ -6,6 +6,21 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Export CSV des parties et des statistiques
+- Réglages, carte « Sauvegarde et données » : deux nouveaux boutons
+  « Exporter les parties (CSV) » et « Exporter les statistiques (CSV) ».
+- Le fichier des parties contient une ligne par joueur et par partie : date,
+  groupe, gagnant, joueur, rôle, camp, résultat et points.
+- Le fichier des statistiques contient une ligne par joueur : parties,
+  victoires, défaites, taux de victoire, points, points moyens, meilleure
+  série et rôle préféré. Les filtres de groupe et de période sont acceptés.
+- Le fichier est copié dans Téléchargements/Loup-Garou sur Android, avec le
+  partage Android (type texte/CSV), ou dans Téléchargements sur ordinateur.
+  Le fichier porte le BOM UTF-8 pour Excel.
+- Tests : contenu et en-têtes des deux fichiers, filtres de groupe et de
+  période, joueur sans partie et absence de partie vérifiés. 127 tests au
+  total. Numéro de version inchangé : 1.0.0.8.
+
 ### Records dans l'écran Statistiques
 - Écran Statistiques : nouvelle section « Records » sous le classement. Elle
   suit les filtres de groupe et de période et montre huit records : meilleur
@@ -17,7 +32,7 @@ numéro de version.
 - `profiles.stats_records` calcule ces records pour un groupe ou tous les
   joueurs, avec la période.
 - Tests : les huit records, les ex æquo, les filtres de groupe et de période
-  et le cas sans données sont vérifiés. 125 tests au total.
+  et le cas sans données sont vérifiés.
   Numéro de version inchangé : 1.0.0.8.
 
 ### Statistiques entre joueurs

@@ -426,6 +426,99 @@ def group_records(gid):
     return {'games':games,'best_score':best_score,'longest_streak':longest_streak,
             'best_role':best_role}
 
+def export_matches_csv(group_id=None, since=None):
+    """Export CSV des parties : une ligne par joueur et par partie.
+
+    Colonnes : date, groupe, gagnant, joueur, role, camp, resultat, points.
+    « group_id » et « since » limitent l'export comme pour les statistiques.
+    """
+    import csv, io
+    query='''SELECT m.id AS match_id, m.date, m.winner, m.details,
+                     g.name AS group_name, mp.player_id,
+                     p.name AS player_name, mp.role, mp.won, mp.points
+             FROM matches m JOIN match_players mp ON mp.match_id=m.id
+             JOIN players p ON p.id=mp.player_id
+             LEFT JOIN groups g ON g.id=m.group_id'''
+    clauses=[]; args=[]
+    if group_id: clauses.append('m.group_id=?'); args.append(group_id)
+    if since: clauses.append('m.date>=?'); args.append(since)
+    if clauses: query+=' WHERE '+' AND '.join(clauses)
+    query+=' ORDER BY m.date, m.rowid, p.name COLLATE NOCASE'
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    out=io.StringIO()
+    writer=csv.writer(out, lineterminator='\n')
+    writer.writerow(['date','groupe','gagnant','joueur','role','camp','resultat','points'])
+    lovers_cache={}
+    for r in rows:
+        mid=r['match_id']
+        if mid not in lovers_cache:
+            try: details=json.loads(r['details']) if r['details'] else {}
+            except Exception: details={}
+            lovers_cache[mid]={str(x) for x in ((details.get('lovers') if isinstance(details,dict) else None) or [])}
+        won=bool(r['won'])
+        role=r['role'] or 'Inconnu'
+        writer.writerow([r['date'] or '', r['group_name'] or '', r['winner'] or '',
+                         r['player_name'] or '', role,
+                         _camp(role, str(r['player_id']) in lovers_cache[mid]),
+                         'Victoire' if won else 'D\u00e9faite', int(r['points'] or 0)])
+    return out.getvalue()
+
+def export_stats_csv(group_id=None, since=None):
+    """Export CSV des statistiques des joueurs.
+
+    Une ligne par joueur : parties, victoires, défaites, taux de victoire,
+    points, points moyens, meilleure série et rôle préféré. « group_id »
+    limite aux membres du groupe et « since » à la période.
+    """
+    import csv, io
+    with connect() as c:
+        if group_id:
+            people=list(c.execute('''SELECT p.id, p.name FROM players p
+                                     JOIN memberships mb ON mb.player_id=p.id
+                                     WHERE mb.group_id=?
+                                     ORDER BY p.name COLLATE NOCASE, p.id''',(group_id,)))
+        else:
+            people=list(c.execute('SELECT id, name FROM players ORDER BY name COLLATE NOCASE, id'))
+        query='''SELECT mp.player_id, mp.role, mp.won, mp.points
+                 FROM matches m JOIN match_players mp ON mp.match_id=m.id'''
+        clauses=[]; args=[]
+        if group_id: clauses.append('m.group_id=?'); args.append(group_id)
+        if since: clauses.append('m.date>=?'); args.append(since)
+        if clauses: query+=' WHERE '+' AND '.join(clauses)
+        query+=' ORDER BY m.date, m.rowid'
+        rows=list(c.execute(query,tuple(args)))
+    totals={}; streaks_now={}; streaks_best={}
+    for r in rows:
+        pid=r['player_id']
+        entry=totals.setdefault(pid, {'games':0, 'wins':0, 'points':0, 'roles':{}})
+        entry['games']+=1
+        won=int(bool(r['won']))
+        entry['wins']+=won
+        entry['points']+=int(r['points'] or 0)
+        role=r['role'] or 'Inconnu'
+        entry['roles'][role]=entry['roles'].get(role,0)+1
+        if won:
+            streaks_now[pid]=streaks_now.get(pid,0)+1
+            streaks_best[pid]=max(streaks_best.get(pid,0), streaks_now[pid])
+        else:
+            streaks_now[pid]=0
+    out=io.StringIO()
+    writer=csv.writer(out, lineterminator='\n')
+    writer.writerow(['joueur','parties','victoires','defaites','taux_victoire','points',
+                     'points_moyens','meilleure_serie','role_prefere'])
+    for person in people:
+        entry=totals.get(person['id'], {'games':0, 'wins':0, 'points':0, 'roles':{}})
+        games=entry['games']; wins=entry['wins']; points=entry['points']
+        favorite=''
+        if entry['roles']:
+            favorite=sorted(entry['roles'].items(), key=lambda item: (-item[1], item[0]))[0][0]
+        writer.writerow([person['name'], games, wins, games-wins,
+                         round(100*wins/games,1) if games else 0.0, points,
+                         round(points/float(games),1) if games else 0.0,
+                         streaks_best.get(person['id'],0), favorite])
+    return out.getvalue()
+
 def stats_records(group_id=None, since=None):
     """Records des joueurs pour l'écran Statistiques.
 

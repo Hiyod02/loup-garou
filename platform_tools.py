@@ -90,19 +90,19 @@ def share_text(title, text):
         return "none"
 
 
-def _share_stream(activity, uri, title):
+def _share_stream(activity, uri, title, mime=None, subject="Sauvegarde Loup-Garou"):
     """Partage un fichier déjà copié dans Téléchargements (URI de contenu)."""
     try:
         from jnius import autoclass
         Intent = autoclass("android.content.Intent")
         intent = Intent(Intent.ACTION_SEND)
-        intent.setType(BACKUP_MIME)
+        intent.setType(mime or BACKUP_MIME)
         intent.putExtra(Intent.EXTRA_STREAM, uri)
-        intent.putExtra(Intent.EXTRA_SUBJECT, "Sauvegarde Loup-Garou")
+        intent.putExtra(Intent.EXTRA_SUBJECT, subject)
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try:
             ClipData = autoclass("android.content.ClipData")
-            intent.setClipData(ClipData.newRawUri("Sauvegarde", uri))
+            intent.setClipData(ClipData.newRawUri(subject, uri))
         except Exception:
             pass
         activity.startActivity(Intent.createChooser(intent, title))
@@ -111,12 +111,15 @@ def _share_stream(activity, uri, title):
         return False
 
 
-def export_backup(filename, source_path):
+def export_backup(filename, source_path, mime=None, title=None):
     """Copie la sauvegarde dans Téléchargements et ouvre le partage Android.
 
     Renvoie un dictionnaire : ok, where (android_downloads, android_external
-    ou desktop), display ou path, shared, et error si besoin.
+    ou desktop), display ou path, shared, et error si besoin. « mime » et
+    « title » servent aux exports CSV ou à un autre type de fichier.
     """
+    mime = mime or BACKUP_MIME
+    title = title or "Partager la sauvegarde"
     if not os.path.isfile(source_path):
         return {"ok": False, "error": "Fichier de sauvegarde introuvable."}
     try:
@@ -140,7 +143,7 @@ def export_backup(filename, source_path):
             Downloads = autoclass("android.provider.MediaStore$Downloads")
             values = ContentValues()
             values.put(MediaColumns.DISPLAY_NAME, filename)
-            values.put(MediaColumns.MIME_TYPE, BACKUP_MIME)
+            values.put(MediaColumns.MIME_TYPE, mime)
             values.put(MediaColumns.RELATIVE_PATH, "Download/Loup-Garou")
             uri = resolver.insert(Downloads.EXTERNAL_CONTENT_URI, values)
             if uri is None:
@@ -162,7 +165,8 @@ def export_backup(filename, source_path):
                     stream.close()
                 except Exception:
                     pass
-            shared = _share_stream(activity, uri, "Partager la sauvegarde")
+            subject = "Sauvegarde Loup-Garou" if mime == BACKUP_MIME else title
+            shared = _share_stream(activity, uri, title, mime, subject)
             result.update({"ok": True, "where": "android_downloads",
                            "uri": uri.toString(), "shared": shared,
                            "display": "Téléchargements/Loup-Garou/" + filename})
