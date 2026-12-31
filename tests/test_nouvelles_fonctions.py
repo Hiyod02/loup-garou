@@ -277,6 +277,83 @@ class ProfilsTest(unittest.TestCase):
         self.assertEqual(profiles.rate_label(1, 3), "33 %")
         self.assertEqual(profiles.rate_label(2, 3), "67 %")
 
+    def test_statistiques_des_cartes_evenement(self):
+        a = profiles.add_player("Alice")
+        b = profiles.add_player("Bob")
+        gid = profiles.create_group("Veillée", [a, b])
+        # Partie de groupe : le Village gagne, deux cartes sortent.
+        profiles.save_match(gid, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}],
+            {"lovers": [],
+             "events": [{"id": "deluge", "night": 2, "source": "pioche"},
+                        {"id": "bal_du_samedi_soir", "night": 3, "source": "pioche"}],
+             "players": [self._fiche(a, "Alice", "Villageois"),
+                         self._fiche(b, "Bob", "Loup-Garou")]})
+        # Partie sans groupe : les Loups-Garous gagnent, Déluge sort deux fois.
+        profiles.save_match(None, "Loups-Garous", [
+            {"id": a, "role": "Villageois", "won": False, "points": -1},
+            {"id": b, "role": "Loup-Garou", "won": True, "points": 6}],
+            {"lovers": [],
+             "events": [{"id": "deluge", "night": 2, "source": "pioche"},
+                        {"id": "deluge", "night": 4, "source": "pioche"}],
+             "players": [self._fiche(a, "Alice", "Villageois"),
+                         self._fiche(b, "Bob", "Loup-Garou")]})
+        # Partie sans carte : elle ne compte pas dans les statistiques des cartes.
+        profiles.save_match(None, "Village", [
+            {"id": a, "role": "Villageois", "won": True, "points": 6},
+            {"id": b, "role": "Loup-Garou", "won": False, "points": -1}],
+            {"lovers": [], "players": [self._fiche(a, "Alice", "Villageois"),
+                                       self._fiche(b, "Bob", "Loup-Garou")]})
+
+        stats = profiles.statistics_by_events()
+        self.assertEqual([entry["id"] for entry in stats],
+                         ["deluge", "bal_du_samedi_soir"])
+        deluge = stats[0]
+        self.assertEqual(deluge["name"], "Déluge")
+        self.assertEqual(deluge["draws"], 3)
+        # Deux parties avec Déluge : le Village en gagne une, les Loups-Garous une.
+        self.assertEqual(deluge["camps"], [
+            {"label": "Village", "games": 2, "wins": 1},
+            {"label": "Loups-Garous", "games": 2, "wins": 1}])
+        bal = stats[1]
+        self.assertEqual(bal["name"], "Bal du samedi soir")
+        self.assertEqual(bal["draws"], 1)
+        self.assertEqual(bal["camps"], [
+            {"label": "Village", "games": 1, "wins": 1},
+            {"label": "Loups-Garous", "games": 1, "wins": 0}])
+
+        # Filtre de groupe : seule la partie du groupe compte.
+        group_stats = {entry["id"]: entry for entry in profiles.statistics_by_events(gid)}
+        self.assertEqual(group_stats["deluge"]["draws"], 1)
+        self.assertEqual(group_stats["deluge"]["camps"], [
+            {"label": "Village", "games": 1, "wins": 1},
+            {"label": "Loups-Garous", "games": 1, "wins": 0}])
+        self.assertEqual(group_stats["bal_du_samedi_soir"]["draws"], 1)
+
+        # Filtre de période : la partie sans groupe datant de 20 jours ne compte plus.
+        old = (datetime.now() - timedelta(days=20)).isoformat(timespec="seconds")
+        with profiles.connect() as c:
+            c.execute("UPDATE matches SET date=? WHERE group_id IS NULL "
+                      "AND winner='Loups-Garous'", (old,))
+        since = profiles.period_since(7)
+        recent = {entry["id"]: entry for entry in profiles.statistics_by_events(since=since)}
+        self.assertEqual(recent["deluge"]["draws"], 1)
+        self.assertEqual(recent["deluge"]["camps"], [
+            {"label": "Village", "games": 1, "wins": 1},
+            {"label": "Loups-Garous", "games": 1, "wins": 0}])
+        # Sous 3 parties, le taux affiché reste « — ».
+        self.assertEqual(profiles.rate_label(recent["deluge"]["camps"][0]["wins"],
+                                             recent["deluge"]["camps"][0]["games"]), "—")
+
+    def test_archive_des_cartes_dans_main(self):
+        with open(os.path.join(ROOT, "main.py"), encoding="utf-8") as handle:
+            main = handle.read()
+        self.assertIn('"events": [{"id": e.get("id"), "night": e.get("night"),', main)
+        self.assertIn("game.event_history", main)
+        self.assertIn("Cartes Événement", main)
+        self.assertIn("statistics_by_events", main)
+
     def test_restaurer_une_sauvegarde_en_memoire(self):
         a = profiles.add_player("Alice")
         profiles.save_match(None, "Village", [

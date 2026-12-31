@@ -3507,6 +3507,9 @@ class DayScreen(BaseScreen):
                     "lovers": [p.id for p in game.players if p.pseudo in set(game.lovers or ())],
                     "deaths": game.deaths, "journal": game.action_log,
                     "role_counts": dict(game.role_counts),
+                    "events": [{"id": e.get("id"), "night": e.get("night"),
+                                "source": e.get("source")}
+                               for e in (game.event_history or []) if e.get("id")],
                 }
                 if soiree:
                     details["soiree"] = {"id": soiree.get("id"), "name": soiree.get("name"),
@@ -4213,6 +4216,38 @@ class StatsScreen(BaseScreen):
                         "Parties : parties où le rôle était présent. Victoires : parties gagnées "
                         "par un joueur de ce rôle. « — » : moins de 3 parties ; le pourcentage est "
                         "trop incertain.")
+
+        box.add_widget(make_label("Cartes Événement", 17, dp(26), bold=True, halign="left"))
+        event_stats = profiles.statistics_by_events(group_id, since)
+        events_card = Card(padding=[dp(12), dp(10)], spacing=dp(4))
+        if not event_stats:
+            events_card.add_widget(make_label(
+                "Aucune carte Événement enregistrée pour ce filtre.", 13.5, dp(40), color=muted))
+        else:
+            for index, entry in enumerate(event_stats):
+                draws = int(entry.get("draws") or 0)
+                row = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(0))
+                row.bind(minimum_height=row.setter("height"))
+                head = BoxLayout(size_hint_y=None, height=dp(22), spacing=dp(6))
+                head.add_widget(self._cell(entry.get("name") or entry.get("id") or "Carte inconnue",
+                                           None, "left", 13, True, shorten=True))
+                head.add_widget(self._cell(f"{draws} tirage{'s' if draws > 1 else ''}",
+                                           dp(64), "right", 11.5, False, muted))
+                row.add_widget(head)
+                camp_text = " · ".join(
+                    f"{camp['label']} {profiles.rate_label(camp.get('wins'), camp.get('games'))}"
+                    for camp in (entry.get("camps") or []))
+                row.add_widget(make_paragraph(camp_text or "Aucun camp enregistré",
+                                              size=10.5, color=muted))
+                events_card.add_widget(row)
+                if index < len(event_stats) - 1:
+                    events_card.add_widget(ui.Divider(color=ui.THEME["surface_alt"]))
+        box.add_widget(events_card)
+        box.add_widget(make_paragraph(
+            "Tirages : nombre de fois où la carte est sortie. Le taux donne la victoire de chaque "
+            "camp dans les parties où la carte est sortie. « — » : moins de 3 parties ; le "
+            "pourcentage est trop incertain. Les parties anciennes sans carte enregistrée ne "
+            "comptent pas.", size=12, color=muted))
 
         box.add_widget(make_label("Barème des points", 17, dp(26), bold=True, halign="left"))
         box.add_widget(make_paragraph("Points gagnés en cas de victoire, perdus en cas de défaite.",

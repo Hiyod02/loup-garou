@@ -535,6 +535,75 @@ def role_averages(group_id=None, since=None):
                     'rate': round(100.0*entry['wins']/entry['games'], 1) if entry['games'] else 0.0}
             for label, entry in roles.items()}
 
+def _match_event_ids(details):
+    """Identifiants des cartes Événement enregistrées dans une partie archivée."""
+    raw=details.get('events') if isinstance(details,dict) else None
+    ids=[]
+    for item in raw or []:
+        card_id=item.get('id') if isinstance(item,dict) else item
+        if card_id:
+            ids.append(str(card_id))
+    return ids
+
+def statistics_by_events(group_id=None, since=None):
+    """Tirages de chaque carte Événement et victoires des camps dans ces parties.
+
+    « draws » est le nombre de sorties de la carte. « camps » donne, pour
+    chaque camp présent dans les parties où la carte est sortie, le nombre
+    de ces parties et le nombre de parties gagnées par ce camp. Une partie
+    compte une seule fois par camp, même si la carte est sortie deux fois.
+    """
+    import events as event_cards
+    query='''SELECT m.id AS match_id, m.details, mp.player_id, mp.role, mp.won
+             FROM matches m LEFT JOIN match_players mp ON mp.match_id=m.id'''
+    clauses=[]; args=[]
+    if group_id:
+        clauses.append('m.group_id=?'); args.append(group_id)
+    if since:
+        clauses.append('m.date>=?'); args.append(since)
+    if clauses:
+        query+=' WHERE '+' AND '.join(clauses)
+    with connect() as c:
+        rows=list(c.execute(query,tuple(args)))
+    matches={}
+    for r in rows:
+        item=matches.setdefault(r['match_id'], {'details':r['details'], 'players':[]})
+        if r['player_id'] is not None and r['role'] is not None:
+            item['players'].append(r)
+    cards={}
+    for mid, item in matches.items():
+        try: details=json.loads(item['details']) if item['details'] else {}
+        except Exception: details={}
+        ids=_match_event_ids(details)
+        if not ids:
+            continue
+        lovers={str(x) for x in ((details.get('lovers') if isinstance(details,dict) else None) or [])}
+        camp_state={}
+        for r in item['players']:
+            camp=_camp(r['role'] or 'Inconnu', str(r['player_id']) in lovers)
+            camp_state[camp]=camp_state.get(camp, False) or bool(r['won'])
+        for card_id in ids:
+            entry=cards.setdefault(card_id, {'id':card_id, 'draws':0, 'camp_games':{}})
+            entry['draws']+=1
+            for camp, won in camp_state.items():
+                key=(mid, camp)
+                entry['camp_games'][key]=entry['camp_games'].get(key, False) or won
+    camp_order=['Village','Loups-Garous','Solitaire','Couple']
+    result=[]
+    for card_id, entry in cards.items():
+        card=event_cards.get_event(card_id)
+        camps={}
+        for (mid, camp), won in entry['camp_games'].items():
+            bucket=camps.setdefault(camp, {'label':camp, 'games':0, 'wins':0})
+            bucket['games']+=1
+            bucket['wins']+=int(won)
+        result.append({'id':card_id, 'name':card['name'] if card else card_id,
+                       'moon':card['moon'] if card else '',
+                       'draws':entry['draws'],
+                       'camps':[camps[c] for c in camp_order if c in camps]})
+    result.sort(key=lambda e: (-e['draws'], e['name'].casefold(), e['id']))
+    return result
+
 def restore_backup(source):
     global _POINTS_UPDATED
     import sqlite3, os

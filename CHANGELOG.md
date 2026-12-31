@@ -6,6 +6,17 @@ numéro de version.
 
 ## 1.0.0.8
 
+### Statistiques des cartes Événement
+- À la fin de chaque partie, les cartes Événement sorties sont enregistrées
+  dans l'archive de la partie (identifiant, nuit et origine).
+- L'écran Statistiques ajoute une section « Cartes Événement ». Pour chaque
+  carte, elle donne le nombre de tirages et, pour chaque camp, le taux de
+  victoire dans les parties où la carte est sortie. Les filtres de groupe et
+  de période s'appliquent. Sous 3 parties, le taux s'affiche « — ».
+- Les parties archivées avant cette version n'ont pas de cartes enregistrées :
+  elles ne comptent pas dans cette section.
+  117 tests au total. Numéro de version inchangé : 1.0.0.8.
+
 ### Statistiques : moyenne des rôles, période et fiabilité
 - Fiche joueur : le tableau « Victoires par rôle » ajoute une colonne
   « Moyenne ». Elle donne le taux de victoire du rôle sur toutes les parties.
@@ -17,7 +28,7 @@ numéro de version.
 - Sous 3 parties, le taux de réussite s'affiche « — ». Une ligne sous chaque
   tableau explique « Parties » et « Victoires ». La fiche joueur et le
   classement suivent la même règle.
-  115 tests au total. Numéro de version inchangé : 1.0.0.8.
+  Numéro de version inchangé : 1.0.0.8.
 
 ### 33 rôles, cartes Événement Nouvelle Lune et 1000 parties testées
 - 14 nouveaux rôles sont ajoutés et codés : Bouc Émissaire, Corbeau, Pyromane,
